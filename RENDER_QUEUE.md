@@ -47,6 +47,7 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 | Q38 | Prices: Expansion, Stage 2 and Clean-up | Shipped · 2.40 | Medium | none (wireframe skipped by Ivan) | Cross-audit M07 stage 2, M13. After Q37 |
 | Q39 | Interface: Spacing and Type Names | Approved — awaiting Build | Medium | none | Cross-audit M18. No visual change. After Q30, from 3 Dec |
 | Q40 | Interface: Kit 1.3.0, Zoom and Contrast | Approved — awaiting Build | Light to medium | the Parts gallery | Cross-audit M09, M10, M11, Erase gap (ideas list 15). Needs Q39 and parts kit 1.3.0 (its own Render). From 3 Dec |
+| Q41 | Home: Tools Page and Fast Launch | Approved — awaiting Build | Medium | [Tools page prototype](https://claude.ai/artifact/1ZMDWgHkDjZtBuJacMkDrH) (v1, version 1796465779-95f9, on prototype kit 1.1.0) | Home becomes Tools (SK-001), with Carry on, Most used and All tools; the saved copy opens first and the launch screen has no minimum. Needs nothing; can go before Q39 and Q40 |
 
 ## Release order
 
@@ -54,6 +55,9 @@ Build top to bottom; each still needs its own **build**. One line per item: `N. 
 
 1. Q39 — spacing and type names; needs Q30 (shipped as 2.41); from 3 Dec (Ivan, 6 Nov 2026)
 2. Q40 — kit 1.3.0, zoom and contrast; needs Q39 and parts kit 1.3.0 (its own Render, not yet given); from 3 Dec (Ivan, 6 Nov 2026)
+3. Q41 — Tools page and fast launch; needs nothing, so it can be built before Q39 and Q40 if Ivan says (Ivan, 5 Dec 2026)
+
+**Render:** 5 Dec 2026, 13:04 · Ivan: "Render" · scope: Q41 exactly as written in HANDOFF.md and as prototyped (v1), with the defaults written there (30 minutes and 14 days; the Log card stays on the page, per the 1 Nov decision; S3 kept only if it saves 150 ms or more). Builds only when Ivan says build for it.
 
 **Render:** 6 Nov 2026, 10:46 · Ivan: "Render", then chose "Phases 0 to 5" and, for wireframes, "Yes, skip them" · scope: Q31 to Q40, the Phases 0 to 5 pieces of the cross-audit Blueprint (6 Nov 2026, project note `suki_cross_audit_blueprint_2026-11-06.md`), exactly as written in HANDOFF.md, with every default in its shared block (the trip rule, Q31 on 6 Nov only if phone-checked that evening, wireframes skipped for Q31 to Q38, other windows reload, contrast S07, main button rule S08), built one at a time in Release order; each starts only when Ivan says build for it. Q30 (already approved) moves behind Q38. Not rendered: the plan's Phase 6 (screens), which needs its wireframe first, and Phase 7; parts kit 1.3.0, which has its own Render in `imperialfox/parts-kit`, so Q40 waits for it.
 

@@ -957,3 +957,27 @@ Findings: M09 (UX-01), M10 (UX-02), M11 (UX-03), the Erase gap in M19 (UX-06), i
 **Done when:** focus enters, stays in and returns for every sheet and alert; every text pair is at least 4.5:1 with Increase Contrast on; the full suite passes.
 **Checks:** the new tests, the full suite once.
 **For your iPhone:** VoiceOver on with a sheet open, swipe right: it stays in the sheet. Pinch on Home: it zooms. Turn on Increase Contrast: blue text is darker. Settings › Erase all data: the alert shows (tap Cancel).
+
+## Q41 · Home: Tools Page and Fast Launch
+**Render:** 5 Dec 2026, 13:04, Ivan: "Render" · scope as below, as prototyped (v1), with the defaults written here · **Build:** awaiting
+For: Ivan · Builder: Claude · Repo: imperialfox/Suki · Needs: nothing (2.41 is live). Can be built before Q39 and Q40. · Effort: Medium.
+Prototype: [Suki · Tools page prototype](https://claude.ai/artifact/1ZMDWgHkDjZtBuJacMkDrH) (v1, version 1796465779-95f9, prototype kit 1.1.0). Notes: the Suki project note `idea_tools_page_notes.md` (Recon S1 to S4, decisions of 5 Dec).
+
+**Goal:** Suki opens fast, straight onto one page of every tool, with the last or most used one ready to use.
+**Agreed:**
+1. SK-001 · Home becomes **Tools** (same ID; `home` and `Home` go in its aliases; the tab label and title read Tools, with a 2×2 grid glyph). It stays the first tab and the page Suki opens on (Ivan, 5 Dec 10:11).
+2. Top of the page: the date line (still opens the calendar), the title, and the Settings gear as now.
+3. **Top card.** "Carry on" with the last tool used, if used in the last 30 minutes, opened as it was left. Otherwise "Your go-to", the tool used most in the last 14 days. With no use recorded yet, "Start here" with Convert. *Default if unanswered:* 30 minutes and 14 days.
+4. When the top card is Convert, it holds the converter itself (amount box, swap, answer, rate line), typing works in place. Other tools show a one-line state (Till: bill, paid, change; Search: the last words; Spending and Rate history: the period or range) and open as left.
+5. **Most used:** the next two tools by use, as big tiles. **All tools:** six compact tiles in a fixed order that never changes: Convert, Quick Till, Log a purchase, Search prices, Spending, Rate history (three across on iPad and Mac).
+6. **Log a purchase.** *Default if unanswered:* Home's Log card (form and Smart add) stays on the page under All tools, and the tile scrolls to it and puts the cursor in it. Not a sheet, following the decision of 1 Nov 2026 ("not a fan of it popping up from the bottom"). The prototype's "Tile opens a sheet" option is not built unless Ivan says so before Build.
+7. Under it, as on Home now: the rate card (left out when the top card is Convert, which shows the rate), the totals card and Recent. Nudges (storage, rescue, backup) stay above the top card.
+8. **Usage:** opening a tool (tab, tile, door) records it on the device: the last tool, when, its state, and a count per day kept for 14 days. Device-only, not in backups, one new key (`suki:tools`), listed under Saved data.
+9. **Convert remembers** which way round it was and the last amount (S4), in the same key. A fresh install still starts with pounds on top.
+10. **Fast launch.** S1: `sw.js` answers the page from the saved copy at once when there is one and fetches the new version in the background; an update shows on the next launch or pull to refresh, as now. S2: no minimum time for the launch screen when the data is already in; the fade becomes `--dur-fade` (200 ms). The 2.5 s cap (Q31) stays.
+11. S3, loading `towns.js`, `history.js`, `ratesnap.js` and `news.js` only when first needed. *Default if unanswered:* measure the launch with and without it (4× slower CPU); keep it only if it saves 150 ms or more, else leave it out and note the figures.
+**Out of scope:** new tools; changes inside Convert, Till, Search, Spending or Rate history beyond remembering their state; the search circle (ideas list 7); the prototype's controls; Vocal Sessions.
+**Touches:** `sw.js`, `js/boot.js`, `js/screens.js` (`scrHome`), `js/helpers.js` (`TABS`, `TAB_TITLE`, `ICON`), `js/ui.js`, `js/events.js`, `js/rate.js`, `js/storage.js`, `js/register.js` (SK-001 renamed, its parts, F-01), `index.html`, `css/app.css`, tests, `MAINTAINING.md` (a Tools page section, Saved data, Offline), `README.md`.
+**Done when:** a launch with the saved copy and slow network (4 s delay) shows Tools in under 1 s; Carry on, Your go-to and Start here each show when they should; the converter in the card converts and remembers; All tools never reorders; the register test and full suite pass at 375, 390 and 402 wide, iPhone landscape, iPad and Mac; an offline launch and an update by pull to refresh still work.
+**Checks:** new tests for the top card's three states, usage counting over days, the converter card, the fixed grid, the saved-copy-first launch and the update; the service worker on a local server; the full suite once.
+**For your iPhone:** 1. Open Suki on mobile data: Tools shows within a second. 2. Type a peso amount in Carry on, close Suki, open it again: the amount and direction are kept. 3. Use the Till, come back to Tools: Carry on shows the Till. 4. Tap Log a purchase: it jumps to the Log card. 5. Pull down after the next update: the new version loads.

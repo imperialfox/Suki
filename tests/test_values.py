@@ -289,12 +289,9 @@ KNOWN = [
     'duration · .btn.busy svg.i · animation · 0.9s',
     'duration · #ptr.go .spin · animation · 0.8s',
     'duration · .spin i · transition · 0.08s',
-    # pull to refresh snapping back, and the launch icon: their own curves
+    # pull to refresh snapping back: its own curve (the launch screen's went at Q41: --dur-fade and --ease-out)
     'duration · main.ptr-snap · transition · 0.42s',
     'ease · main.ptr-snap · transition · cubic-bezier(0.25, 0.8, 0.3, 1)',
-    'ease · #splash · transition · ease',
-    'duration · #splash img · transition · 0.45s',
-    'ease · #splash img · transition · cubic-bezier(0.3, 0.9, 0.4, 1)',
     # onboarding's tip bubble (kit part 50, glass appearing, has no number for it yet)
     'duration · #tip · transition · 0.18s',
     'ease · #tip · transition · ease',

@@ -4,7 +4,7 @@ one door to Convert (with no refresh), the card with no rate yet, an old rate st
 import os
 import re
 import datetime as dt
-from harness import sample, RATE, ROOT
+from harness import sample, RATE, ROOT, GOTO_TILL
 
 CSS = open(os.path.join(ROOT, 'css', 'app.css'), encoding='utf-8').read()
 
@@ -55,7 +55,7 @@ def run(b, t):
     ok = t.ok
 
     # ── 1 · The card above the total spent card ─────────────────
-    pg = t.page(b)
+    pg = t.page(b, init=GOTO_TILL)
     ok(pg.locator('#app .ratecard').count() == 1, 'Home has one exchange rate card')
     order = pg.evaluate("(()=>{const r=document.querySelector('.ratecard'),s=document.querySelector('.sumcard');return !!(r.compareDocumentPosition(s)&Node.DOCUMENT_POSITION_FOLLOWING)&&r.getBoundingClientRect().bottom<=s.getBoundingClientRect().top})()")
     ok(order, 'it sits above the total spent card')
@@ -102,10 +102,14 @@ def run(b, t):
     pg.click('.ratecard'); pg.wait_for_timeout(150)
     ok(pg.evaluate("U.tab") == 'convert' and pg.locator('#conv-gbp').count() == 1, 'tapping the card opens Convert')
     ok(pg.evaluate("window.__refresh") == 0, 'tapping it doesn’t refresh the rate (Convert’s own Refresh stays)')
+    # back on Tools, Convert is Carry on, which leaves the rate card out (Q41): leave Carry on for this check
     pg.click('#dock [data-v=home]'); pg.wait_for_timeout(120)
+    ok(pg.locator('.ratecard').count() == 0 and pg.get_attribute('#topCard', 'data-k') == 'convert', 'back on Tools, Convert is Carry on and the card is left out')
+    pg.evaluate("TOOLS_USE.last=null;TOOLS_USE.days={[localISO()]:{till:9}};rerender()")
     pg.focus('.ratecard'); pg.keyboard.press('Enter'); pg.wait_for_timeout(150)
     ok(pg.evaluate("U.tab") == 'convert', 'it opens Convert from the keyboard too')
     pg.click('#dock [data-v=home]'); pg.wait_for_timeout(120)
+    pg.evaluate("TOOLS_USE.last=null;TOOLS_USE.days={[localISO()]:{till:9}};rerender()")
 
     # ── 4 · A refreshed rate shows on the card ──────────────────
     pg.evaluate("D.rate.cachedAt=new Date(Date.now()-3*864e5).toISOString();rerender()")
@@ -116,7 +120,7 @@ def run(b, t):
 
     # ── 5 · No saved rate yet ───────────────────────────────────
     d = sample(); d['rate'] = None
-    pg = t.page(b, data=d, rate_fail=True)
+    pg = t.page(b, data=d, rate_fail=True, init=GOTO_TILL)
     ok(pg.evaluate("D.rate") is None and pg.locator('.ratecard.none').count() == 1, 'with no saved rate there’s still a card')
     ok(pg.inner_text('.ratecard .rk') == 'Exchange rate' and pg.inner_text('.ratecard .rget') == 'Get today’s rate on Convert',
        'it reads “Exchange rate · Get today’s rate on Convert”')
@@ -125,7 +129,7 @@ def run(b, t):
     ok(pg.evaluate("U.tab") == 'convert', 'and tapping it opens Convert')
     pg.context.close()
     # a brand new install: the rate card and the "Nothing spent yet" card
-    pg = t.page(b, data=None, rate_fail=True)
+    pg = t.page(b, data=None, rate_fail=True, init=GOTO_TILL)
     ok(pg.locator('.ratecard.none').count() == 1 and pg.locator('.sumcard.none').count() == 1, 'a fresh install shows the rate card above “Nothing spent yet”')
     pg.context.close()
 
@@ -144,7 +148,7 @@ def run(b, t):
     looks = {}
     for sc in ('light', 'dark'):
         for w in (375, 402):
-            pg = t.page(b, w=w, h=874 if w == 402 else 812, sc=sc)
+            pg = t.page(b, w=w, h=874 if w == 402 else 812, sc=sc, init=GOTO_TILL)
             looks.setdefault(sc, pg.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.ratecard'));return c.backgroundImage+'|'+c.color})()"))
             ok(not pg.evaluate(WIDE), f'no sideways scroll at {w} px, {sc}')
             fits = pg.evaluate("(()=>{const c=document.querySelector('.ratecard').getBoundingClientRect(),v=document.querySelector('.ratecard .rv').getBoundingClientRect();return v.right<=c.right&&c.left>=0&&c.right<=innerWidth})()")
@@ -156,11 +160,11 @@ def run(b, t):
             pg.context.close()
     ok(looks['light'] == looks['dark'], 'the card looks the same in light and dark, like a card in Wallet')
 
-    # ── 7 · iPhone on its side and iPad: it heads the left column ──
+    # ── 7 · iPhone on its side and iPad: it heads the totals in the left column, under the Log card (Q41) ──
     for w, h, name in ((852, 393, 'iPhone on its side'), (820, 1180, 'iPad'), (1180, 820, 'iPad on its side')):
-        pg = t.page(b, w=w, h=h)
-        first = pg.evaluate("(()=>{const c=document.querySelector('.dash > div:first-child');return !!c&&c.firstElementChild&&c.firstElementChild.classList.contains('ratecard')&&!!c.querySelector('.sumcard')})()")
-        ok(first, f'{name}: the card heads the left column, above the summary card')
+        pg = t.page(b, w=w, h=h, init=GOTO_TILL)
+        first = pg.evaluate("(()=>{const c=document.querySelector('.dash > div:first-child .sums');return !!c&&c.firstElementChild&&c.firstElementChild.classList.contains('ratecard')&&!!c.querySelector('.sumcard')&&!!c.parentElement.querySelector('#logwrap')})()")
+        ok(first, f'{name}: the card is in the left column, under the Log card and above the summary card')
         ok(not pg.evaluate(WIDE), f'{name}: no sideways scroll')
         t.shot(pg, f'dash-{w}x{h}')
         pg.context.close()

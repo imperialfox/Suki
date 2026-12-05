@@ -274,24 +274,113 @@ function itemDetail(id, inPane) {
 }
 
 /* ===== Home ===== */
+/* ===== Tools (SK-001, Q41): the first tab, where Suki opens. Home until 2.41 =====
+   The featured card at the top: Carry on (the last tool, if used in the last 30 minutes, CARRY_MS), else Your go-to
+   (the tool opened most in the last 14 days), else Start here (Convert). Convert's card holds the converter itself;
+   the others say how the tool was left and open as it was. Then Most used (the next two) and All tools (six, in a
+   fixed order that never changes), the Log card, and Home's rate card, totals and Recent. The counts and states
+   live in 'suki:tools' (storage.js); the screen's code key stays tab:home. */
+function topTool() {
+  if (carryOn()) return { k: TOOLS_USE.last, mode: 'carry' };
+  const r = rankedTools();
+  return r.length ? { k: r[0], mode: 'goto' } : { k: 'convert', mode: 'start' };
+}
+function rankedTools() {
+  const n = toolCounts();
+  return TOOL_KEYS.filter((k) => n[k] > 0).sort((a, b) => n[b] - n[a] || TOOL_KEYS.indexOf(a) - TOOL_KEYS.indexOf(b));
+}
+const TOP_LABEL = { carry: 'Carry on', goto: 'Your go-to', start: 'Start here' };
+function topWhy(t) {
+  if (t.mode === 'start') return 'Until you use a tool';
+  if (t.mode === 'goto') return 'Used most in the last 2 weeks';
+  const m = Math.floor((Date.now() - TOOLS_USE.at) / 6e4);
+  return m < 1 ? 'Used just now' : 'Used ' + m + ' min ago';
+}
+// how a tool was left, in one line; its own description when there's nothing to say
+function toolState(k) {
+  const t = toolOf(k),
+    cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  if (k === 'till') {
+    const s = tillState(),
+      bits = [];
+    if (s.bill > 0) bits.push('bill ' + peso(s.bill));
+    if (s.paid > 0) bits.push('paid ' + peso(s.paid));
+    if (s.ok && s.paid >= s.bill) bits.push('change ' + peso(cents(s.paid - s.bill)));
+    return bits.length ? cap(bits.join(' · ')) : t.sub;
+  }
+  if (k === 'search') return U.q.trim() ? '“' + U.q.trim() + '”' : t.sub;
+  if (k === 'spending') return period().label + (U.cat !== 'all' ? ' · ' + U.cat : '');
+  if (k === 'history') {
+    const r = typeof HV === 'object' && HIST_RANGES.find((x) => x[0] === HV.range);
+    return r ? r[2] : t.sub;
+  }
+  if (k === 'log') {
+    const f = F.home,
+      line = (F.smart.text || '').trim().split('\n')[0];
+    if (f.item || f.price) return [f.item, amount(f.price) > 0 ? peso(amount(f.price)) : ''].filter(Boolean).join(' · ') + ' · draft';
+    return line ? '“' + line + '”' : t.sub;
+  }
+  return t.sub;
+}
+function topCard(t) {
+  const tool = toolOf(t.k);
+  return (
+    hdr(TOP_LABEL[t.mode], '<span class="hint" id="topWhy">' + topWhy(t) + '</span>') +
+    '<div class="card topcard" id="topCard" data-k="' + t.k + '">' +
+    '<button class="thead" data-a="openTool" data-v="' + t.k + '" aria-label="Open ' + tool.name + '">' + stile(tool.icon, tool.colour) + '<span class="tn">' + tool.name + '</span>' + ICON.chev + '</button>' +
+    (t.k === 'convert' ? cardConv() : '<p class="tstate">' + esc(toolState(t.k)) + '</p>') +
+    '</div>'
+  );
+}
+// Convert in the featured card: the box you type in, swap and the answer, side by side. The same U.conv as Convert
+const CONV_NAME = { gbp: 'Pounds', php: 'Pesos' },
+  CONV_SYM = { gbp: '£', php: '₱' };
+function convOut() {
+  const b = U.conv.top === 'php' ? 'gbp' : 'php',
+    n = amount(U.conv[b]);
+  return !D.rate || n === null ? '–' : b === 'gbp' ? gbp(n) : cash(n);
+}
+function cardConv() {
+  const r = D.rate,
+    top = U.conv.top === 'php' ? 'php' : 'gbp',
+    bottom = top === 'gbp' ? 'php' : 'gbp';
+  return (
+    '<div class="tconv' + convSize(String(U.conv[top] || '').length + 1, convOut().length) + '" id="tconv">' +
+    '<label class="tbox" for="tconv-in"><small>' + CONV_NAME[top] + '</small><span class="tcur"><span aria-hidden="true">' + CONV_SYM[top] + '</span>' +
+    '<input id="tconv-in" class="tin" data-conv="' + top + '" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="Amount in ' + CONV_NAME[top].toLowerCase() + '" value="' + esc(U.conv[top]) + '"' + (r ? '' : ' disabled') + '></span></label>' +
+    '<button type="button" class="circ swap pk-press" data-a="swapConv" aria-label="Swap currencies"' + (r ? '' : ' disabled') + '>' + ICON.convert + '</button>' +
+    '<div class="tbox out"><small>' + CONV_NAME[bottom] + '</small><output id="tconv-out" for="tconv-in" aria-live="polite">' + convOut() + '</output></div>' +
+    '</div>' +
+    '<p class="tline" id="tconvLine">' + (r ? '£1 = ' + cash(r.value) + ' · ' + esc(rateAge(r)) : 'No rate yet. Open Convert to get today’s rate.') + '</p>'
+  );
+}
+// long amounts take a smaller size, so both boxes stay whole at 375 pt
+// (very long ones stack the two boxes, so the answer is never cut off)
+const convSize = (a, b) => {
+  const n = Math.max(a, b);
+  return n > 11 ? ' xlong' : n > 8 ? ' vlong' : n > 6 ? ' long' : '';
+};
+function fitConv() {
+  const c = $('tconv'),
+    i = $('tconv-in'),
+    o = $('tconv-out');
+  if (c && i && o) c.className = 'tconv' + convSize(i.value.length + 1, o.textContent.length);
+}
+const toolTile = (t, big) =>
+  '<button class="tool' + (big ? ' big' : '') + '" data-a="openTool" data-v="' + t.k + '">' + stile(t.icon, t.colour) + '<span class="tn">' + t.name + (big ? '<small>' + t.sub + '</small>' : '') + '</span></button>';
+function mostUsed(top) {
+  const list = rankedTools().filter((k) => k !== top.k).slice(0, 2);
+  return list.length ? hdr('Most used') + '<div class="tgrid most">' + list.map((k) => toolTile(toolOf(k), true)).join('') + '</div>' : '';
+}
 function scrHome() {
   const total = sum(D.purchases),
     today = sum(D.purchases.filter((p) => p.date === localISO())),
     recent = D.purchases.slice().sort(byNewest).slice(0, 4),
     lb = total ? poundsOf(D.purchases) : null,
-    lbNote = poundsNote(lb);
-  // two doors in one card: the total opens all your spending, Today opens today's (Q08)
-  const dash =
-    rateCard() +
-    // still loading after the launch screen (a slow start): say so, never "Nothing spent yet" (Q31)
-    (!READY
-      ? '<div class="card sumcard static none loading" role="status"><span class="stat"><span class="mid">Loading your purchases…</span><span class="cap">This can take a moment after the phone restarts.</span></span></div>'
-      : D.purchases.length
-      ? '<div class="card sumcard doors' + (cash(total).length > 11 || cash(today).length > 11 ? ' long' : '') + '">' +
-        '<button class="stat door" data-a="toSpend" data-v="all" aria-label="Total spent ' + cash(total) + '. Open all spending"><span class="big">' + cash(total) + '</span><span class="cap">Total spent' + (lb ? ' · ≈ ' + gbp(lb.g) : '') + '<span class="cv" aria-hidden="true"> ›</span></span>' + (lbNote ? '<span class="cap rn">' + lbNote + '</span>' : '') + '</button>' +
-        '<button class="stat r door" data-a="toSpend" data-v="day" aria-label="Today ' + cash(today) + '. Open today’s spending"><span class="mid">' + cash(today) + '</span><span class="cap">Today<span class="cv" aria-hidden="true"> ›</span></span></button></div>'
-      : '<div class="card sumcard static none"><span class="stat"><span class="mid">Nothing spent yet</span><span class="cap">Your total and today’s spending show here once you log something.</span></span></div>') +
-    // data safety first: storage that wouldn't open, or records that couldn't be read (Q05)
+    lbNote = poundsNote(lb),
+    top = topTool();
+  // data safety first, above the tools: storage that wouldn't open, or records that couldn't be read (Q05)
+  const nudges =
     (STORE_WARN
       ? '<button class="nudge warn" data-a="exportBackup">' + ICON.upload + '<span>Suki couldn’t open its main storage on this device, so it’s saving to a smaller spot. Back up soon.</span></button>'
       : '') +
@@ -301,6 +390,19 @@ function scrHome() {
     (backupDue()
       ? '<button class="nudge" data-a="exportBackup">' + ICON.upload + '<span>' + (lastBackup() ? 'Your last backup was ' + relDay(localISO(lastBackup())).toLowerCase() + '. Save a fresh copy.' : 'Back up your records so they’re safe if your browser data is cleared.') + '</span></button>'
       : '');
+  const tools = '<div class="tools">' + nudges + topCard(top) + mostUsed(top) + hdr('All tools') + '<div class="tgrid all">' + TOOLS.map((t) => toolTile(t)).join('') + '</div></div>';
+  // two doors in one card: the total opens all your spending, Today opens today's (Q08)
+  const sums =
+    // the rate card is left out when the featured card is Convert, which shows the rate (Q41)
+    (top.k === 'convert' ? '' : rateCard()) +
+    // still loading after the launch screen (a slow start): say so, never "Nothing spent yet" (Q31)
+    (!READY
+      ? '<div class="card sumcard static none loading" role="status"><span class="stat"><span class="mid">Loading your purchases…</span><span class="cap">This can take a moment after the phone restarts.</span></span></div>'
+      : D.purchases.length
+      ? '<div class="card sumcard doors' + (cash(total).length > 11 || cash(today).length > 11 ? ' long' : '') + '">' +
+        '<button class="stat door" data-a="toSpend" data-v="all" aria-label="Total spent ' + cash(total) + '. Open all spending"><span class="big">' + cash(total) + '</span><span class="cap">Total spent' + (lb ? ' · ≈ ' + gbp(lb.g) : '') + '<span class="cv" aria-hidden="true"> ›</span></span>' + (lbNote ? '<span class="cap rn">' + lbNote + '</span>' : '') + '</button>' +
+        '<button class="stat r door" data-a="toSpend" data-v="day" aria-label="Today ' + cash(today) + '. Open today’s spending"><span class="mid">' + cash(today) + '</span><span class="cap">Today<span class="cv" aria-hidden="true"> ›</span></span></button></div>'
+      : '<div class="card sumcard static none"><span class="stat"><span class="mid">Nothing spent yet</span><span class="cap">Your total and today’s spending show here once you log something.</span></span></div>');
   // two sides: the form, and Smart add (Q14, smart.js), switched by the pill on the heading
   const log = logCard();
   // both Show all doors open All, with every purchase, like Total spent (Q24)
@@ -313,11 +415,47 @@ function scrHome() {
   return (
     // the date and the title both open the calendar (Apple Books style)
     '<button class="dateline hometitle" data-a="calendar" tabindex="-1" aria-hidden="true">' + longDate(localISO()) + '</button>' +
-    '<h1><button class="hometitle" data-a="calendar" aria-label="Home. Open the calendar, ' + esc(longDate(localISO())) + '">Home' + ICON.chev + '</button></h1>' +
+    '<h1><button class="hometitle" data-a="calendar" aria-label="Tools. Open the calendar, ' + esc(longDate(localISO())) + '">Tools' + ICON.chev + '</button></h1>' +
+    tools +
     (split() || MQ.land.matches
-      ? '<div class="dash"><div>' + dash + log + '</div><div>' + rec + '</div></div>'
-      : dash + log + rec)
+      ? '<div class="dash"><div>' + log + '<div class="sums">' + sums + '</div></div><div>' + rec + '</div></div>'
+      : log + '<div class="sums">' + sums + '</div>' + rec)
   );
+}
+/* How each tool was left (Q41), kept in 'suki:tools' when a tool is left or Suki goes to the background, and put back
+   on launch only while Carry on would still show it. Convert's direction and amount are kept always (S4). */
+function toolSnapshot() {
+  return {
+    till: { bill: U.till.bill, cash: U.till.cash },
+    search: { q: U.q },
+    spending: { range: U.range, roff: U.roff, cat: U.cat },
+    history: { range: typeof HV === 'object' ? HV.range : 'Y' },
+  };
+}
+function keepToolState() {
+  TOOLS_USE.state = toolSnapshot();
+  saveTools();
+}
+function keepConv() {
+  const last = U.conv.last === 'php' ? 'php' : 'gbp';
+  TOOLS_USE.conv = { top: U.conv.top === 'php' ? 'php' : 'gbp', last, v: String(U.conv[last] || '').slice(0, 39) };
+  saveTools();
+}
+function restoreTools() {
+  const c = TOOLS_USE.conv,
+    text = (x, n) => (typeof x === 'string' && x.length <= n ? x : '');
+  if (c) Object.assign(U.conv, { top: c.top, last: c.last, [c.last]: c.v, [c.last === 'gbp' ? 'php' : 'gbp']: '' });
+  if (!carryOn()) return;
+  const s = TOOLS_USE.state;
+  if (s.till) Object.assign(U.till, { bill: text(s.till.bill, 30), cash: text(s.till.cash, 30) });
+  if (s.search) U.q = text(s.search.q, 200);
+  if (s.spending) {
+    const p = s.spending;
+    if (['day', 'week', 'month', 'all'].includes(p.range)) U.range = p.range;
+    if (Number.isInteger(p.roff) && p.roff >= 0 && p.roff < 5000) U.roff = p.roff;
+    if (p.cat === 'all' || CATS.includes(p.cat)) U.cat = p.cat;
+  }
+  if (s.history && typeof HV === 'object' && HIST_RANGES.some((r) => r[0] === s.history.range)) HV.range = s.history.range;
 }
 // Home's exchange rate card (Q17): today's rate first, for anyone glancing at Home. The whole card is one door to
 // Convert; tapping it doesn't refresh (Convert's own Refresh does). An old rate stays white, never red.
@@ -927,7 +1065,7 @@ function wholePeriod() {
   return 'Show ' + per.label.replace(/^Since/, 'all since');
 }
 function spendRows(list) {
-  if (!D.purchases.length) return '<div class="grp"><div class="empty">Purchases you log on Home appear here.</div></div>';
+  if (!D.purchases.length) return '<div class="grp"><div class="empty">Purchases you log on Tools appear here.</div></div>';
   // a picked bar narrows the list to that day (or week), so the headline and the list say the same thing (Q10)
   const pk = pickedBar(list);
   let pickLine = '';

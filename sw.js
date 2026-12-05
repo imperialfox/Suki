@@ -1,8 +1,13 @@
 /* Suki offline support (the same approach as Vocal Sessions).
 
    The app is index.html plus its files in css/ and js/, each with ?v=<version> in its address.
-   - The page is fetched fresh when you're online, so updates arrive. A new version is only saved for offline
-     use once the page AND every file it lists have downloaded, so the saved copy is never half old, half new.
+   - Opening Suki (Q41, S1): the saved copy of the page answers at once when there is one, and the newest version is
+     fetched in the background and saved for next time. So a weak signal never holds up the launch, and an update shows
+     on the next launch, or straight away with pull to refresh. With no saved copy yet, the page comes from the network.
+   - Pull to refresh's update check (a fetch of the page, not a navigation) still goes to the network first, and answers
+     only once the new version is saved, so the reload that follows opens it.
+   - A new version is only saved for offline use once the page AND every file it lists have downloaded, so the saved
+     copy is never half old, half new.
    - Versioned files never change, so they're served from the saved copy when there is one.
    - Other files (manifest.json) are fetched fresh, falling back to the saved copy.
    - Images rarely change, so they come from the saved copy.
@@ -40,13 +45,24 @@ const isPage = (req, url) => req.mode === 'navigate' || url.pathname.endsWith('/
 const withTimeout = p => Promise.race([p, new Promise((_, reject) => setTimeout(() => reject(new Error('slow network')), NET_TIMEOUT))]);
 
 async function page(e) {
+  const cache = await caches.open(CACHE),
+    saved = (await cache.match('./')) || (await cache.match('./index.html'));
+  // opening the app: the saved copy at once, the newest saved in the background for next time
+  if (saved && e.request.mode === 'navigate') {
+    e.waitUntil(
+      fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
+        .then((res) => (res && res.ok ? savePage(res) : null))
+        .catch(() => {})
+    );
+    return saved;
+  }
   try {
-    const res = await withTimeout(fetch(e.request));
-    if (res && res.ok) e.waitUntil(savePage(res.clone()).catch(() => {}));
+    const res = await (saved ? withTimeout(fetch(e.request)) : fetch(e.request));
+    // the update check waits for the new version to be saved, so the reload after it opens the new one
+    if (res && res.ok) await savePage(res.clone()).catch(() => {});
     return res;
   } catch (err) {
-    const cache = await caches.open(CACHE);
-    return (await cache.match('./')) || (await cache.match('./index.html')) || Response.error();
+    return saved || Response.error();
   }
 }
 

@@ -49,7 +49,8 @@ def run(b, t):
     pg.evaluate("go('convert')")
     ok(pg.locator('.raterow [data-a=openHistory]').count() == 1 and 'Rate history' in pg.inner_text('.raterow') and pg.locator('#refreshRate').count() == 1,
        "Convert's rate row is the door to Rate history, with Refresh still beside it")
-    pg.evaluate("go('home')")
+    # the rate card shows on Tools while the featured card isn't Convert (Q41): make the Till the go-to tool
+    pg.evaluate("go('home');TOOLS_USE.days={[localISO()]:{till:9}};TOOLS_USE.last=null;rerender()")
     pg.click('#rateCard'); pg.wait_for_timeout(80)
     ok(pg.evaluate("U.tab") == 'convert', "Home's rate card still opens Convert")
     open_hist(pg)
@@ -78,7 +79,8 @@ def run(b, t):
     ok(rows == 4 and 'Show all' in pg.inner_text('#hNews'), f'"What happened" shows four rows, then Show all ({rows})')
     pg.click('[data-a=hShowAll]'); pg.wait_for_timeout(60)
     ok(pg.locator('#hNews .evrow').count() > 4, 'Show all shows the rest of the year')
-    ok('News checked' in pg.inner_text('#hAge') and 'European Central Bank' in pg.inner_text('.hfoot') and 'No forecasts' in pg.inner_text('.hfoot'),
+    # (after NEWS_STALE days from the news check it says "News last checked …, over a month ago", so either wording)
+    ok(re.search(r'News (last )?checked', pg.inner_text('#hAge')) and 'European Central Bank' in pg.inner_text('.hfoot') and 'No forecasts' in pg.inner_text('.hfoot'),
        'the news age and the sources footer')
     t.shot(pg, 'year-390-light', full_page=True)
     # the pill: the knob slides in place, then the page below changes

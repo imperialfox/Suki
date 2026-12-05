@@ -1,8 +1,8 @@
 # Suki
 
-![Version 2.41](https://img.shields.io/badge/version-2.41-blue)
+![Version 2.42](https://img.shields.io/badge/version-2.42-blue)
 
-**Current version: 2.41 · 12 Nov 2026.** See the [changelog](CHANGELOG.md) for what's new.
+**Current version: 2.42 · 5 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
 
 Suki is a personal travel companion for the Philippines. It checks your change, converts pounds and pesos, looks up prices and keeps track of what you spend. It's a Home Screen web app for iPhone, iPad and Mac, and works offline.
 
@@ -17,7 +17,7 @@ The official prices are a snapshot for 5–11 October 2026, bundled with the app
 
 ## Tabs
 
-- **Home**: today's exchange rate (tap it to open Convert), your total and today's spending (tap either to open it in Spending), a card to log a purchase (the form, or Smart add: type, say or paste a purchase in one line and check what Suki understood before saving; a note from the Siri Shortcut in Settings › Help can be pasted again and again, since lines already saved are skipped), and your recent purchases. The gear opens Settings.
+- **Tools** (Home until 2.41): every tool on one page, where Suki opens. At the top, **Carry on** shows the tool you used in the last half hour, ready to pick up where you left off; after that it's **Your go-to**, the one you've used most in the last two weeks, and on a new phone **Start here** with Convert. When it's Convert, the card holds the converter itself, so you can type an amount straight away; Convert remembers which way round it was and the last amount. Under it: your two **Most used** tools, then **All tools**, six tiles that always stay in the same order (Convert, Quick Till, Log a purchase, Search prices, Spending, Rate history). Then a card to log a purchase (the form, or Smart add: type, say or paste a purchase in one line and check what Suki understood before saving; a note from the Siri Shortcut in Settings › Help can be pasted again and again, since lines already saved are skipped), today's exchange rate (tap it to open Convert; left out when Convert is at the top), your total and today's spending (tap either to open it in Spending) and your recent purchases. The gear opens Settings.
 - **Till** (Quick Till): enter the bill, then type or tap the notes and ₱20 coins you hand over, to see the change due (shown as the notes and coins to expect) or what's still to pay. "Log this bill" saves it as a purchase. Each note you tap tips under your thumb and flies into the cash box (or slides into a slot: Settings › Accessibility › Note animation).
 - **Search**: the official prices and the catalogue, plus your own purchases and price notes. Open an item for its official price, a link to the DA report and your price notes. Where there's a typical price, a strip under it shows it as a band, with a dot for each time you paid and a ring for each price note. All starts with a door to every price note.
 - **Spending**: every purchase grouped by day, with category chips, a filter, details, editing, deleting (swipe left or from the details) and CSV export. Totals in pounds add each purchase at the rate of the day it was made. The + logs a purchase. A purchase that names a catalogue item links to that item's prices. The period's name opens the calendar, where days are tinted in three steps by how much you spent, and tapping a bar shows just that day.
@@ -27,15 +27,15 @@ The official prices are a snapshot for 5–11 October 2026, bundled with the app
 ## Layouts
 
 - **iPhone upright**: a floating tab bar at the bottom that stays full size, with the end of every page clear of it.
-- **iPhone on its side**: a compact tab bar with icons beside their labels, and two columns on Home.
-- **iPad, or a Mac window**: tabs at the top, Home in two columns, and Search and Spending show details beside the list. Sheets open in the middle of the screen.
+- **iPhone on its side**: a compact tab bar with icons beside their labels, All tools three across, and two columns under it on Tools.
+- **iPad, or a Mac window**: tabs at the top, All tools three across with two columns under it on Tools, and Search and Spending show details beside the list. Sheets open in the middle of the screen.
 - **Mac, or iPad on its side**: a sidebar with every section and Settings.
 - On a keyboard, Cmd (or Ctrl) + 1–5 switches sections and Esc closes a sheet.
 - Light and dark appearance follow your device. Reduce Motion is respected: things fade instead of moving.
 
 ## Offline
 
-Open Suki once while online. After that it opens with no signal, and everything works except refreshing the exchange rate (the last saved rate is used). Rate history works offline too: rates from 2016 come with the app, and the newer days it has loaded are kept on your phone. When you're online, pull down on Home or Spending to check for an update.
+Open Suki once while online. After that it opens straight away from the copy saved on your phone, even with no signal or a weak one, and fetches any new version in the background for next time. Everything works offline except refreshing the exchange rate (the last saved rate is used). Rate history works offline too: rates from 2016 come with the app, and the newer days it has loaded are kept on your phone. When you're online, pull down on Tools or Spending to load an update straight away.
 
 ## Add it to your Home Screen
 

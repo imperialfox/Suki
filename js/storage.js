@@ -4,7 +4,7 @@
    - IndexedDB database 'suki-db', store 'kv', keys 'purchases', 'observations', 'rate' and 'learned' (Q14)
    - localStorage 'suki:<key>' as the fallback when IndexedDB isn't available
    - localStorage 'suki:lastBackup' (when a backup was last saved), 'suki:draft' (a half-typed purchase),
-     'suki:motion' (motion speed, see motion.js), 'suki:logSide' (which side of Home's Log card shows) and
+     'suki:motion' (motion speed, see motion.js), 'suki:logSide' (which side of the Log card on Tools shows), 'suki:tools' (the Tools page's memory, Q41) and
      'suki:smart' (a half-typed Smart add line) and 'suki:noteAnim' (Quick Till's note animation, Q18).
      None of these go into backups.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
@@ -550,3 +550,66 @@ function saveDraft(d) {
     else localStorage.removeItem('suki:draft');
   } catch (e) {}
 }
+
+/* ===== The Tools page's memory (Q41): localStorage 'suki:tools', this device only, not in backups =====
+   { v: 1, last, at, days: { 'YYYY-MM-DD': { tool: count } }, state: { tool: {...} }, conv: { top, last, v } }
+   - last and at: the tool used last and when it was last in use (opening it, and leaving it). Carry on shows it for
+     CARRY_MS after that.
+   - days: how many times each tool was opened, per day, kept for USE_DAYS days. Your go-to and Most used rank by these.
+   - state: how each tool was left (the Till's bill and cash, Search's words, Spending's period, Rate history's range),
+     put back on launch only while Carry on still would show (CARRY_MS), so an old bill never comes back days later.
+   - conv: Convert's direction and last amount (S4), kept always. A fresh install has none, so pounds stay on top.
+   Anything that isn't the right shape is dropped piece by piece, never the whole record. */
+const TOOL_KEYS = ['convert', 'till', 'log', 'search', 'spending', 'history'];
+const CARRY_MS = 30 * 60e3,
+  USE_DAYS = 14;
+function cleanTools(o) {
+  const t = { v: 1, last: null, at: 0, days: {}, state: {}, conv: null },
+    obj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  if (!obj(o)) return t;
+  if (TOOL_KEYS.includes(o.last) && Number.isFinite(o.at) && o.at > 0) Object.assign(t, { last: o.last, at: o.at });
+  if (obj(o.days))
+    for (const d in o.days) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !obj(o.days[d])) continue;
+      const day = {};
+      TOOL_KEYS.forEach((k) => Number.isInteger(o.days[d][k]) && o.days[d][k] > 0 && (day[k] = o.days[d][k]));
+      if (Object.keys(day).length) t.days[d] = day;
+    }
+  if (obj(o.state)) TOOL_KEYS.forEach((k) => obj(o.state[k]) && (t.state[k] = o.state[k]));
+  const c = o.conv;
+  if (obj(c) && ['gbp', 'php'].includes(c.top) && ['gbp', 'php'].includes(c.last) && typeof c.v === 'string' && c.v.length < 40)
+    t.conv = { top: c.top, last: c.last, v: c.v };
+  return t;
+}
+let TOOLS_USE = cleanTools(lsGet('tools'));
+const saveTools = () => lsSet('tools', TOOLS_USE);
+// the first day still counted: USE_DAYS days including today
+const useFrom = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - (USE_DAYS - 1));
+  return localISO(d);
+};
+// a tool opened: it becomes the last tool, used now, and counts once today (count false: still in use, not counted)
+function useTool(k, count = true) {
+  if (!TOOL_KEYS.includes(k)) return;
+  const u = TOOLS_USE,
+    today = localISO(),
+    from = useFrom();
+  u.last = k;
+  u.at = Date.now();
+  if (count) {
+    const day = u.days[today] || (u.days[today] = {});
+    day[k] = (day[k] || 0) + 1;
+  }
+  for (const d in u.days) if (d < from) delete u.days[d];
+  saveTools();
+}
+// times each tool was opened in the last USE_DAYS days
+function toolCounts() {
+  const n = {},
+    from = useFrom();
+  TOOL_KEYS.forEach((k) => (n[k] = 0));
+  for (const d in TOOLS_USE.days) if (d >= from) for (const k in TOOLS_USE.days[d]) n[k] += TOOLS_USE.days[d][k];
+  return n;
+}
+const carryOn = () => !!TOOLS_USE.last && Date.now() - TOOLS_USE.at < CARRY_MS && Date.now() - TOOLS_USE.at > -60e3;

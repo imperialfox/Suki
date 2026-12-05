@@ -18,11 +18,11 @@ function renderBar() {
   $('barL').innerHTML =
     // on Mac Settings is a sidebar section, so it has no Back (Q24)
     U.tab === 'settings' && !MQ.wide.matches
-      ? '<button class="circ glass pk-press" data-a="tab" data-v="home" aria-label="Back to Home">' + ICON.back + '</button>'
+      ? '<button class="circ glass pk-press" data-a="tab" data-v="home" aria-label="Back to Tools">' + ICON.back + '</button>'
       : U.tab === 'help'
         ? '<button class="circ glass pk-press" data-a="tab" data-v="settings" aria-label="Back to Settings">' + ICON.back + '</button>'
         : U.tab === 'history'
-          ? '<button class="circ glass pk-press" data-a="tab" data-v="convert" aria-label="Back to Convert">' + ICON.back + '</button>'
+          ? '<button class="circ glass pk-press" data-a="tab" data-v="' + HIST_FROM + '" aria-label="Back to ' + TAB_TITLE[HIST_FROM] + '">' + ICON.back + '</button>'
           : '';
   $('barR').innerHTML =
     (navigator.onLine ? '' : '<span class="pill glass" role="status">Offline</span>') +
@@ -355,7 +355,7 @@ const SCR = (() => {
    - Reduce Motion: a short fade. Motion off: at once. After a swipe back the page is already there (SB_GONE). */
 const PUSH_UNDER = 0.33,
   PUSH_DIM = 0.1,
-  PUSHES = { 'home>settings': 'push', 'settings>help': 'push', 'convert>history': 'push', 'settings>home': 'pop', 'help>settings': 'pop', 'history>convert': 'pop' };
+  PUSHES = { 'home>settings': 'push', 'settings>help': 'push', 'convert>history': 'push', 'home>history': 'push', 'settings>home': 'pop', 'help>settings': 'pop', 'history>convert': 'pop', 'history>home': 'pop' };
 function doorKind(from, to) {
   if (MQ.wide.matches && ((from === 'home' && to === 'settings') || (from === 'settings' && to === 'home'))) return null;
   return PUSHES[from + '>' + to] || null;
@@ -424,6 +424,11 @@ function go(tab) {
   if (!same) {
     window.scrollTo(0, 0);
     U.shown = SHOW_STEP;
+    // Tools (Q41): opening a tool counts; leaving one keeps how it was left, and when it was last in use
+    TOOL_SEEN = {};
+    if (TAB_TOOL[tab]) useTool(TAB_TOOL[tab]);
+    else if (TAB_TOOL[from]) useTool(TAB_TOOL[from], false);
+    if (TAB_TOOL[tab] || TAB_TOOL[from]) keepToolState();
   }
   // the launch into Home has its own fade in boot.js
   render(same);

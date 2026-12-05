@@ -565,6 +565,37 @@ function onField(e) {
   } else if (t.dataset.conv) convInput(t.dataset.conv, t.value);
 }
 document.addEventListener('input', onField);
+/* ===== Tools (Q41): Log a purchase's tile goes to the Log card on the page and puts the cursor in it; typing in the
+   Log card or the converter on Tools counts as using that tool, once per visit to the page ===== */
+let TOOL_SEEN = {};
+function openLog() {
+  if (U.tab !== 'home') go('home');
+  TOOL_SEEN.log = true;
+  useTool('log');
+  const w = $('logwrap'),
+    f = $(LOGSIDE === 'smart' ? 'smartText' : 'home-item');
+  if (f) f.focus({ preventScroll: true });
+  // the card's heading lands just under the top bar
+  const h = w && w.previousElementSibling,
+    bar = $('bar').getBoundingClientRect().bottom;
+  if (h) window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - bar - 8), behavior: MOTION.on() && !MOTION.reduced() ? 'smooth' : 'auto' });
+}
+// going to the background (or closing): the tool on screen is still in use until now, and how it was left is kept
+// (only from a tool: on Tools nothing has changed since the tool was left, so another window's save isn't written over)
+function keepOnLeave() {
+  if (document.visibilityState === 'visible' || !TAB_TOOL[U.tab]) return;
+  useTool(TAB_TOOL[U.tab], false);
+  keepToolState();
+}
+document.addEventListener('visibilitychange', keepOnLeave);
+window.addEventListener('pagehide', keepOnLeave);
+document.addEventListener('focusin', (e) => {
+  if (U.tab !== 'home' || !e.target.closest) return;
+  const k = e.target.closest('#logwrap') ? 'log' : e.target.id === 'tconv-in' ? 'convert' : null;
+  if (!k || TOOL_SEEN[k]) return;
+  TOOL_SEEN[k] = true;
+  useTool(k);
+});
 document.addEventListener('change', (e) => {
   if (e.target.matches('select,input[type=date]')) onField(e);
   if (e.target.dataset.a === 'slowMotion') MOTION.setSpeed(e.target.checked ? 4 : 1);
@@ -797,6 +828,13 @@ const ACT = {
     refreshRate(true);
   },
   goConvert: () => go('convert'),
+  // a tool's tile or the featured card on Tools (Q41): opens it as it was left
+  openTool: (el) => {
+    const k = el.dataset.v;
+    if (k === 'log') return openLog();
+    if (k === 'history') return openHistoryFrom('home');
+    if (TAB_TOOL[k]) go(k);
+  },
   goSearch: () => {
     U.stack = [];
     U.sheet = null;
@@ -900,10 +938,11 @@ const ACT = {
       const dy = before[b.dataset.c] - b.getBoundingClientRect().top;
       if (dy) MOTION.animate(b, [{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { fade: true });
     });
-    const sw = document.querySelector('#convCard .swap svg');
+    const sw = document.querySelector('#convCard .swap svg, #tconv .swap svg');
     if (sw) MOTION.animate(sw, [{ transform: 'rotate(-180deg)' }, { transform: 'none' }]);
-    const f = $('conv-' + U.conv.top);
+    const f = $('conv-' + U.conv.top) || $('tconv-in');
     if (f) f.focus({ preventScroll: true });
+    keepConv();
   },
   exportBackup: (el) => exportBackup(el.dataset.v === 'push'),
   saveBackup: () => saveBackup(),

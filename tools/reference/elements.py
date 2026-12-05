@@ -74,7 +74,8 @@ PRESSES = {
 # The first selector the part matches gives its reason. Kept short; a part with a kit part needs none.
 REASONS = [
     ('.ghost, .tbtn, .link, .textlink, .tlink, .disclose, .ibtn, .sidepill, .plabel', "A text button or word link; the kit has no text button with a press yet (S06)"),
-    ('.hometitle', "Home's date line and title, a door to the calendar (Q08); the kit's large title isn't used"),
+    ('.hometitle', "Tools' date line and title (Home's until Q41), a door to the calendar (Q08); the kit's large title isn't used"),
+    ('.topcard, .topcard *, .tool, .tconv, .tconv *', "The Tools page's own featured card, converter and tiles, drawn with the page (Q41); they highlight like a row (D06)"),
     ('.locbtn', "The form's own arrow inside the Location field (Q16)"),
     ('.rdoor', "Convert's own rate row, with its own highlight (Q23)"),
     ('input, select, textarea', "Suki's own form field, not kit part 27"),
@@ -83,8 +84,8 @@ REASONS = [
     ('.cday, .calhead *', "The calendar's own days and arrows, drawn with the calendar (Q03, Q12)"),
     ('#chart, #chart *', "Spending's own chart, drawn with its bars (Q03, Q10)"),
     ('#hchart, #hchart *', "Rate history's own chart (Q23)"),
-    ('.nudge', "Home's own notices, drawn with Home (Q05)"),
-    ('.sumcard, .sumcard *, .stat, .ratecard, #logwrap', "Home's own cards, drawn with Home (Q03, Q17)"),
+    ('.nudge', "The Tools page's own notices (Home's until Q41, Q05)"),
+    ('.sumcard, .sumcard *, .stat, .ratecard, #logwrap', "The Tools page's own cards (Home's until Q41, Q03, Q17)"),
     ('.chip', "Suki's own picking chip, not in a kit chip row"),
     ('.toast.sticky, .toast.sticky *', 'The sticky warning stays Suki\'s own (S04)'),
 ]
@@ -276,6 +277,10 @@ def collect(b):
             if pg.evaluate("document.getElementById('app').dataset.screen") == s['id']:
                 read(s['id'], ['#app', '#bar', '#dock', '#side'])
         if w < 500:
+            # Tools again with the Till as the go-to tool (Q41): the featured card isn't Convert, so Most used and the
+            # rate card show too
+            pg.evaluate("TOOLS_USE.days={[localISO()]:{till:2,search:1}};TOOLS_USE.last=null;go('home');rerender()"); pg.wait_for_timeout(60)
+            read('SK-001', ['#app', '#bar', '#dock', '#side'])
             for s in R['screens']:
                 if s['kind'] not in ('Sheet', 'Alert') or s['status'] != 'Live' or s['key'] not in SHEETS: continue
                 pg.evaluate("go('home')")

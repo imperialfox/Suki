@@ -157,6 +157,11 @@ function convInput(which, value) {
   const o = which === 'gbp' ? 'php' : 'gbp',
     el = $('conv-' + o);
   if (el) el.value = U.conv[o];
+  // the converter in the Tools page's card (Q41): its answer, its size, and remembering it for next time (S4)
+  const out = $('tconv-out');
+  if (out) out.textContent = convOut();
+  fitConv();
+  keepConv();
 }
 function convText() {
   const r = D.rate;

@@ -835,7 +835,7 @@ function sbEnd(e, cancel) {
     sbClear();
     if (back) {
       SB_GONE = true;
-      go('convert');
+      go(HIST_FROM);
     }
   };
   if (!MOTION.on() || !w || !w.animate) return done();
@@ -888,16 +888,20 @@ const cbBody = () =>
 const cbSheet = () => sheetWrap('What’s a central bank rate?', cbBody(), '', 'What’s a central bank rate?', { cls: 'cbsheet' });
 
 /* ===== Doors and buttons ===== */
+// Convert's door opens on A year, as always; Rate history's tile on Tools (Q41) opens on the range it was left on.
+// Back (and swiping back) goes to the page it came from (HIST_FROM, helpers.js)
+function openHistoryFrom(from) {
+  if (from === 'convert') HV.range = 'Y';
+  HV.showAll = false;
+  HIST_FROM = from === 'home' ? 'home' : 'convert';
+  go('history');
+  histInit().then(() => {
+    histRedraw();
+    histTopUp();
+  });
+}
 Object.assign(ACT, {
-  openHistory: () => {
-    HV.range = 'Y';
-    HV.showAll = false;
-    go('history');
-    histInit().then(() => {
-      histRedraw();
-      histTopUp();
-    });
-  },
+  openHistory: () => openHistoryFrom('convert'),
   hRange: (el) => {
     const v = el.dataset.v;
     if (HV.range === v || !HIST_RANGES.some((r) => r[0] === v)) return;

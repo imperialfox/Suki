@@ -40,7 +40,7 @@
   --dur-knob: 150ms;
   --dur-squish: 450ms; /* the segmented knob's squish */
   --dur-appear: 250ms; /* something appearing: the top bar's edge, the Till's line and peek */
-  --dur-leave: 350ms; /* something leaving: the launch screen */
+  --dur-leave: 350ms; /* something leaving */
   --dur-cover: 500ms;
   --dur-toast-in: 500ms;
   --dur-toast-out: 350ms;
@@ -972,6 +972,205 @@ h1 {
 }
 .ratecard .chev {
   color: var(--suki-fg2);
+}
+
+/* ===== Tools (SK-001, Q41): the featured card, Most used and All tools ===== */
+.tools .hdr .hint {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.tools > .nudge:first-child {
+  margin-top: 12px;
+}
+.topcard {
+  padding: 14px 16px 16px;
+}
+.thead,
+.tool {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  color: var(--fg);
+  text-align: left;
+}
+.thead {
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.thead .tn {
+  flex: 1;
+  min-width: 0;
+}
+.thead .chev {
+  color: var(--fg3);
+}
+/* the featured card's header and the tiles highlight while pressed, like a row (D06), no shrink */
+.thead::before {
+  content: '';
+  position: absolute;
+  inset: -6px -10px;
+  border-radius: var(--r-medium);
+  pointer-events: none;
+  transition: background-color calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+}
+.thead:active::before {
+  background-color: var(--pk-row-press);
+  transition: none;
+}
+.tstate {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--fg2);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+/* Convert in the card: the box you type in, swap and the answer, side by side */
+.tconv {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 10px;
+}
+.tbox {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  background: var(--fill);
+  border-radius: var(--r-medium);
+  padding: 8px 10px;
+  min-height: 64px;
+}
+.tbox small {
+  font-size: 12px;
+  color: var(--fg2);
+}
+.tcur {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 22px;
+  font-weight: 600;
+}
+.tin {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: var(--fg);
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.tin::placeholder {
+  color: var(--fg3);
+}
+/* the focus ring goes round the whole box, not the bare field inside it */
+.tin:focus-visible {
+  outline: none;
+}
+.tbox:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.tbox output {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--fg2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.tconv.long .tcur,
+.tconv.long .tbox output {
+  font-size: 20px;
+}
+.tconv.vlong .tcur,
+.tconv.vlong .tbox output {
+  font-size: 17px;
+}
+.tconv.xlong {
+  flex-direction: column;
+}
+.tconv.xlong .swap svg.i {
+  transform: rotate(90deg);
+}
+.tconv .swap {
+  align-self: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tconv .swap:disabled {
+  color: var(--fg3);
+}
+.tconv .swap svg.i {
+  width: 20px;
+  height: 20px;
+}
+.tline {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--fg2);
+}
+/* Most used (big tiles) and All tools (compact), two across; three across for All tools on iPad, Mac and on its side */
+.tgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tool {
+  background: var(--surface);
+  border-radius: var(--r-card);
+  min-height: 56px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  transition: background-color calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+}
+.tool:active {
+  background-color: var(--pk-row-press);
+  transition: none;
+}
+.tool .tn {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tool.big {
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 96px;
+  padding: 12px;
+  font-size: 16px;
+}
+.tool small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--fg2);
+}
+body.reg .tgrid.all,
+body.land .tgrid.all {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+/* the rate card, totals and Recent sit under the Log card */
+.sums {
+  margin-top: 24px;
 }
 
 /* Spending with nothing logged: one calm card and the way in (Q08) */
@@ -2921,7 +3120,8 @@ main.ptr-snap {
   height: 100lvh;
   z-index: 200;
   background: var(--bg);
-  transition: opacity calc(var(--dur-leave) * var(--pk-speed)) ease;
+  /* Q41 (S2): a short fade, as soon as the data is in */
+  transition: opacity calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
   contain: strict;
 }
 #splash img {
@@ -2933,7 +3133,7 @@ main.ptr-snap {
   margin: -56px 0 0 -56px;
   border-radius: var(--r-large);
   box-shadow: 0 10px 30px rgba(10, 30, 80, 0.3);
-  transition: transform calc(0.45s * var(--pk-speed)) cubic-bezier(0.3, 0.9, 0.4, 1);
+  transition: transform calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
 }
 #splash.out {
   opacity: 0;

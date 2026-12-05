@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.42 · 5 Dec 2026
+*The Tools page, and a faster launch (Q41)*
+
+**Tools**
+- Home is now **Tools**, still the first tab and still where Suki opens, with a 2×2 grid on its tab. The date line, title and Settings gear stay as they were.
+- At the top, **Carry on** shows the tool you used in the last 30 minutes, ready to open as you left it, with one line saying how (the Till's bill, paid and change; your last search; Spending's period; Rate history's range; a half-typed purchase). After that it's **Your go-to**, the tool you've used most in the last 14 days. On a new phone it's **Start here**, with Convert.
+- When the top card is Convert, it holds the converter itself: type an amount and the answer shows beside it, with Swap between them. Very long amounts get smaller, then stack, so the answer is never cut off.
+- **Most used** shows your next two tools as big tiles. **All tools** shows all six as small tiles, always in the same order: Convert, Quick Till, Log a purchase, Search prices, Spending, Rate history (three across on iPad, a Mac and an iPhone on its side).
+- **Log a purchase** jumps to the Log card, which stays on the page, and puts the cursor in it. **Rate history** opens on the range you left it on, with Back to Tools.
+- Under the Log card: the rate card (left out when Convert is at the top, which shows the rate), your totals and Recent, as on Home. Notices about storage and backups stay at the very top.
+- Suki counts which tools you open, per day, on this device only (`suki:tools`). It's kept for 14 days and never goes in a backup.
+
+**Convert**
+- Convert remembers which way round it was and the last amount, so pesos stay on top after you close Suki. A new install still starts with £100.
+
+**Wording**
+- Help, the Siri steps, Spending's empty list and Back from Settings now say Tools instead of Home.
+
+**Faster launch**
+- Suki now opens from the copy saved on your phone straight away, instead of waiting up to 4 seconds for the network. A new version downloads in the background and shows the next time you open Suki, or straight away with pull to refresh.
+- The launch screen goes as soon as your data is in (it used to stay at least 0.6 s) and fades in 0.2 s instead of 0.42 s.
+- Loading some files only when first needed was measured and left out: it saved about 30 ms, under the 150 ms agreed.
+
+**Tests**
+- `test_history.py`'s check of the news line now accepts "News last checked …, over a month ago", which it says once the news check is more than 31 days old (it failed on 2.41 too, from 5 Dec).
+- New `test_tools.py`: the top card's three states, counting over 14 days, the converter in the card, the fixed order, Log and Rate history's tiles, the launch screen, and on its own server the saved copy opening Tools in under 1 s with the page held back 4 s, then the update on the next launch.
+
+Screens: SK-001, SK-004, SK-006, SK-017, SK-025, SK-028, SK-029
+
 ## 2.41 · 12 Nov 2026
 *The element sheet: every part with its kit part, values and decision (Q30)*
 

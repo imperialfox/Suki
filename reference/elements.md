@@ -6,7 +6,7 @@ A note points at a part as `SK-001 › log-card`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses ([Presses](#presses)). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out`, `--dur-fade` …), `none` when it doesn't move at rest; a press's own motion is in Presses. Decision: the IDs in `js/parts.settings.js` ([Decisions](#decisions)). A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)). Statuses: In use · Phasing out · Retired.
 
-**28 shared parts, 85 names by action, 28 parts named on their screens. 105 of 141 in use read from the app.**
+**28 shared parts, 86 names by action, 33 parts named on their screens. 110 of 147 in use read from the app.**
 
 ## Shared
 
@@ -14,7 +14,7 @@ Named wherever they show: the tab bar, Back, Close, the standard roles, fields a
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status |
 |---|---|---|---|---|---|---|---|---|
-| `home-tab` | `#dock [data-a="tab"][data-v="home"], #barT [data-a="tab"][data-v="home"], #side [data-a="tab"][data-v="home"]` | 4 Tab bar | none | capsule | none |  | D01 | In use |
+| `tools-tab` | `#dock [data-a="tab"][data-v="home"], #barT [data-a="tab"][data-v="home"], #side [data-a="tab"][data-v="home"]` | 4 Tab bar | none | capsule | none |  | D01 | In use |
 | `till-tab` | `[data-a="tab"][data-v="till"]` | 4 Tab bar | none | capsule | none |  | D01 | In use |
 | `search-tab` | `[data-a="tab"][data-v="search"]` | 4 Tab bar | none | capsule | none |  | D01 | In use |
 | `spending-tab` | `[data-a="tab"][data-v="spending"]` | 4 Tab bar | none | capsule | none |  | D01 | In use |
@@ -55,7 +55,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `period-button` | `[data-a="calFromSpend"]` |  | Text, fades | 8px | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
 | `earlier-month-button` | `[data-a="calStep"][data-v="-1"]` | 12 Glass button | Glass, grows | circle | `release` |  |  | In use |
 | `later-month-button` | `[data-a="calStep"][data-v="1"]` | 12 Glass button | Glass, grows | circle | `release` |  |  | In use |
-| `calendar-button` | `[data-a="calendar"]` |  | none | none | none | Home's date line and title, a door to the calendar (Q08); the kit's large title isn't used |  | In use |
+| `calendar-button` | `[data-a="calendar"]` |  | none | none | none | Tools' date line and title (Home's until Q41), a door to the calendar (Q08); the kit's large title isn't used |  | In use |
 | `note-button` | `[data-a="cashAdd"]` |  | Own, shrinks | 12px | `--ease-pop` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |
 | `clear-button` | `[data-a="cashClear"]` |  | — | — | — |  |  | In use |
 | `exact-button` | `[data-a="cashExact"]` |  | Own, shrinks | 12px | `--ease-pop` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |
@@ -81,6 +81,7 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `export-backup-button` | `[data-a="exportBackup"][data-v="push"]` | 12 Glass button | Glass, grows | capsule | `release` |  |  | In use |
 | `forget-button` | `[data-a="forgetWord"]` |  | — | — | — |  |  | In use |
 | `rate-card` | `[data-a="goConvert"]` | 35 List row | Row, highlights | 20px | none |  | D06 | In use |
+| `tool-tile` | `[data-a="openTool"]` |  | — | — | — |  |  | In use |
 | `refresh-link` | `[data-a="goRefresh"]` |  | — | — | — |  |  | In use |
 | `search-link` | `[data-a="goSearch"]` |  | Text, fades | none | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
 | `smart-add-link` | `[data-a="goSmart"]` |  | Text, fades | none | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
@@ -143,7 +144,7 @@ How each kind of part presses. A kit press is a class in the markup (Q28); the r
 |---|---|---|---|---|---|
 | Glass button | 12 · `.pk-press` | Grows 17 pt on its longest side and lights up, on the kit's `press` and `release` springs (Q28) | 13 |  | In use |
 | Solid capsule | 14 · `.pk-press-solid` | Shrinks to `--press` (0.93) over `--dur-quick`, back on `release` (Q28) | 6 |  | In use |
-| Row and card door | 35 · the kit's `--pk-row-press` | Highlights at once, fades out over `--dur-fade`; no shrink | 29 | D06 | In use |
+| Row and card door | 35 · the kit's `--pk-row-press` | Highlights at once, fades out over `--dur-fade`; no shrink | 32 | D06 | In use |
 | Text button and word link | Suki's own | Fades to `--press-fade` (0.35) at once, back over `--dur-fade` | 11 | S06 | In use |
 | The Till's notes | Suki's own | Shrinks to `--press`, back over 0.5 s on `--ease-pop`, with its own tilt (Q18) | 2 |  | In use |
 | Own highlight | Suki's own | Its own fill while pressed | 1 |  | In use |
@@ -193,15 +194,20 @@ Values Suki dropped. None may come back on a part: `test_screens.py` › `refere
 
 ## On their screens
 
-### SK-001 · Home
+### SK-001 · Tools
 
 | Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
 |---|---|---|---|---|---|---|---|---|---|
+| `featured-card` | `#topCard` |  | none | 20px | none | The Tools page's own featured card, converter and tiles, drawn with the page (Q41); they highlight like a row (D06) |  | In use |  |
+| `featured-button` | `.thead[data-a="openTool"]` | 35 List row | Row, highlights | none | none |  | D06 | In use |  |
+| `converter-field` | `#tconv-in` |  | none | none | none | The Tools page's own featured card, converter and tiles, drawn with the page (Q41); they highlight like a row (D06) |  | In use |  |
+| `most-used-tile` | `.tgrid.most [data-a="openTool"]` | 35 List row | Row, highlights | 20px | `--ease-out` |  | D06 | In use |  |
+| `tool-tile` | `.tgrid.all [data-a="openTool"]` | 35 List row | Row, highlights | 20px | `--ease-out` |  | D06 | In use |  |
 | `total-card` | `.stat.door[data-v="all"]` | 35 List row | Row, highlights | 14px | `--ease-out` |  | D06 | In use |  |
 | `show-all-row` | `.row.more[data-a="toSpend"]` |  | — | — | — |  |  | In use |  |
-| `backup-banner` | `.nudge[data-a="exportBackup"]` |  | none | 16px | none | Home's own notices, drawn with Home (Q05) |  | In use |  |
+| `backup-banner` | `.nudge[data-a="exportBackup"]` |  | none | 16px | none | The Tools page's own notices (Home's until Q41, Q05) |  | In use |  |
 | `recovered-banner` | `.nudge[data-a="openRescue"]` |  | — | — | — |  |  | In use |  |
-| `log-card` | `#logwrap` |  | none | none | none | Home's own cards, drawn with Home (Q03, Q17) |  | In use |  |
+| `log-card` | `#logwrap` |  | none | none | none | The Tools page's own cards (Home's until Q41, Q03, Q17) |  | In use |  |
 
 ### SK-002 · Quick Till
 
@@ -280,7 +286,7 @@ Values Suki dropped. None may come back on a part: `test_screens.py` › `refere
 
 Parts in use that the sample data doesn't show (a state such as a full drawer, an empty list or a tip), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (36)</summary>
+<details><summary>Not reached (37)</summary>
 
 - `dim-layer`
 - `note-field`
@@ -300,6 +306,7 @@ Parts in use that the sample data doesn't show (a state such as a full drawer, a
 - `confirm-button` (by action: `[data-a="putBackYes"]`)
 - `confirm-button` (by action: `[data-a="restoreYes"]`)
 - `forget-button` (by action: `[data-a="forgetWord"]`)
+- `tool-tile` (by action: `[data-a="openTool"]`)
 - `refresh-link` (by action: `[data-a="goRefresh"]`)
 - `show-more-row` (by action: `[data-a="moreRows"]`)
 - `log-purchase-button` (by action: `[data-a="newPurchase"]`)

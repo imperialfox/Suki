@@ -1,35 +1,37 @@
 /* Suki · boot.js
-   Starts the app: loads saved data behind the launch screen, draws Home, then lets the launch screen go.
+   Starts the app: loads saved data behind the launch screen, draws Tools, then lets the launch screen go.
    Always the last file.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
-const BOOT = { t0: performance.now(), MIN: 600, CAP: 2500 };
+// Q41 (S2): the launch screen goes as soon as the data is in, with no minimum time, and fades over --dur-fade
+// (200 ms). It never stays longer than CAP (Q31): Tools then says it's still loading.
+const BOOT = { t0: performance.now(), CAP: 2500 };
 async function boot() {
   SCR.mark($('splash'), 'overlay:launch');
   layout();
   F.home = loadDraft();
   loadSmart();
+  restoreTools(); // Convert's direction and amount, and how the tools were left if within Carry on's half hour (Q41)
   if (F.home.item || F.home.price || F.home.notes || F.home.location) U.more = !!(F.home.location || F.home.notes || F.home.venue);
   // load, but never keep the launch screen up longer than about 2.5 s. Saves wait for it either way (Q31)
   const loading = loadData().catch(() => {});
   await Promise.race([loading, new Promise((r) => setTimeout(r, BOOT.CAP))]);
-  convFrom('gbp');
+  convFrom(U.conv.last === 'php' ? 'php' : 'gbp');
   render();
-  // still loading: Home says so, and the open tab redraws when the data lands (Q31)
+  // still loading: Tools says so, and the open tab redraws when the data lands (Q31)
   if (!READY) loading.then(dataLanded);
-  const wait = MOTION.speed() === 0 ? 0 : Math.max(0, BOOT.MIN - (performance.now() - BOOT.t0));
-  setTimeout(() => {
-    const s = $('splash');
-    if (!s) return onboardStart();
-    if (MOTION.speed() === 0) {
-      s.remove();
-      return onboardStart();
-    }
+  const s = $('splash'),
+    k = MOTION.speed();
+  if (!s) onboardStart();
+  else if (k === 0) {
+    s.remove();
+    onboardStart();
+  } else {
     s.classList.add('out');
-    setTimeout(() => s.remove(), MOTION.reduced() ? 220 : 420);
+    setTimeout(() => s.remove(), ((MOTION.reduced() ? 100 : 200) + 20) * k);
     // the welcome sheet rises as the launch screen fades (Q07)
-    setTimeout(onboardStart, MOTION.reduced() ? 200 : 300);
-  }, wait);
+    setTimeout(onboardStart, (MOTION.reduced() ? 100 : 150) * k);
+  }
   autoRate();
   fixRates();
   checkStorage();

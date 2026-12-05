@@ -347,7 +347,7 @@ def run(b, t):
     pg.wait_for_function(GONE, timeout=8000)
     ok(pg.evaluate(WRAPX) == 0, 'once it lands, the copy goes and Settings sits in place')
     t.shot(pg, 'q24-settings-landed')
-    pg.click('#barL [aria-label="Back to Home"]'); pg.wait_for_timeout(500)
+    pg.click('#barL [aria-label="Back to Tools"]'); pg.wait_for_timeout(500)
     ox, wx, d = pg.evaluate(STILLX + "('#over')"), pg.evaluate(WRAPX), pg.evaluate(DIMO + "('#over')")
     ok(pg.evaluate("U.tab") == 'home' and pg.locator('#over').count() == 1 and 'Settings' in pg.inner_text('#over'), 'Back: a still copy of Settings lies over Home')
     ok(ox is not None and ox > 0 and wx < 0 and d is not None and 0 < d < 0.1001, f'mid-way: Settings is leaving right ({ox:.0f}), Home coming from the left ({wx:.0f}) under the dim ({d})')
@@ -368,7 +368,7 @@ def run(b, t):
     # interrupting: Back mid-push leaves one copy at most, and none once it lands
     pg.evaluate("go('home')"); pg.wait_for_function(GONE, timeout=8000)
     pg.click('#barR [aria-label=Settings]'); pg.wait_for_timeout(250)
-    pg.click('#barL [aria-label="Back to Home"]'); pg.wait_for_timeout(100)
+    pg.click('#barL [aria-label="Back to Tools"]'); pg.wait_for_timeout(100)
     ok(pg.locator('#under, #over').count() == 1, 'Back mid-push: only one still copy at a time')
     pg.wait_for_function(GONE, timeout=8000)
     ok(pg.evaluate("U.tab") == 'home' and pg.evaluate(WRAPX) == 0, 'and nothing is left once it lands')

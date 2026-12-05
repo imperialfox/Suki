@@ -18,7 +18,7 @@ const REGISTER = {
   since: '2.29',
   // parts found another way that show in many places: the bars, a sheet's Close, the form fields
   shared: [
-    { name: 'home-tab', sel: '#dock [data-a="tab"][data-v="home"], #barT [data-a="tab"][data-v="home"], #side [data-a="tab"][data-v="home"]' },
+    { name: 'tools-tab', was: ['home-tab'], sel: '#dock [data-a="tab"][data-v="home"], #barT [data-a="tab"][data-v="home"], #side [data-a="tab"][data-v="home"]' },
     { name: 'till-tab', sel: '[data-a="tab"][data-v="till"]' },
     { name: 'search-tab', sel: '[data-a="tab"][data-v="search"]' },
     { name: 'spending-tab', sel: '[data-a="tab"][data-v="spending"]' },
@@ -82,6 +82,7 @@ const REGISTER = {
     { name: 'export-backup-button', sel: '[data-a="exportBackup"][data-v="push"]' },
     { name: 'forget-button', sel: '[data-a="forgetWord"]' },
     { name: 'rate-card', sel: '[data-a="goConvert"]' },
+    { name: 'tool-tile', sel: '[data-a="openTool"]' },
     { name: 'refresh-link', sel: '[data-a="goRefresh"]' },
     { name: 'search-link', sel: '[data-a="goSearch"]' },
     { name: 'smart-add-link', sel: '[data-a="goSmart"]' },
@@ -138,9 +139,15 @@ const REGISTER = {
   ],
   screens: [
     {
-      id: 'SK-001', name: 'Home', area: 'Home', kind: 'Tab', key: 'tab:home', aliases: ['home', 'scrHome'],
-      docs: 'README.md#tabs', status: 'Live',
+      // Home until 2.41; the Tools page since 2.42 (Q41), same ID and code key
+      id: 'SK-001', name: 'Tools', area: 'Tools', kind: 'Tab', key: 'tab:home', aliases: ['home', 'Home', 'scrHome'],
+      docs: 'MAINTAINING.md#the-tools-page-q41', status: 'Live',
       parts: [
+        { name: 'featured-card', sel: '#topCard' },
+        { name: 'featured-button', sel: '.thead[data-a="openTool"]' },
+        { name: 'converter-field', sel: '#tconv-in' },
+        { name: 'most-used-tile', sel: '.tgrid.most [data-a="openTool"]' },
+        { name: 'tool-tile', sel: '.tgrid.all [data-a="openTool"]' },
         { name: 'total-card', sel: '.stat.door[data-v="all"]' },
         { name: 'show-all-row', sel: '.row.more[data-a="toSpend"]' },
         { name: 'backup-banner', sel: '.nudge[data-a="exportBackup"]' },
@@ -310,7 +317,7 @@ const REGISTER = {
   // the main journeys: each step is a screen, with the part tapped (or typed in) to get to the next
   flows: [
     {
-      id: 'F-01', name: 'Log a purchase on Home', status: 'Live',
+      id: 'F-01', name: 'Log a purchase on Tools', was: ['Log a purchase on Home'], status: 'Live',
       steps: [
         { screen: 'SK-001', part: 'item-field' },
         { screen: 'SK-001', part: 'amount-field' },

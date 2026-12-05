@@ -129,6 +129,9 @@ function whenAgo(d) {
 const GL = (p, cls) => '<svg class="i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
 const ICON = {
   home: GL('<path d="m3.5 10.7 8.5-7 8.5 7"/><path d="M5.5 9.5v10h13v-10M9.5 19.5v-6h5v6"/>'),
+  // the Tools tab (Q41): a 2×2 grid
+  tools: GL('<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'),
+  rate: GL('<path d="M4 18l5-6 4 3 7-9"/><path d="M4 20h16"/>'),
   till: GL('<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M7.5 7.5h9M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>'),
   search: GL('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>'),
   spending: GL('<path d="M6 3.5h12v17l-2.4-1.6-3.6 1.6-3.6-1.6L6 20.5z"/><path d="M9 8h6M9 12h6M9 16h3"/>'),
@@ -309,17 +312,31 @@ function layout() {
 }
 // Apple devices use Cmd for shortcuts (and show ⌘); others use Ctrl
 const APPLE = /Mac|iPhone|iPad|iPod/.test(navigator.platform || '') || /Macintosh|iPhone|iPad/.test(navigator.userAgent || '');
+// Home became Tools at Q41 (2.42): the same tab and code key ('home', SK-001), a new name and glyph
 const TABS = [
-  ['home', 'Home', ICON.home],
+  ['home', 'Tools', ICON.tools],
   ['till', 'Till', ICON.till],
   ['search', 'Search', ICON.search],
   ['spending', 'Spending', ICON.spending],
   ['convert', 'Convert', ICON.convert],
 ];
-const TAB_TITLE = { home: 'Home', till: 'Quick Till', search: 'Search', spending: 'Spending', convert: 'Convert', settings: 'Settings' };
-// Settings opens from the gear on Home, so it belongs to Home
-// Rate history is pushed from Convert, so it belongs to Convert (Q23)
-const tabOf = (t) => (t === 'settings' || t === 'help' ? 'home' : t === 'history' ? 'convert' : t);
+const TAB_TITLE = { home: 'Tools', till: 'Quick Till', search: 'Search', spending: 'Spending', convert: 'Convert', settings: 'Settings' };
+// Settings opens from the gear on Tools, so it belongs to Tools
+// Rate history is pushed from Convert (Q23), or from its tile on Tools (Q41): it belongs to the one it came from
+let HIST_FROM = 'convert';
+const tabOf = (t) => (t === 'settings' || t === 'help' ? 'home' : t === 'history' ? HIST_FROM : t);
+// the six tools on the Tools page (Q41), in All tools' fixed order, which never changes
+const TOOLS = [
+  { k: 'convert', name: 'Convert', sub: 'Pesos and pounds', icon: 'convert', colour: 'blue' },
+  { k: 'till', name: 'Quick Till', sub: 'Change to expect', icon: 'till', colour: 'green' },
+  { k: 'log', name: 'Log a purchase', sub: 'Add what you paid', icon: 'plus', colour: 'indigo' },
+  { k: 'search', name: 'Search prices', sub: 'What things cost', icon: 'search', colour: 'orange' },
+  { k: 'spending', name: 'Spending', sub: 'Totals and history', icon: 'spending', colour: 'pink' },
+  { k: 'history', name: 'Rate history', sub: 'How the rate moved', icon: 'rate', colour: 'teal' },
+];
+const toolOf = (k) => TOOLS.find((t) => t.k === k);
+// the tool a tab or page is (Tools itself and Settings are none)
+const TAB_TOOL = { till: 'till', search: 'search', spending: 'spending', convert: 'convert', history: 'history' };
 
 /* ===== On-screen state (not saved, except where noted) ===== */
 const freshU = () => ({

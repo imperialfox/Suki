@@ -159,8 +159,8 @@ def register(b, t):
     # flows
     F = R['flows']
     ok([f['id'] for f in F] == ['F-%02d' % (i + 1) for i in range(len(F))] and len(F) >= 4, 'flows numbered F-01 onwards')
-    ok([f['name'] for f in F[:4]] == ['Log a purchase on Home', 'Pay at the Till and log the bill', 'Look up a price and add a note', 'Check Spending for a day'],
-       'the four flows: Log a purchase on Home, Pay at the Till and log the bill, Look up a price and add a note, Check Spending for a day')
+    ok([f['name'] for f in F[:4]] == ['Log a purchase on Tools', 'Pay at the Till and log the bill', 'Look up a price and add a note', 'Check Spending for a day'],
+       'the four flows: Log a purchase on Tools, Pay at the Till and log the bill, Look up a price and add a note, Check Spending for a day')
     by = {s['id']: s for s in S}
     badst = [f['id'] + ': ' + st['screen'] for f in F for st in f['steps'] if st['screen'] not in by or by[st['screen']]['status'] != 'Live']
     ok(not badst and all(len(f['steps']) >= 3 for f in F), f'every flow step is a Live screen, at least three steps each ({badst})')
@@ -194,7 +194,7 @@ def screens_on_page(b, t):
         ok(not parts, f'{sc}: each screen’s own parts carry their own names ({parts})')
         if sc == 'light':
             pg.evaluate("go('home')"); pg.wait_for_timeout(60)
-            want = ['total-card', 'today-card', 'rate-card', 'item-field', 'amount-field', 'save-button', 'purchase-row', 'show-all-button', 'calendar-button', 'settings-button', 'home-tab', 'till-tab']
+            want = ['total-card', 'today-card', 'rate-card', 'item-field', 'amount-field', 'save-button', 'purchase-row', 'show-all-button', 'calendar-button', 'settings-button', 'tools-tab', 'till-tab']
             have = set(pg.evaluate("[...document.querySelectorAll('[data-name]')].map(e=>e.dataset.name)"))
             ok(all(w in have for w in want), f'Home’s main parts are named ({[w for w in want if w not in have]})')
         # sheets: each opens from the sample data and carries its own ID; the label shows the screen's then the sheet's

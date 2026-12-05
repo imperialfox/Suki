@@ -89,7 +89,7 @@ function siriBody() {
     '</div>' +
     hdr('In Suki') +
     '<div class="grp tiled steps">' +
-    '<div class="row">' + stile('download', 'green') + '<span class="lbl"><b>Open <button class="tlink" data-a="goSmart">Smart add</button> on Home and paste</b><small>Suki shows each purchase before anything is saved</small></span></div>' +
+    '<div class="row">' + stile('download', 'green') + '<span class="lbl"><b>Open <button class="tlink" data-a="goSmart">Smart add</button> on Tools and paste</b><small>Suki shows each purchase before anything is saved</small></span></div>' +
     '<div class="row">' + stile('tick', 'gray') + '<span class="lbl"><b>Paste the whole note every time</b><small>Lines you’ve saved show as Already saved and aren’t saved again</small></span></div>' +
     '</div>' +
     '<p class="foot">Clearing the note is optional. Keep the time at the start of each line: without it Suki still reads the line, but can’t tell it’s already saved.</p>'
@@ -231,10 +231,10 @@ function setTips(on) {
 /* ===== Settings › Help ===== */
 function scrHelp() {
   const gest = [
-    ['download', 'Pull down', 'On Home or Spending, to refresh'],
+    ['download', 'Pull down', 'On Tools or Spending, to refresh'],
     ['back', 'Swipe a purchase left', 'To delete it'],
     ['chevdown', 'Drag a sheet down by its top', 'To close it'],
-    ['cal', 'Tap Home’s title', 'To open the calendar (Spending’s date does too)'],
+    ['cal', 'Tap the Tools title', 'To open the calendar (Spending’s date does too)'],
   ];
   return (
     '<h1>Help</h1>' +

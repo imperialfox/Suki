@@ -216,11 +216,13 @@ def run(b, t):
     t.shot(pg, 'overloaded-land')
     pg.close()
     pg = t.page(b, w=402, h=874)
-    keys0 = pg.evaluate("Object.keys(localStorage).sort()")
+    # (opening the Till is counted for the Tools page, Q41: 'suki:tools' isn't the drawer's)
+    mine = "Object.keys(localStorage).filter(k=>k!=='suki:tools').sort()"
+    keys0 = pg.evaluate(mine)
     till(pg, '60000')
     opened(pg)
     pg.evaluate("render()")
-    ok(pg.evaluate("Object.keys(localStorage).sort()") == keys0, 'nothing new is saved: the drawer only shows the cash')
+    ok(pg.evaluate(mine) == keys0, 'nothing new is saved: the drawer only shows the cash')
     pg.close()
 
     # ── 10 · Screenshots: empty, half, full and overloaded, light and dark ───────────────────────

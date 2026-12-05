@@ -182,7 +182,7 @@ def run(b, t):
     pg.click('[data-a=openHelp]')
     pg.wait_for_function("U.tab==='help'")
     txt = pg.inner_text('#app')
-    ok('Tap Home’s title' in txt and 'To open the calendar (Spending’s date does too)' in txt, 'Help › Hidden gestures lists “Tap Home’s title”')
+    ok('Tap the Tools title' in txt and 'To open the calendar (Spending’s date does too)' in txt, 'Help › Hidden gestures lists “Tap the Tools title”')
     pg.context.close()
 
     # ── iPad: the details pane beside the list keeps the pick ────

@@ -67,6 +67,11 @@ def sample():
         'rate': {'value': RATE, 'date': day(0), 'cachedAt': dt.datetime.now(dt.timezone.utc).isoformat(), 'source': 'Frankfurter reference rate'},
     }
 
+# Tools (Q41): the Till as the go-to tool, opened once today, so the featured card isn't Convert and the page keeps
+# Home's exchange rate card (left out when the featured card is Convert). An init script: set on every load
+GOTO_TILL = """try{const d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ if(!localStorage.getItem('suki:tools'))localStorage.setItem('suki:tools',JSON.stringify({v:1,days:{[k]:{till:1}}}))}catch(e){}"""
+
 # Put data straight into Suki's own storage (IndexedDB 'suki-db', store 'kv'), as an older version would have left it.
 # o is {key: value}; keys missing from o are removed. localStorage is cleared apart from the motion setting.
 SEED = """async o=>{const m=localStorage.getItem('suki:motion');localStorage.clear();if(m!==null)localStorage.setItem('suki:motion',m);

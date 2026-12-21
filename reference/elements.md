@@ -1,10 +1,10 @@
 # Element sheet · Suki
 
-Every named part in the app: its name, where it is named, how the app finds it, the parts kit part it is (by its gallery number), how it presses, its corner and its motion, the decision behind it, and its status. Suki's own part, with no kit part, says why. Written by `tools/reference/elements.py` from `js/register.js`, `js/parts.settings.js` and the app itself (headless, the tests' sample data, motion off), so the values are what the page really uses, mapped back to their names in the value set; don't edit by hand. The same columns as Vocal Sessions' element sheet, plus Decision. The naming rules: [MAINTAINING › Screen IDs › Naming rules](../MAINTAINING.md#naming-rules).
+Every named part in the app: its name, where it is named, how the app finds it, the parts kit part it is (by its gallery number), how it presses, its corner, its motion, its spacing and text size, the decision behind it, and its status. Suki's own part, with no kit part, says why. Written by `tools/reference/elements.py` from `js/register.js`, `js/parts.settings.js` and the app itself (headless, the tests' sample data, motion off), so the values are what the page really uses, mapped back to their names in the value set; don't edit by hand. The same columns as Vocal Sessions' element sheet, plus Decision. The naming rules: [MAINTAINING › Screen IDs › Naming rules](../MAINTAINING.md#naming-rules).
 
 A note points at a part as `SK-001 › log-card`; a shared or by-action part is named the same on every screen it shows on.
 
-**How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses ([Presses](#presses)). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out`, `--dur-fade` …), `none` when it doesn't move at rest; a press's own motion is in Presses. Decision: the IDs in `js/parts.settings.js` ([Decisions](#decisions)). A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)). Statuses: In use · Phasing out · Retired.
+**How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses ([Presses](#presses)). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out`, `--dur-fade` …), `none` when it doesn't move at rest; a press's own motion is in Presses. Decision: the IDs in `js/parts.settings.js` ([Decisions](#decisions)). Spacing (Q39): the part's own padding, margin and gap, each side by its name (`--sp-inset` …) or in pixels, written as CSS writes them (one to four sides); none when all are 0. Type: its text size by name (`--t-body` …). MAINTAINING › Spacing and type names. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)). Statuses: In use · Phasing out · Retired.
 
 **28 shared parts, 86 names by action, 33 parts named on their screens. 110 of 147 in use read from the app.**
 
@@ -12,129 +12,129 @@ A note points at a part as `SK-001 › log-card`; a shared or by-action part is 
 
 Named wherever they show: the tab bar, Back, Close, the standard roles, fields and links.
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status |
-|---|---|---|---|---|---|---|---|---|
-| `tools-tab` | `#dock [data-a="tab"][data-v="home"], #barT [data-a="tab"][data-v="home"], #side [data-a="tab"][data-v="home"]` | 4 Tab bar | none | capsule | none |  | D01 | In use |
-| `till-tab` | `[data-a="tab"][data-v="till"]` | 4 Tab bar | none | capsule | none |  | D01 | In use |
-| `search-tab` | `[data-a="tab"][data-v="search"]` | 4 Tab bar | none | capsule | none |  | D01 | In use |
-| `spending-tab` | `[data-a="tab"][data-v="spending"]` | 4 Tab bar | none | capsule | none |  | D01 | In use |
-| `convert-tab` | `#dock [data-a="tab"][data-v="convert"], #barT [data-a="tab"][data-v="convert"], #side [data-a="tab"][data-v="convert"]` | 4 Tab bar | none | capsule | none |  | D01 | In use |
-| `settings-tab` | `#side [data-a="tab"][data-v="settings"]` | 35 List row | Row, highlights | 12px | `--ease-out` |  | D06 | In use |
-| `settings-button` | `#barR [data-a="tab"][data-v="settings"]` | 12 Glass button | Glass, grows | circle | `release` |  | D19 | In use |
-| `back-button` | `#barL [data-a="tab"]` | 12 Glass button | Glass, grows | circle | `release` |  | D19 | In use |
-| `close-button` | `.circ[data-a="close"], [data-a="tipX"]` | 12 Glass button | Glass, grows | circle | `release` |  |  | In use |
-| `cancel-button` | `.ghost[data-a="close"], [data-a="obsCancel"], .pk-alert [data-a="no"]` | 1 Glass, 48 Alert | Text, fades · none | capsule · none | `--ease-out` · none |  | D08, S06 | In use |
-| `dim-layer` | `.scrim[data-a="close"], .pk-dim` | 41 Sheet | — | — | — |  |  | In use |
-| `grabber` | `.grab, .pk-grabber` | 41 Sheet | none | capsule | none |  | D14, D15, D17 | In use |
-| `save-button` | `button[type="submit"], #homeSave` | 14 Solid press | Solid, shrinks | capsule | `release` |  |  | In use |
-| `confirm-button` | `.cta.red[data-a$="Yes"], .pk-alert [data-a="yes"]` | 1 Glass, 14 Solid press, 48 Alert | Solid, shrinks · none | capsule | `release` · none |  | D08 | In use |
-| `item-field` | `[data-f="item"], #smartItem` |  | none | 10px · 12px | none | Suki's own form field, not kit part 27 |  | In use |
-| `amount-field` | `[data-f="price"], #smartPrice` |  | none | 12px | none | Suki's own form field, not kit part 27 |  | In use |
-| `category-picker` | `[data-f="category"], [data-smart-cat]` |  | none | 12px | none | Suki's own form field, not kit part 27 |  | In use |
-| `date-field` | `[data-f="date"]` |  | none | 12px | none | Suki's own form field, not kit part 27 |  | In use |
-| `location-field` | `[data-f="location"]` |  | none | 12px | none | Suki's own form field, not kit part 27 |  | In use |
-| `venue-picker` | `[data-f="venue"]` |  | none | 12px | none | Suki's own form field, not kit part 27 |  | In use |
-| `payment-picker` | `[data-f="payment"]` |  | none | 12px | none | Suki's own form field, not kit part 27 |  | In use |
-| `notes-field` | `[data-f="notes"]` |  | none | 12px | none | Suki's own form field, not kit part 27 |  | In use |
-| `note-field` | `[data-f="note"]` |  | — | — | — |  |  | In use |
-| `search-field` | `#q` |  | none | none | none | Suki's own form field, not kit part 27 |  | In use |
-| `filter-field` | `#filter` |  | none | none | none | Suki's own form field, not kit part 27 |  | In use |
-| `line-field` | `#smartText` |  | — | — | — |  |  | In use |
-| `github-link` | `a[href*="github.com"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `source-link` | `a.link[href]` |  | Text, fades | none | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `tools-tab` | `#dock [data-a="tab"][data-v="home"], #barT [data-a="tab"][data-v="home"], #side [data-a="tab"][data-v="home"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
+| `till-tab` | `[data-a="tab"][data-v="till"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
+| `search-tab` | `[data-a="tab"][data-v="search"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
+| `spending-tab` | `[data-a="tab"][data-v="spending"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
+| `convert-tab` | `#dock [data-a="tab"][data-v="convert"], #barT [data-a="tab"][data-v="convert"], #side [data-a="tab"][data-v="convert"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
+| `settings-tab` | `#side [data-a="tab"][data-v="settings"]` | 35 List row | Row, highlights | 12px | `--ease-out` | padding 0 12px; gap 10px | `--t-sub` |  | D06 | In use |
+| `settings-button` | `#barR [data-a="tab"][data-v="settings"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  | D19 | In use |
+| `back-button` | `#barL [data-a="tab"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  | D19 | In use |
+| `close-button` | `.circ[data-a="close"], [data-a="tipX"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  |  | In use |
+| `cancel-button` | `.ghost[data-a="close"], [data-a="obsCancel"], .pk-alert [data-a="no"]` | 1 Glass, 48 Alert | Text, fades · none | capsule · none | `--ease-out` · none | margin 6px 0 0 · none | 17px · `--t-body` |  | D08, S06 | In use |
+| `dim-layer` | `.scrim[data-a="close"], .pk-dim` | 41 Sheet | — | — | — | — | — |  |  | In use |
+| `grabber` | `.grab, .pk-grabber` | 41 Sheet | none | capsule | none | margin 0 0 0 -18px | `--t-body` |  | D14, D15, D17 | In use |
+| `save-button` | `button[type="submit"], #homeSave` | 14 Solid press | Solid, shrinks | capsule | `release` | margin 16px 0 0 | `--t-body` |  | S08 | In use |
+| `confirm-button` | `.cta.red[data-a$="Yes"], .pk-alert [data-a="yes"]` | 1 Glass, 14 Solid press, 48 Alert | Solid, shrinks · none | capsule | `release` · none | none | 17px · `--t-body` |  | D08 | In use |
+| `item-field` | `[data-f="item"], #smartItem` |  | none | 10px · 12px | none | padding 12px 14px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `amount-field` | `[data-f="price"], #smartPrice` |  | none | 12px | none | padding 12px 14px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `category-picker` | `[data-f="category"], [data-smart-cat]` |  | none | 12px | none | padding 12px 34px 12px 14px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `date-field` | `[data-f="date"]` |  | none | 12px | none | padding 12px 14px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `location-field` | `[data-f="location"]` |  | none | 12px | none | padding 12px 48px 12px 14px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `venue-picker` | `[data-f="venue"]` |  | none | 12px | none | padding 12px 34px 12px 14px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `payment-picker` | `[data-f="payment"]` |  | none | 12px | none | padding 12px 34px 12px 14px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `notes-field` | `[data-f="notes"]` |  | none | 12px | none | padding 12px 14px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `note-field` | `[data-f="note"]` |  | — | — | — | — | — |  |  | In use |
+| `search-field` | `#q` |  | none | none | none | padding 1px 2px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `filter-field` | `#filter` |  | none | none | none | padding 1px 2px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `line-field` | `#smartText` |  | — | — | — | — | — |  |  | In use |
+| `github-link` | `a[href*="github.com"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `source-link` | `a.link[href]` |  | Text, fades | none | `--ease-out` | gap 5px | `--t-sub` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
 
 ## By action
 
 Wherever the action shows, its button gets this name. A screen's own parts and the shared ones win over these.
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status |
-|---|---|---|---|---|---|---|---|---|
-| `done-button` | `[data-a="ahsGot"]` |  | — | — | — |  |  | In use |
-| `later-button` | `[data-a="ahsLater"]` |  | — | — | — |  |  | In use |
-| `day-button` | `[data-a="calDay"]` | 35 List row | Row, highlights | circle | none |  | D06 | In use |
-| `period-button` | `[data-a="calFromSpend"]` |  | Text, fades | 8px | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
-| `earlier-month-button` | `[data-a="calStep"][data-v="-1"]` | 12 Glass button | Glass, grows | circle | `release` |  |  | In use |
-| `later-month-button` | `[data-a="calStep"][data-v="1"]` | 12 Glass button | Glass, grows | circle | `release` |  |  | In use |
-| `calendar-button` | `[data-a="calendar"]` |  | none | none | none | Tools' date line and title (Home's until Q41), a door to the calendar (Q08); the kit's large title isn't used |  | In use |
-| `note-button` | `[data-a="cashAdd"]` |  | Own, shrinks | 12px | `--ease-pop` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |
-| `clear-button` | `[data-a="cashClear"]` |  | — | — | — |  |  | In use |
-| `exact-button` | `[data-a="cashExact"]` |  | Own, shrinks | 12px | `--ease-pop` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |
-| `category-chip` | `[data-a="cat"]` | 18 Chips | none | capsule | `--ease-out` |  |  | In use |
-| `clear-bar-button` | `[data-a="clearBar"]` |  | — | — | — |  |  | In use |
-| `clear-filter-button` | `[data-a="clearFilter"]` |  | — | — | — |  |  | In use |
-| `reset-filters-button` | `[data-a="clearFilters"]` |  | — | — | — |  |  | In use |
-| `clear-search-button` | `[data-a="clearQ"]` |  | — | — | — |  |  | In use |
-| `clear-button` | `[data-a="clearRescue"]` |  | — | — | — |  |  | In use |
-| `copy-button` | `[data-a="copyConv"]` | 12 Glass button | Glass, grows | capsule | `release` |  |  | In use |
-| `export-csv-button` | `[data-a="csv"]` | 12 Glass button | Glass, grows | capsule | `release` |  |  | In use |
-| `delete-button` | `[data-a="delObs"]` |  | Text, fades | circle | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
-| `delete-button` | `[data-a="delPurchase"]` |  | Text, fades · none | none | `--ease-out` · none | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
-| `confirm-button` | `[data-a="delPurchaseYes"]` |  | — | — | — |  |  | In use |
-| `confirm-button` | `[data-a="delObsYes"]` |  | — | — | — |  |  | In use |
-| `confirm-button` | `[data-a="clearRescueYes"]` |  | — | — | — |  |  | In use |
-| `confirm-button` | `[data-a="eraseYes"]` |  | — | — | — |  |  | In use |
-| `confirm-button` | `[data-a="putBackYes"]` |  | — | — | — |  |  | In use |
-| `confirm-button` | `[data-a="restoreYes"]` |  | — | — | — |  |  | In use |
-| `edit-button` | `[data-a="editPurchase"]` | 12 Glass button | Glass, grows | circle | `release` |  |  | In use |
-| `erase-row` | `[data-a="erase"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `export-backup-row` | `[data-a="exportBackup"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `export-backup-button` | `[data-a="exportBackup"][data-v="push"]` | 12 Glass button | Glass, grows | capsule | `release` |  |  | In use |
-| `forget-button` | `[data-a="forgetWord"]` |  | — | — | — |  |  | In use |
-| `rate-card` | `[data-a="goConvert"]` | 35 List row | Row, highlights | 20px | none |  | D06 | In use |
-| `tool-tile` | `[data-a="openTool"]` |  | — | — | — |  |  | In use |
-| `refresh-link` | `[data-a="goRefresh"]` |  | — | — | — |  |  | In use |
-| `search-link` | `[data-a="goSearch"]` |  | Text, fades | none | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
-| `smart-add-link` | `[data-a="goSmart"]` |  | Text, fades | none | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
-| `range-option` | `[data-a="hRange"]` | 23 Segmented control | none | capsule | none |  | D04 | In use |
-| `show-all-button` | `[data-a="hShowAll"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `restore-backup-row` | `[data-a="importPick"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `locate-button` | `[data-a="locate"]` |  | none | 12px | none | The form's own arrow inside the Location field (Q16) |  | In use |
-| `log-paid-button` | `[data-a="logItem"]` | 12 Glass button | Glass, grows | capsule | `release` |  |  | In use |
-| `side-pill` | `[data-a="logSide"]` |  | Text, fades | capsule | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
-| `more-details-button` | `[data-a="more"]` |  | Text, fades | none | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
-| `show-more-row` | `[data-a="moreRows"]` |  | — | — | — |  |  | In use |
-| `log-purchase-button` | `[data-a="newPurchase"]` |  | — | — | — |  |  | In use |
-| `add-note-button` | `[data-a="obsForm"]` |  | Text, fades | 8px | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
-| `accessibility-row` | `[data-a="openAccess"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `home-screen-row` | `[data-a="openAhs"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `central-bank-rate-row` | `[data-a="openCbRate"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `help-row` | `[data-a="openHelp"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `rate-row` | `[data-a="openHistory"]` |  | Own, highlights | 14px | none | Convert's own rate row, with its own highlight (Q23) |  | In use |
-| `item-row` | `[data-a="openItem"]` | 35 List row | Row, highlights · none | none | `--ease-out` · none |  | D06 | In use |
-| `learned-words-row` | `[data-a="openLearned"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `news-row` | `[data-a="openNews"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `price-notes-row` | `[data-a="openNotes"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `purchase-row` | `[data-a="openPurchase"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `recovered-data-row` | `[data-a="openRescue"]` |  | — | — | — |  |  | In use |
-| `siri-row` | `[data-a="openSiri"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `price-dot` | `[data-a="pickDot"]` |  | — | — | — |  |  | In use |
-| `put-back-row` | `[data-a="putBack"]` |  | — | — | — |  |  | In use |
-| `amount-chip` | `[data-a="quickConv"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `period-option` | `[data-a="range"]` | 23 Segmented control | none | capsule | none |  | D04 | In use |
-| `earlier-period-button` | `[data-a="rangeStep"][data-v="1"]` |  | — | — | — |  |  | In use |
-| `later-period-button` | `[data-a="rangeStep"][data-v="-1"]` |  | — | — | — |  |  | In use |
-| `refresh-button` | `[data-a="refreshRate"]` | 12 Glass button | Glass, grows | capsule | `release` |  |  | In use |
-| `save-backup-button` | `[data-a="saveBackup"]` | 14 Solid press | Solid, shrinks | capsule | `release` |  |  | In use |
-| `save-copy-button` | `[data-a="saveRescue"]` | 14 Solid press | Solid, shrinks | capsule | `release` |  |  | In use |
-| `category-chip` | `[data-a="scat"]` | 18 Chips, 35 List row | Row, highlights · none | capsule · none | `--ease-out` |  | D06 | In use |
-| `screen-ids-switch` | `[data-a="screenIds"]` |  | none | none | none | Suki's own form field, not kit part 27 |  | In use |
-| `show-in-spending-button` | `[data-a="searchToSpend"]` |  | — | — | — |  |  | In use |
-| `note-animation-option` | `[data-a="setNoteAnim"]` | 23 Segmented control | none | capsule | none |  | D04 | In use |
-| `reduce-motion-option` | `[data-a="setReduce"]` | 23 Segmented control | none | capsule | none |  | D04 | In use |
-| `welcome-row` | `[data-a="showWelcome"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |
-| `slow-motion-switch` | `[data-a="slowMotion"]` |  | none | none | none | Suki's own form field, not kit part 27 |  | In use |
-| `check-row` | `[data-a="smartCheck"]` |  | — | — | — |  |  | In use |
-| `clear-button` | `[data-a="smartClear"]` |  | — | — | — |  |  | In use |
-| `choice-chip` | `[data-a="smartPick"]` |  | — | — | — |  |  | In use |
-| `save-button` | `[data-a="smartSave"]` |  | — | — | — |  |  | In use |
-| `suggestion-row` | `[data-a="smartSugg"]` |  | — | — | — |  |  | In use |
-| `edit-in-form-link` | `[data-a="smartToForm"]` |  | — | — | — |  |  | In use |
-| `swap-button` | `[data-a="swapConv"]` | 12 Glass button | Glass, grows | circle | `release` |  |  | In use |
-| `log-bill-button` | `[data-a="tillLog"]` | 14 Solid press | Solid, shrinks | capsule | `release` |  |  | In use |
-| `tips-switch` | `[data-a="tipsToggle"]` |  | none | none | none | Suki's own form field, not kit part 27 |  | In use |
-| `show-all-button` | `[data-a="toSpend"][data-v="all"]` |  | Text, fades | 8px | `--ease-out` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
-| `today-card` | `[data-a="toSpend"][data-v="day"]` | 35 List row | Row, highlights | 14px | `--ease-out` |  | D06 | In use |
-| `continue-button` | `[data-a="welcomeGo"]` | 14 Solid press | Solid, shrinks | capsule | `release` |  |  | In use |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `done-button` | `[data-a="ahsGot"]` |  | — | — | — | — | — |  |  | In use |
+| `later-button` | `[data-a="ahsLater"]` |  | — | — | — | — | — |  |  | In use |
+| `day-button` | `[data-a="calDay"]` | 35 List row | Row, highlights | circle | none | margin 2px 0 | `--t-body` |  | D06 | In use |
+| `period-button` | `[data-a="calFromSpend"]` |  | Text, fades | 8px | `--ease-out` | padding 0 4px 0 10px; gap 5px | `--t-sub` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
+| `earlier-month-button` | `[data-a="calStep"][data-v="-1"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  |  | In use |
+| `later-month-button` | `[data-a="calStep"][data-v="1"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  |  | In use |
+| `calendar-button` | `[data-a="calendar"]` |  | none | none | none | gap 6px · margin 4px 4px 2px; gap 6px | `--t-foot` · `--t-large` | Tools' date line and title (Home's until Q41), a door to the calendar (Q08); the kit's large title isn't used |  | In use |
+| `note-button` | `[data-a="cashAdd"]` |  | Own, shrinks | 12px | `--ease-pop` | none | `--t-callout` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |
+| `clear-button` | `[data-a="cashClear"]` |  | — | — | — | — | — |  |  | In use |
+| `exact-button` | `[data-a="cashExact"]` |  | Own, shrinks | 12px | `--ease-pop` | none | `--t-sub` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |
+| `category-chip` | `[data-a="cat"]` | 18 Chips | none | capsule | `--ease-out` | padding 0 14px; gap 6px | `--t-sub` |  |  | In use |
+| `clear-bar-button` | `[data-a="clearBar"]` |  | — | — | — | — | — |  |  | In use |
+| `clear-filter-button` | `[data-a="clearFilter"]` |  | — | — | — | — | — |  |  | In use |
+| `reset-filters-button` | `[data-a="clearFilters"]` |  | — | — | — | — | — |  |  | In use |
+| `clear-search-button` | `[data-a="clearQ"]` |  | — | — | — | — | — |  |  | In use |
+| `clear-button` | `[data-a="clearRescue"]` |  | — | — | — | — | — |  |  | In use |
+| `copy-button` | `[data-a="copyConv"]` | 12 Glass button | Glass, grows | capsule | `release` | padding 0 16px; margin 12px 0 0; gap 7px | `--t-sub` |  |  | In use |
+| `export-csv-button` | `[data-a="csv"]` | 12 Glass button | Glass, grows | capsule | `release` | padding 0 16px; margin 12px 0 0; gap 7px | `--t-sub` |  |  | In use |
+| `delete-button` | `[data-a="delObs"]` |  | Text, fades | circle | `--ease-out` | margin -6px -10px -6px 0 | `--t-body` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
+| `delete-button` | `[data-a="delPurchase"]` |  | Text, fades · none | none | `--ease-out` · none | margin 14px 0 0 · none | `--t-body` · `--t-sub` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
+| `confirm-button` | `[data-a="delPurchaseYes"]` |  | — | — | — | — | — |  |  | In use |
+| `confirm-button` | `[data-a="delObsYes"]` |  | — | — | — | — | — |  |  | In use |
+| `confirm-button` | `[data-a="clearRescueYes"]` |  | — | — | — | — | — |  |  | In use |
+| `confirm-button` | `[data-a="eraseYes"]` |  | — | — | — | — | — |  |  | In use |
+| `confirm-button` | `[data-a="putBackYes"]` |  | — | — | — | — | — |  |  | In use |
+| `confirm-button` | `[data-a="restoreYes"]` |  | — | — | — | — | — |  |  | In use |
+| `edit-button` | `[data-a="editPurchase"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  |  | In use |
+| `erase-row` | `[data-a="erase"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `export-backup-row` | `[data-a="exportBackup"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `export-backup-button` | `[data-a="exportBackup"][data-v="push"]` | 12 Glass button | Glass, grows | capsule | `release` | padding 0 16px; margin 12px 0 0; gap 7px | `--t-sub` |  |  | In use |
+| `forget-button` | `[data-a="forgetWord"]` |  | — | — | — | — | — |  |  | In use |
+| `rate-card` | `[data-a="goConvert"]` | 35 List row | Row, highlights | 20px | none | padding 12px 14px 12px 18px; margin `--sp-stack` 0 0; gap 12px | `--t-body` |  | D06 | In use |
+| `tool-tile` | `[data-a="openTool"]` |  | — | — | — | — | — |  |  | In use |
+| `refresh-link` | `[data-a="goRefresh"]` |  | — | — | — | — | — |  |  | In use |
+| `search-link` | `[data-a="goSearch"]` |  | Text, fades | none | `--ease-out` | none | `--t-foot` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
+| `smart-add-link` | `[data-a="goSmart"]` |  | Text, fades | none | `--ease-out` | none | `--t-body` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
+| `range-option` | `[data-a="hRange"]` | 23 Segmented control | none | capsule | none | none | `--t-sub` |  | D04 | In use |
+| `show-all-button` | `[data-a="hShowAll"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset` 4px; gap 12px | `--t-body` |  | D06 | In use |
+| `restore-backup-row` | `[data-a="importPick"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `locate-button` | `[data-a="locate"]` |  | none | 12px | none | none | `--t-body` | The form's own arrow inside the Location field (Q16) |  | In use |
+| `log-paid-button` | `[data-a="logItem"]` | 12 Glass button | Glass, grows | capsule | `release` | padding 0 16px; margin 12px 0 0; gap 7px | `--t-sub` |  |  | In use |
+| `side-pill` | `[data-a="logSide"]` |  | Text, fades | capsule | `--ease-out` | padding 0 14px 0 11px; margin -8px -4px -6px 0; gap 6px | `--t-sub` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
+| `more-details-button` | `[data-a="more"]` |  | Text, fades | none | `--ease-out` | margin 8px 0 0 | `--t-sub` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
+| `show-more-row` | `[data-a="moreRows"]` |  | — | — | — | — | — |  |  | In use |
+| `log-purchase-button` | `[data-a="newPurchase"]` |  | — | — | — | — | — |  |  | In use |
+| `add-note-button` | `[data-a="obsForm"]` |  | Text, fades | 8px | `--ease-out` | padding 0 4px; margin -6px -4px -6px 0; gap 5px | `--t-sub` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
+| `accessibility-row` | `[data-a="openAccess"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `home-screen-row` | `[data-a="openAhs"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `central-bank-rate-row` | `[data-a="openCbRate"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `help-row` | `[data-a="openHelp"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `rate-row` | `[data-a="openHistory"]` |  | Own, highlights | 14px | none | padding 4px 8px; margin -4px 0 -4px -8px; gap 8px | `--t-body` | Convert's own rate row, with its own highlight (Q23) |  | In use |
+| `item-row` | `[data-a="openItem"]` | 35 List row | Row, highlights · none | none | `--ease-out` · none | padding 4px 0 · padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `learned-words-row` | `[data-a="openLearned"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `news-row` | `[data-a="openNews"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 10px | `--t-body` |  | D06 | In use |
+| `price-notes-row` | `[data-a="openNotes"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `purchase-row` | `[data-a="openPurchase"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `recovered-data-row` | `[data-a="openRescue"]` |  | — | — | — | — | — |  |  | In use |
+| `siri-row` | `[data-a="openSiri"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `price-dot` | `[data-a="pickDot"]` |  | — | — | — | — | — |  |  | In use |
+| `put-back-row` | `[data-a="putBack"]` |  | — | — | — | — | — |  |  | In use |
+| `amount-chip` | `[data-a="quickConv"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `period-option` | `[data-a="range"]` | 23 Segmented control | none | capsule | none | none | `--t-sub` |  | D04 | In use |
+| `earlier-period-button` | `[data-a="rangeStep"][data-v="1"]` |  | — | — | — | — | — |  |  | In use |
+| `later-period-button` | `[data-a="rangeStep"][data-v="-1"]` |  | — | — | — | — | — |  |  | In use |
+| `refresh-button` | `[data-a="refreshRate"]` | 12 Glass button | Glass, grows | capsule | `release` | padding 0 16px; gap 7px | `--t-sub` |  |  | In use |
+| `save-backup-button` | `[data-a="saveBackup"]` | 14 Solid press | Solid, shrinks | capsule | `release` | none | `--t-body` |  | S08 | In use |
+| `save-copy-button` | `[data-a="saveRescue"]` | 14 Solid press | Solid, shrinks | capsule | `release` | none | `--t-body` |  | S08 | In use |
+| `category-chip` | `[data-a="scat"]` | 18 Chips, 35 List row | Row, highlights · none | capsule · none | `--ease-out` | padding 0 14px; gap 6px · padding 8px `--sp-inset` 4px; gap 12px | `--t-body` · `--t-sub` |  | D06 | In use |
+| `screen-ids-switch` | `[data-a="screenIds"]` |  | none | none | none | margin 3px 3px 3px 4px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `show-in-spending-button` | `[data-a="searchToSpend"]` |  | — | — | — | — | — |  |  | In use |
+| `note-animation-option` | `[data-a="setNoteAnim"]` | 23 Segmented control | none | capsule | none | none | `--t-sub` |  | D04 | In use |
+| `reduce-motion-option` | `[data-a="setReduce"]` | 23 Segmented control | none | capsule | none | none | `--t-sub` |  | D04 | In use |
+| `welcome-row` | `[data-a="showWelcome"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
+| `slow-motion-switch` | `[data-a="slowMotion"]` |  | none | none | none | margin 3px 3px 3px 4px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `check-row` | `[data-a="smartCheck"]` |  | — | — | — | — | — |  |  | In use |
+| `clear-button` | `[data-a="smartClear"]` |  | — | — | — | — | — |  |  | In use |
+| `choice-chip` | `[data-a="smartPick"]` |  | — | — | — | — | — |  |  | In use |
+| `save-button` | `[data-a="smartSave"]` |  | — | — | — | — | — |  |  | In use |
+| `suggestion-row` | `[data-a="smartSugg"]` |  | — | — | — | — | — |  |  | In use |
+| `edit-in-form-link` | `[data-a="smartToForm"]` |  | — | — | — | — | — |  |  | In use |
+| `swap-button` | `[data-a="swapConv"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  |  | In use |
+| `log-bill-button` | `[data-a="tillLog"]` | 14 Solid press | Solid, shrinks | capsule | `release` | margin 16px 0 0 | `--t-body` |  | S08 | In use |
+| `tips-switch` | `[data-a="tipsToggle"]` |  | none | none | none | margin 3px 3px 3px 4px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
+| `show-all-button` | `[data-a="toSpend"][data-v="all"]` |  | Text, fades | 8px | `--ease-out` | padding 0 4px; margin -6px -4px -6px 0; gap 5px | `--t-sub` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
+| `today-card` | `[data-a="toSpend"][data-v="day"]` | 35 List row | Row, highlights | 14px | `--ease-out` | padding 8px 8px 8px 16.5px; margin -8px -8px -8px 0; gap 4px | `--t-body` |  | D06 | In use |
+| `continue-button` | `[data-a="welcomeGo"]` | 14 Solid press | Solid, shrinks | capsule | `release` | none | `--t-body` |  | S08 | In use |
 
 ## Presses
 
@@ -175,6 +175,7 @@ Every decision in `js/parts.settings.js`, in its order. A row above names the on
 | S04 | `stickyToast` | "Couldn't save" warnings stay Suki's own sticky toast, with OK |
 | S05 | `details` | details open as sheets on iPhone and panes on iPad and Mac (Q24) |
 | S06 | `pressFade` | text buttons, Cancel and word links fade to 35% while pressed (--press-fade, Q29) |
+| S08 | `mainButton` | a page's main button is ink (black, white in dark), a sheet's is blue; a red one stays red (Q39) |
 
 ## Retired values
 
@@ -196,91 +197,91 @@ Values Suki dropped. None may come back on a part: `test_screens.py` › `refere
 
 ### SK-001 · Tools
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
-|---|---|---|---|---|---|---|---|---|---|
-| `featured-card` | `#topCard` |  | none | 20px | none | The Tools page's own featured card, converter and tiles, drawn with the page (Q41); they highlight like a row (D06) |  | In use |  |
-| `featured-button` | `.thead[data-a="openTool"]` | 35 List row | Row, highlights | none | none |  | D06 | In use |  |
-| `converter-field` | `#tconv-in` |  | none | none | none | The Tools page's own featured card, converter and tiles, drawn with the page (Q41); they highlight like a row (D06) |  | In use |  |
-| `most-used-tile` | `.tgrid.most [data-a="openTool"]` | 35 List row | Row, highlights | 20px | `--ease-out` |  | D06 | In use |  |
-| `tool-tile` | `.tgrid.all [data-a="openTool"]` | 35 List row | Row, highlights | 20px | `--ease-out` |  | D06 | In use |  |
-| `total-card` | `.stat.door[data-v="all"]` | 35 List row | Row, highlights | 14px | `--ease-out` |  | D06 | In use |  |
-| `show-all-row` | `.row.more[data-a="toSpend"]` |  | — | — | — |  |  | In use |  |
-| `backup-banner` | `.nudge[data-a="exportBackup"]` |  | none | 16px | none | The Tools page's own notices (Home's until Q41, Q05) |  | In use |  |
-| `recovered-banner` | `.nudge[data-a="openRescue"]` |  | — | — | — |  |  | In use |  |
-| `log-card` | `#logwrap` |  | none | none | none | The Tools page's own cards (Home's until Q41, Q03, Q17) |  | In use |  |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `featured-card` | `#topCard` |  | none | 20px | none | padding 14px `--sp-inset` `--sp-inset` | `--t-body` | The Tools page's own featured card, converter and tiles, drawn with the page (Q41); they highlight like a row (D06) |  | In use |  |
+| `featured-button` | `.thead[data-a="openTool"]` | 35 List row | Row, highlights | none | none | gap 10px | `--t-body` |  | D06 | In use |  |
+| `converter-field` | `#tconv-in` |  | none | none | none | none | `--t-body` | The Tools page's own featured card, converter and tiles, drawn with the page (Q41); they highlight like a row (D06) |  | In use |  |
+| `most-used-tile` | `.tgrid.most [data-a="openTool"]` | 35 List row | Row, highlights | 20px | `--ease-out` | padding 12px; gap 10px | `--t-callout` |  | D06 | In use |  |
+| `tool-tile` | `.tgrid.all [data-a="openTool"]` | 35 List row | Row, highlights | 20px | `--ease-out` | padding 10px 12px; gap 10px | `--t-sub` |  | D06 | In use |  |
+| `total-card` | `.stat.door[data-v="all"]` | 35 List row | Row, highlights | 14px | `--ease-out` | padding 8px; margin -8px; gap 4px | `--t-body` |  | D06 | In use |  |
+| `show-all-row` | `.row.more[data-a="toSpend"]` |  | — | — | — | — | — |  |  | In use |  |
+| `backup-banner` | `.nudge[data-a="exportBackup"]` |  | none | 16px | none | padding 12px 14px; margin 12px 0 0; gap 10px | `--t-sub` | The Tools page's own notices (Home's until Q41, Q05) |  | In use |  |
+| `recovered-banner` | `.nudge[data-a="openRescue"]` |  | — | — | — | — | — |  |  | In use |  |
+| `log-card` | `#logwrap` |  | none | none | none | none | `--t-body` | The Tools page's own cards (Home's until Q41, Q03, Q17) |  | In use |  |
 
 ### SK-002 · Quick Till
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
-|---|---|---|---|---|---|---|---|---|---|
-| `bill-field` | `#till-bill` |  | none | 12px | none | Suki's own form field, not kit part 27 |  | In use |  |
-| `cash-field` | `#till-cash` |  | none | 12px | none | Suki's own form field, not kit part 27 |  | In use |  |
-| `change-card` | `#tillOut` |  | none | none | none | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |  |
-| `slot-line` | `#tillHdl` |  | none | none | none | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |  |
-| `drawer` | `#tillDrawer` |  | none | none | none | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |  |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `bill-field` | `#till-bill` |  | none | 12px | none | padding 12px 14px | `--t-title2` | Suki's own form field, not kit part 27 |  | In use |  |
+| `cash-field` | `#till-cash` |  | none | 12px | none | padding 12px 52px 12px 14px | `--t-title2` | Suki's own form field, not kit part 27 |  | In use |  |
+| `change-card` | `#tillOut` |  | none | none | none | margin 18px 2px 4px | `--t-body` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |  |
+| `slot-line` | `#tillHdl` |  | none | none | none | margin 0 64px | `--t-body` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |  |
+| `drawer` | `#tillDrawer` |  | none | none | none | none | `--t-body` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |  |
 
 ### SK-004 · Spending
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
-|---|---|---|---|---|---|---|---|---|---|
-| `add-button` | `#barR [data-a="newPurchase"]` | 12 Glass button | Glass, grows | circle | `release` |  | D19 | In use |  |
-| `category-row` | `.brk .row[data-a="cat"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |  |
-| `show-all-button` | `.tbtn[data-a="cat"]` |  | — | — | — |  |  | In use |  |
-| `chart` | `#chart` |  | none | none | none | Spending's own chart, drawn with its bars (Q03, Q10) |  | In use |  |
-| `period-picker` | `#rangeSeg` | 23 Segmented control | none | capsule | none |  | D04 | In use |  |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `add-button` | `#barR [data-a="newPurchase"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  | D19 | In use |  |
+| `category-row` | `.brk .row[data-a="cat"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |  |
+| `show-all-button` | `.tbtn[data-a="cat"]` |  | — | — | — | — | — |  |  | In use |  |
+| `chart` | `#chart` |  | none | none | none | margin 12px 0 0; gap 0 8px | `--t-body` | Spending's own chart, drawn with its bars (Q03, Q10) |  | In use |  |
+| `period-picker` | `#rangeSeg` | 23 Segmented control | none | capsule | none | padding 2px; margin 6px 0 12px | `--t-body` |  | D04 | In use |  |
 
 ### SK-005 · Convert
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
-|---|---|---|---|---|---|---|---|---|---|
-| `peso-field` | `#conv-php` |  | none | 12px | none | Suki's own form field, not kit part 27 |  | In use |  |
-| `pound-field` | `#conv-gbp` |  | none | 12px | none | Suki's own form field, not kit part 27 |  | In use |  |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `peso-field` | `#conv-php` |  | none | 12px | none | padding 12px 14px 12px 36px | `--t-title2` | Suki's own form field, not kit part 27 |  | In use |  |
+| `pound-field` | `#conv-gbp` |  | none | 12px | none | padding 12px 14px 12px 36px | `--t-title2` | Suki's own form field, not kit part 27 |  | In use |  |
 
 ### SK-006 · Settings
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
-|---|---|---|---|---|---|---|---|---|---|
-| `last-backup-row` | `#lastBackupRow` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |  |
-| `saved-rate-row` | `.row[data-a="goConvert"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |  |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `last-backup-row` | `#lastBackupRow` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |  |
+| `saved-rate-row` | `.row[data-a="goConvert"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |  |
 
 ### SK-007 · Purchase
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
-|---|---|---|---|---|---|---|---|---|---|
-| `prices-row` | `[data-a="openItem"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |  |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `prices-row` | `[data-a="openItem"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |  |
 
 ### SK-016 · Toast
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
-|---|---|---|---|---|---|---|---|---|---|
-| `undo-button` | `.toast:not(.sticky) button` | 1 Glass, 49 Toast | none | capsule | none |  | D16 | In use |  |
-| `ok-button` | `.toast.sticky button` |  | none | capsule | none | The sticky warning stays Suki's own (S04) | S04 | In use |  |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `undo-button` | `.toast:not(.sticky) button` | 1 Glass, 49 Toast | none | capsule | none | padding 0 14px | 15px |  | D16 | In use |  |
+| `ok-button` | `.toast.sticky button` |  | none | capsule | none | padding 0 12px | `--t-sub` | The sticky warning stays Suki's own (S04) | S04 | In use |  |
 
 ### SK-018 · Calendar
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
-|---|---|---|---|---|---|---|---|---|---|
-| `log-day-row` | `.row.more[data-a="newPurchase"]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |  |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `log-day-row` | `.row.more[data-a="newPurchase"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset` 4px; gap 12px | `--t-body` |  | D06 | In use |  |
 
 ### SK-019 · Accessibility
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
-|---|---|---|---|---|---|---|---|---|---|
-| `reduce-motion-picker` | `#reduceSeg` | 23 Segmented control | none | capsule | none |  | D04 | In use |  |
-| `note-animation-picker` | `#noteSeg` | 23 Segmented control | none | capsule | none |  | D04 | In use |  |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `reduce-motion-picker` | `#reduceSeg` | 23 Segmented control | none | capsule | none | padding 2px; margin 6px 0 12px | `--t-body` |  | D04 | In use |  |
+| `note-animation-picker` | `#noteSeg` | 23 Segmented control | none | capsule | none | padding 2px; margin 6px 0 12px | `--t-body` |  | D04 | In use |  |
 
 ### SK-029 · Rate history
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
-|---|---|---|---|---|---|---|---|---|---|
-| `range-picker` | `#hSeg` | 23 Segmented control | none | capsule | none |  | D04 | In use |  |
-| `chart` | `#hchart` |  | none | none | none | Rate history's own chart (Q23) |  | In use |  |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `range-picker` | `#hSeg` | 23 Segmented control | none | capsule | none | padding 2px; margin 6px 0 0 | `--t-body` |  | D04 | In use |  |
+| `chart` | `#hchart` |  | none | none | none | margin 0 -4px | `--t-body` | Rate history's own chart (Q23) |  | In use |  |
 
 ### SK-030 · News note
 
-| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status | Was |
-|---|---|---|---|---|---|---|---|---|---|
-| `official-record-row` | `a.row[href]` | 35 List row | Row, highlights | none | `--ease-out` |  | D06 | In use |  |
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `official-record-row` | `a.row[href]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |  |
 
 ## Not reached
 

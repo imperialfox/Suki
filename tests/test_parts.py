@@ -35,7 +35,7 @@ VERSION = '1.2.0'
 DIFFERENCES = {}
 # every decision in Suki's register (suki_parts_decisions.md) has its line in js/parts.settings.js
 DECISIONS = ['D01', 'D04', 'D06', 'D08', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D22', 'D23',
-             'S01', 'S02', 'S03', 'S04', 'S05', 'S06']
+             'S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S08']
 ALERT = '#layer .pk-alert:not(.pk-leaving)'
 
 

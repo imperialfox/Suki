@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.43 · 21 Dec 2026
+*Names for spacing and text sizes (Q39)*
+
+**Behind the scenes** (nothing on screen moves: every screen matched before and after, at five sizes)
+- The spacing and text sizes Suki already uses now have names at the top of the stylesheet: the page's edge, a card's inset, the gap between cards, a section's space and header, a footnote, a title's gap, the iPad sheet's margin and two buttons together; and Apple's text styles from Large Title to Caption 2, plus the Till's big numbers. Every text size uses its name.
+- The values check now covers padding, margins, gaps and text sizes too: a new one-off number fails it, and the list of the ones still in pixels can only get shorter.
+- Three gaps that had drifted (Erase all data's two buttons, Your price notes under Search's chips, the space under sheet titles) are listed and measured, ready for the screen round to fix.
+- The main button rule is written down as S08: a page's main button is black (white in dark mode), a sheet's is blue, and the tests check every one.
+- The element sheet shows each part's spacing and text size by name.
+
+Screens: none
+
 ## 2.42 · 5 Dec 2026
 *The Tools page, and a faster launch (Q41)*
 

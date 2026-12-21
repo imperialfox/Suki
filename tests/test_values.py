@@ -13,14 +13,18 @@ js       in js/ every cubic-bezier(, keyword easing and hard-set duration (durat
          known list (MOTION.EASE's own three are the names), with the same rule;
 guard    the guard itself works, on copies (a new corner, press, curve, duration, shadow and a duration that ignores
          the speed are caught; named, exempt and removed values handled; new curves, keywords and times in code caught);
+spacing  (Q39, in css and guard) every padding, margin, gap and font-size of 6 px or more is a --sp- or --t- name or on
+         KNOWN_SPACE, which only shrinks; the names are in the set (named);
+rhythm   (Q39) S08: a page's main button is ink, a sheet's is blue, light and dark; the three DRIFTED gaps still measure
+         as drifted (each check says to take it off when the screen round fixes it);
 retired  the tab bar's padding transition and the tab buttons' max-width and height transitions are gone (Suki never
          had a folding tab bar), and nothing in app.css transitions a size of something blurred.
 
-Exempt: graphic corners of 6 px and under, capsules (999px) and circles (50%); slow loops of 1 s and over (from
+Exempt: spacing under 6 px (inner gaps), 0, auto and safe areas on their own; graphic corners of 6 px and under, capsules (999px) and circles (50%); slow loops of 1 s and over (from
 naming, not from the speed); delays; 0; the springs (gentle, nav, ripple, published by js/motion.js already at the
 speed); rings drawn with box-shadow (every layer without offset or blur: outlines, not shadows).
 How to add a value on purpose, and why the lists only shrink: MAINTAINING.md › Value set (Q26).
-SUKI_VALUES=named,css,speed,js,guard,retired runs only those parts."""
+SUKI_VALUES=named,css,speed,js,guard,retired,rhythm runs only those parts."""
 import os, re, glob, collections
 from harness import ROOT
 
@@ -50,6 +54,11 @@ NAMED = {
     'shadow-glow': '0 0 22px rgba(0, 122, 255, 0.35)',
     # Suki's own
     'r-form': '28px', 'press-fade': '0.35', 'r-till': '12px', 'r-cup': '85%',
+    # spacing and type (Q39, Render 6 Nov 2026): the UX audit's names at 2.42's values
+    'sp-gutter': '16px', 'sp-text': '20px', 'sp-inset': '16px', 'sp-stack': '10px', 'sp-section': '24px', 'sp-header': '7px',
+    'sp-foot': '8px', 'sp-title': '10px', 'sp-title-sheet': '12px', 'sp-sheet': '24px', 'sp-buttons': '10px',
+    't-large': '34px', 't-title1': '28px', 't-title2': '22px', 't-title3': '20px', 't-body': '17px', 't-callout': '16px',
+    't-sub': '15px', 't-foot': '13px', 't-cap1': '12px', 't-cap2': '11px', 't-till': '44px',
 }
 # the parts kit's springs, published by the kit already at the speed (Q27)
 SPRINGS = ('gentle', 'nav', 'ripple', 'press', 'release', 'snap', 'bloom', 'settle', 'pill', 'sheet', 'menu-open', 'menu-close')
@@ -114,6 +123,10 @@ def split_top(v, sep):
     return out
 
 
+# Q39: padding, margin, gap and font-size, each part of a value on its own
+SPACE_PROP = re.compile(r'(padding|margin)(-(top|right|bottom|left|inline|block)(-(start|end))?)?|(row-|column-)?gap')
+NAMED_SPACE = re.compile(r'var\(--sp-[a-z-]+\)')
+NAMED_TYPE = re.compile(r'^var\(--t-[a-z0-9]+\)$')
 TIME = re.compile(r'^(-?\d*\.?\d+)(ms|s)$')
 KEYWORD_EASE = {'ease', 'ease-in', 'ease-out', 'ease-in-out', 'linear', 'step-start', 'step-end'}
 
@@ -179,6 +192,22 @@ def items(css):
                     continue
                 else:
                     out.append(('press', sel, p, f'scale({a})', line, False))
+        if SPACE_PROP.fullmatch(p):
+            for tok in split_top(v, ' '):
+                if NAMED_SPACE.search(tok):
+                    out.append(('space', sel, p, tok, line, True))
+                    continue
+                nums = re.findall(r'(-?\d*\.?\d+)(px|%|em|rem|vw|vh)?', tok)
+                if not nums or all(not u or u == 'px' for _, u in nums) and all(abs(float(n)) < 6 for n, _ in nums):
+                    continue  # 0, auto, an inner gap under 6 px, or a safe area on its own
+                out.append(('space', sel, p, tok, line, False))
+        if p in ('font-size', 'font'):
+            for tok in split_top(v, ' '):
+                size = tok.split('/')[0]
+                if NAMED_TYPE.search(size):
+                    out.append(('type', sel, p, size, line, True))
+                elif re.fullmatch(r'\d*\.?\d+(px|em|rem|%)', size) or size.startswith(('calc(', 'max(', 'min(', 'clamp(')):
+                    out.append(('type', sel, p, size, line, False))
         if p.startswith(('transition', 'animation')):
             if p.endswith('-delay') or p.endswith(('-name', '-property', '-fill-mode', '-iteration-count',
                                                    '-direction', '-play-state', '-behavior')):
@@ -326,6 +355,301 @@ KNOWN_SHADOWS = [
     'shadow · .tcup i.r · box-shadow · 0 1.2px 0 var(--ring-edge), inset 0 0 0 2px var(--coin-ring)',
 ]
 
+# Q39: spacing and type. Every padding, margin, gap and font-size of 6 px or more that isn't one of the names, as it was
+# at 2.42. Type has none left (every size is a --t- name). The spacing below is local to its part (a button's own
+# padding, the Till's drawing, a chart's ticks) or a known drift, and leaves when the screen round (the cross-audit's
+# Phase 6) or a part's own build gives it a name. Remove a line when its value goes; never add one (MAINTAINING.md ›
+# Spacing and type names (Q39) says how to add a value on purpose). Notable ones: `h1 · margin · 6px` is the pages'
+# title gap, 6 where --sp-title is 10 (UX-16).
+KNOWN_SPACE = [
+    'space · .bar · gap · 8px',
+    'space · .bar · margin · -8px',
+    'space · .bar · padding · 8px',
+    'space · .side · gap · 8px',
+    'space · .pill · padding · 9px',
+    'space · .pill · padding · 12px',
+    'space · h1 · margin · 6px',
+    'space · .note · margin · 16px',
+    'space · .small · margin · 6px',
+    'space · .hdr · gap · 10px',
+    'space · .tbtn · margin · -6px',
+    'space · .tbtn · margin · -6px',
+    'space · .row · gap · 12px',
+    'space · .row · padding · 8px',
+    'space · .row.more .lbl · padding-left · 46px',
+    'space · .row.kv · gap · 16px',
+    'space · .ibtn · margin · -6px',
+    'space · .ibtn · margin · -10px',
+    'space · .ibtn · margin · -6px',
+    'space · .empty · padding · 22px',
+    'space · .btn.csv · margin-top · 20px',
+    'space · .card.quiet · margin-top · 16px',
+    'space · .sumcard · gap · 16px',
+    'space · .sumcard · padding · 18px',
+    'space · .sumcard · padding · 16px',
+    'space · .sumcard · padding · 18px',
+    'space · .sumcard · padding · 18px',
+    'space · .sumcard .stat.r · padding-left · 16px',
+    'space · .sumcard.long · row-gap · 10px',
+    'space · .sumcard.static · padding-right · 18px',
+    'space · .sumcard.doors · padding-right · 18px',
+    'space · .sumcard .door · margin · -8px',
+    'space · .sumcard .door · padding · 8px',
+    'space · .sumcard .stat.r.door · padding-left · 16.5px',
+    'space · .sumcard.long .stat.r.door · margin-left · -8px',
+    'space · .sumcard.long .stat.r.door · padding-left · 8px',
+    'space · .ratecard · gap · 12px',
+    'space · .ratecard · padding · 12px',
+    'space · .ratecard · padding · 14px',
+    'space · .ratecard · padding · 12px',
+    'space · .ratecard · padding · 18px',
+    'space · .tools > .nudge:first-child · margin-top · 12px',
+    'space · .topcard · padding · 14px',
+    'space · .thead, .tool · gap · 10px',
+    'space · .tstate · margin · 8px',
+    'space · .tconv · gap · 8px',
+    'space · .tconv · margin-top · 10px',
+    'space · .tbox · padding · 8px',
+    'space · .tbox · padding · 10px',
+    'space · .tline · margin · 8px',
+    'space · .tgrid · gap · 10px',
+    'space · .tool · padding · 10px',
+    'space · .tool · padding · 12px',
+    'space · .tool.big · padding · 12px',
+    'space · .card.nospend · padding · 30px',
+    'space · .card.nospend · padding · 22px',
+    'space · .card.nospend · padding · 22px',
+    'space · .nospend b · margin-top · 10px',
+    'space · .nospend p · margin · 6px',
+    'space · .nospend p · margin · 18px',
+    'space · .grp.spaced · margin-top · 12px',
+    'space · .sumcard.static + #spendList > .grp:first-child, #spendBrk:empty + #spendList > .grp:first-child · margin-top · 12px',
+    'space · .nudge · gap · 10px',
+    'space · .nudge · padding · 12px',
+    'space · .nudge · padding · 14px',
+    'space · .form · padding · 6px',
+    'space · .fld · gap · 6px',
+    'space · .fld · margin-top · 12px',
+    'space · .inp · padding · 12px',
+    'space · .inp · padding · 14px',
+    'space · select.inp · padding-right · 34px',
+    'space · .two · gap · 10px',
+    'space · .disclose · margin-top · 8px',
+    'space · .sidepill · gap · 6px',
+    'space · .sidepill · margin · -8px',
+    'space · .sidepill · margin · -6px',
+    'space · .sidepill · padding · 14px',
+    'space · .sidepill · padding · 11px',
+    'space · .smart · padding-top · 16px',
+    'space · .smart .sh · margin · 6px',
+    'space · .smart .sec · margin · 18px',
+    'space · .smart .sec · margin · 8px',
+    'space · .smart .grp.spaced · margin-top · 12px',
+    'space · .sprev .row.kv · padding-top · 6px',
+    'space · .sprev .row.kv · padding-bottom · 6px',
+    'space · .kvin · padding · 7px',
+    'space · .kvin · padding · 10px',
+    'space · .kvsel · padding · 6px',
+    'space · .kvsel · padding · 18px',
+    'space · .kvsel · padding · 6px',
+    'space · .badge.warn · padding · 7px',
+    'space · .badge.plain · padding · 7px',
+    'space · .either · padding · 10px',
+    'space · .either · padding · 12px',
+    'space · .either p · margin · 8px',
+    'space · .either .chip · margin-right · 6px',
+    'space · .textlink · padding · 10px',
+    'space · .said · margin · 8px',
+    'space · .smart .said · margin · 10px',
+    'space · .smart .cta · margin-top · 14px',
+    'space · .locbox .inp · padding-right · 48px',
+    'space · .err · margin · 8px',
+    'space · .form .cta · margin-top · 16px',
+    'space · .btn · gap · 7px',
+    'space · .btn · padding · 16px',
+    'space · .btn.wide · margin-top · 12px',
+    'space · .ghost · margin-top · 6px',
+    'space · .ghost.red · margin-top · 14px',
+    'space · .actions · margin-top · 16px',
+    'space · .chips · gap · 8px',
+    'space · .chips.scroller · margin · 8px',
+    'space · .chips.scroller · padding · 6px',
+    'space · .chip · gap · 6px',
+    'space · .chip · padding · 14px',
+    'space · .searchbox · gap · 8px',
+    'space · .searchbox · padding · 12px',
+    'space · .dhead · gap · 14px',
+    'space · .dhead · margin · 16px',
+    'space · .official · padding-bottom · 12px',
+    'space · .ofhead · gap · 12px',
+    'space · .ofhead · padding-bottom · 10px',
+    'space · .badge · padding · 9px',
+    'space · .ofrow · gap · 12px',
+    'space · .ofrow · padding · 11px',
+    'space · .typical .small · margin-top · 10px',
+    'space · .link.src · gap · 10px',
+    'space · .link.src · padding · 6px',
+    'space · .logit · margin-top · 12px',
+    'space · .strip · padding · 12px',
+    'space · .strip .track · margin · 8px',
+    'space · .sdot · margin-left · -15px',
+    'space · .sdot i · margin-left · -7px',
+    'space · .slabel · padding · 10px',
+    'space · .strip .axis · margin · 8px',
+    'space · .skey · gap · 14px',
+    'space · .skey · margin · 8px',
+    'space · .skey · margin · 8px',
+    'space · .skey span · gap · 6px',
+    'space · .cashbox .inp · padding-right · 52px',
+    'space · .denoms · gap · 6px',
+    'space · .tillout · margin · 18px',
+    'space · .cashrow · gap · 10px',
+    'space · .cashrow · gap · 14px',
+    'space · .cashrow · margin-top · 10px',
+    'space · .stacks · gap · 10px',
+    'space · .stk · padding · 6px',
+    'space · .stk · padding · 8px',
+    'space · .coins · gap · 8px',
+    'space · .fan .nt + .nt · margin-left · -66px',
+    'space · .pile .cn + .cn · margin-left · -8px',
+    'space · .tray · padding · 18px',
+    'space · .tray · padding · 10px',
+    'space · .tray · padding · 9px',
+    'space · .tray · gap · 6px',
+    'space · .tcup i · margin-left · -10px',
+    'space · .hdl · margin · 64px',
+    'space · .slotln · margin-left · -22px',
+    'space · .cur .inp · padding-left · 36px',
+    'space · .swapline · margin · -10px',
+    'space · .raterow · gap · 12px',
+    'space · .raterow · margin · 14px',
+    'space · .ver · margin · 28px',
+    'space · .ver · margin · 8px',
+    'space · main · padding-bottom · calc(84px + var(--dockb))',
+    'space · .scrim > .sheet · padding · 10px',
+    'space · .scrim > .sheet · padding · 18px',
+    'space · .grab · margin · 10px',
+    'space · .shead · margin · -10px',
+    'space · .shead · padding · 10px',
+    'space · .shead · padding · 8px',
+    'space · .sk-sheet .shead · padding · 14px',
+    'space · .sk-sheet .shead · padding · 16px',
+    'space · .sk-sheet .shead · padding · 6px',
+    'space · .shrow · gap · 10px',
+    'space · .pk-toast.sk-long · padding-top · 8px',
+    'space · .pk-toast.sk-long · padding-bottom · 8px',
+    'space · #splash img · margin · -56px',
+    'space · #splash img · margin · -56px',
+    'space · body.land main · padding-bottom · calc(70px + var(--dockb))',
+    'space · body.land .tabbar button · padding · 14px',
+    'space · body.land .tabbar button · gap · 6px',
+    'space · body.land .dash · gap · 24px',
+    'space · body.reg main · padding-bottom · 48px',
+    'space · .toptabs button · padding · 12px',
+    'space · body.reg .dash · gap · 28px',
+    'space · .split · gap · 28px',
+    'space · .pane · padding · 52px',
+    'space · .pane · padding · 32px',
+    'space · .pane-empty · margin-top · 40px',
+    'space · body.reg .shead · padding-top · 14px',
+    'space · body.wide · padding-left · calc(278px + var(--sal))',
+    'space · body.wide · padding-right · max(28px, var(--sar))',
+    'space · body.wide .side-nav · padding · 16px',
+    'space · body.wide .side-nav · padding · 10px',
+    'space · .sbt · padding · 12px',
+    'space · .sbt · padding · 12px',
+    'space · .sbi · gap · 10px',
+    'space · .sbi · padding · 12px',
+    'space · .wel · padding · 34px',
+    'space · .wel · padding · 14px',
+    'space · .wel · padding · 6px',
+    'space · .wico · margin · 18px',
+    'space · .wel h1 · margin · 30px',
+    'space · .wrow · gap · 16px',
+    'space · .wrow · margin-bottom · 24px',
+    'space · .wnote · margin · 14px',
+    'space · .note.center · margin · 14px',
+    'space · .ahs .cta · margin-top · 16px',
+    'space · #tip · padding · 12px',
+    'space · #tip · padding · 40px',
+    'space · #tip · padding · 12px',
+    'space · #tip · padding · 14px',
+    'space · #tip .tic · margin-right · 6px',
+    'space · .segc · margin · 6px',
+    'space · .segc · margin · 12px',
+    'space · .stats · padding · 16px',
+    'space · .stats · padding · 16px',
+    'space · .stats · padding · 12px',
+    'space · .stats · padding · 18px',
+    'space · .stats .tot · gap · 10px',
+    'space · .perline · margin · -10px',
+    'space · .perline · margin · -10px',
+    'space · .perline .avg · padding-right · 10px',
+    'space · .perline .plabel:first-child · padding-left · 10px',
+    'space · .pickline · gap · 10px',
+    'space · .pickline · margin · 14px',
+    'space · .pickline · margin · 16px',
+    'space · .pickline · margin · -12px',
+    'space · .chart · column-gap · 8px',
+    'space · .chart · margin-top · 12px',
+    'space · .chart .cols · gap · 6px',
+    'space · .chart .axis · margin · -6px',
+    'space · .chart .ticks · gap · 6px',
+    'space · .brk .row .lbl · gap · 6px',
+    'space · .hometitle · gap · 6px',
+    'space · .calhead · margin · 6px',
+    'space · .calhead · margin · 10px',
+    'space · .calhead > span:last-child · gap · 8px',
+    'space · .calgrid · padding · 10px',
+    'space · .calgrid · padding · 8px',
+    'space · .calgrid · padding · 12px',
+    'space · .cdows span · padding-bottom · 6px',
+    'space · .tkey · gap · 6px',
+    'space · .tkey · margin · 10px',
+    'space · .tkey · margin · 6px',
+    'space · .morerows · margin-top · 12px',
+    'space · .toast.sticky · gap · 12px',
+    'space · .toast.sticky · padding · 6px',
+    'space · .toast.sticky · padding · 6px',
+    'space · .toast.sticky · padding · 6px',
+    'space · .toast.sticky · padding · 18px',
+    'space · .toast.sticky button · padding · 12px',
+    'space · .cta.saved .tk · margin-right · 6px',
+    'space · .rdoor · gap · 8px',
+    'space · .rdoor · margin · -8px',
+    'space · .rdoor · padding · 8px',
+    'space · .hseg · margin · 6px',
+    'space · .hhead · margin · 16px',
+    'space · .hbig small · margin-left · 6px',
+    'space · .hstatus p · gap · 6px',
+    'space · .hstrip · margin · 14px',
+    'space · .htrack · margin · 6px',
+    'space · .hnow · margin · -8px',
+    'space · .hnow · margin · -8px',
+    'space · .hends · gap · 12px',
+    'space · .hdir · margin · 16px',
+    'space · .hkey · gap · 16px',
+    'space · .hempty · margin-top · 14px',
+    'space · .hwhy p · margin · 12px',
+    'space · .hsplitk · margin-top · 6px',
+    'space · .evrow · gap · 10px',
+    'space · .evrow .etag · padding · 6px',
+    'space · .hfoot · margin-top · 22px',
+    'space · .ncap · margin · 10px',
+    'space · .nbody · margin · 14px',
+    'space · body.reg .hcols · gap · 32px',
+    'space · body.reg .hside > .hdr:first-child · margin-top · 16px',
+    'space · #scrid · padding · 7px',
+]
+
+# Q39: three gaps that drifted from the rhythm, with no stylesheet value of their own to list (they come from what's
+# missing). Each is measured on screen; when the screen round fixes one, its check fails and says to take it off.
+DRIFTED = {
+    'erase': 'Erase all data: Export a backup first and Erase everything touch (0 pt), not --sp-buttons 10 apart (UX-06)',
+    'notes': 'Search: Your price notes card sits right under the chips, not a --sp-section 24 below them (UX-08)',
+    'sheet-titles': 'sheet titles: the gap to the first content runs from about 16 to over 40 pt, not one --sp-title-sheet (UX-16)',
+}
+
 # in code: 'file · curve | keyword | duration · value'
 KNOWN_JS = [
     # the note press and Fly (Q18): named once in PRESS and FLIGHT, Suki's own
@@ -389,7 +713,7 @@ def named(b, t):
     ok(not bad, f'the set at the top of app.css has the agreed values ({bad})')
     ok(root.index('--r-small') < root.index('--bg:'), 'it sits at the very top, before the colours')
     defined = set(got) | {f'{a}-{s}' for s in SPRINGS for a in ('ease', 'dur')}
-    used = set(re.findall(r'var\(--((?:r|ease|dur|shadow)-[a-z0-9-]+|press(?:-[a-z]+)?)\b', css))
+    used = set(re.findall(r'var\(--((?:r|ease|dur|shadow|sp|t)-[a-z0-9-]+|press(?:-[a-z]+)?)\b', css))
     ok(used <= defined, f'every named value used is defined, in the set or as a kit spring ({used - defined})')
     _, names = js_values()
     ok(set(names) == {'pop', 'knob', 'out'} and all(same_curve(names[k], NAMED['ease-' + k]) for k in names),
@@ -406,17 +730,18 @@ def css_strays(b, t):
     ok = t.ok
     css = open(CSS, encoding='utf-8').read()
     its, _ = items(css)
-    stray = [i for i in its if not i[5] and i[0] != 'shadow']
+    stray = [i for i in its if not i[5] and i[0] not in ('shadow', 'space', 'type')]
     shadows = [i for i in its if not i[5] and i[0] == 'shadow']
-    for found, known, what in ((stray, KNOWN, 'KNOWN'), (shadows, KNOWN_SHADOWS, 'KNOWN_SHADOWS')):
+    spaces = [i for i in its if not i[5] and i[0] in ('space', 'type')]
+    for found, known, what in ((stray, KNOWN, 'KNOWN'), (shadows, KNOWN_SHADOWS, 'KNOWN_SHADOWS'), (spaces, KNOWN_SPACE, 'KNOWN_SPACE')):
         new, gone = compare([key(i) for i in found], known)
         lines = collections.defaultdict(list)
         for i in found:
             lines[key(i)].append(i[4])
-        label = 'shadows' if what == 'KNOWN_SHADOWS' else 'values'
+        label = {'KNOWN_SHADOWS': 'shadows', 'KNOWN_SPACE': 'spacing and type values'}.get(what, 'values')
         ok(not new, f'no new stray {label} in app.css' + ('' if not new else ': use a named value, or add one on purpose (MAINTAINING › Value set): '
            + '; '.join(f'line {lines[k][0]}: {k}' for k in new[:8]) + (f' … and {len(new) - 8} more' if len(new) > 8 else '')))
-        ok(not gone, f'every known stray {label[:-1]} is still in app.css' + ('' if not gone else f': the list can shrink, so take these off {what} in '
+        ok(not gone, f'every known stray {label.replace("values", "value").replace("shadows", "shadow")} is still in app.css' + ('' if not gone else f': the list can shrink, so take these off {what} in '
            'tests/test_values.py: ' + '; '.join(gone[:8]) + (f' … and {len(gone) - 8} more' if len(gone) > 8 else '')))
     use = collections.Counter(i[0] for i in its if i[5])
     left = collections.Counter(k.split(' · ')[0] for k in KNOWN)
@@ -426,6 +751,8 @@ def css_strays(b, t):
     print(f'  ····  known strays: corners {left["corner"]}, presses {left["press"]}, easings {left["ease"]}, '
           f'durations {left["duration"]}, shadows {len(KNOWN_SHADOWS)}; in code: curves {jsleft["curve"]}, '
           f'keywords {jsleft["keyword"]}, durations {jsleft["duration"]}')
+    print(f'  ····  spacing and type: named spacing {use["space"]}, named sizes {use["type"]}; known strays: spacing '
+          f'{sum(k.startswith("space") for k in KNOWN_SPACE)}, sizes {sum(k.startswith("type") for k in KNOWN_SPACE)}')
 
 
 SPEED_JS = """async s=>{MOTION.setSpeed(s);
@@ -493,7 +820,7 @@ def guard(b, t):
     extra = ('\n.vtest:active { transform: scale(0.91); border-radius: 11px; box-shadow: 0 2px 9px red; '
              'transition: opacity calc(0.3s * var(--pk-speed)) cubic-bezier(0.1, 0.2, 0.3, 1); }\n')
     its, _ = items(css + extra)
-    new, gone = compare([key(i) for i in its if not i[5]], KNOWN + KNOWN_SHADOWS)
+    new, gone = compare([key(i) for i in its if not i[5]], KNOWN + KNOWN_SHADOWS + KNOWN_SPACE)
     kinds = sorted(k.split(' · ')[0] for k in new)
     ok(kinds == ['corner', 'duration', 'ease', 'press', 'shadow'] and not gone,
        f'a new corner, press, curve, duration and shadow are each caught ({new})')
@@ -505,7 +832,7 @@ def guard(b, t):
                    'animation: spin calc(2s * var(--pk-speed)) linear infinite; border-radius: 4px 999px 50%; }\n'
                    '.vtest2 { box-shadow: inset 0 0 0 1.5px var(--fg), 0 0 0 3px var(--bg); }\n')
     its, sp = items(css + named_extra)
-    new, _ = compare([key(i) for i in its if not i[5]], KNOWN + KNOWN_SHADOWS)
+    new, _ = compare([key(i) for i in its if not i[5]], KNOWN + KNOWN_SHADOWS + KNOWN_SPACE)
     ok(new == ['ease · .vtest:active · animation · linear'],
        f'named values, springs, small corners, capsules, circles, rings and a slow loop’s length pass; its keyword doesn’t ({new})')
     if KNOWN:
@@ -515,8 +842,26 @@ def guard(b, t):
         src = css.splitlines(True)
         src[line - 1] = src[line - 1].replace(k[3], 'var(--r-card)', 1)
         its, _ = items(''.join(src))
-        new, gone = compare([key(i) for i in its if not i[5] and i[0] != 'shadow'], KNOWN)
+        new, gone = compare([key(i) for i in its if not i[5] and i[0] not in ('shadow', 'space', 'type')], KNOWN)
         ok(gone == [KNOWN[0]] and not new, f'a stray taken away is noticed, so the list must shrink ({gone})')
+    # Q39: spacing and type
+    sp = ('\n.vtest { padding: 18px var(--sp-inset); margin: 0 auto 4px; gap: 7px; font-size: 14px; }\n'
+          '.vtest2 { margin: calc(-1 * var(--sp-gutter)) max(var(--sp-gutter), var(--sal)) 5px -2px; gap: var(--sp-stack); '
+          'font: 600 var(--t-cap2)/1 monospace; font-size: var(--t-body); padding: 0 1.5em; }\n')
+    its, _ = items(css + sp)
+    new, gone = compare([key(i) for i in its if not i[5] and i[0] in ('space', 'type')], KNOWN_SPACE)
+    ok(sorted(new) == ['space · .vtest · gap · 7px', 'space · .vtest · padding · 18px', 'space · .vtest2 · padding · 1.5em',
+                       'type · .vtest · font-size · 14px'] and not gone,
+       f'a new padding, gap and font size are caught (and an em); names, 0, auto, gaps under 6 px pass ({new} {gone})')
+    k = next(x for x in KNOWN_SPACE if x.startswith('space · .hdr ') or x.startswith('space · .row '))
+    sel, prop, val = k.split(' · ')[1:]
+    its, _ = items(css)
+    line = next(i[4] for i in its if key(i) == k)
+    src = css.splitlines(True)
+    src[line - 1] = src[line - 1].replace(val, 'var(--sp-inset)', 1)
+    its, _ = items(''.join(src))
+    new, gone = compare([key(i) for i in its if not i[5] and i[0] in ('space', 'type')], KNOWN_SPACE)
+    ok(gone == [k] and not new, f'a spacing stray given a name is noticed, so its line must go ({gone})')
     files = [(os.path.basename(f), open(f, encoding='utf-8').read()) for f in glob.glob(os.path.join(JSDIR, '*.js'))
              if os.path.basename(f) not in JS_SKIP]
     found, _ = js_values(files + [('new.js', "el.animate(f, {duration: 310, easing: 'cubic-bezier(.1,.2,.3,1)'});\n"
@@ -540,6 +885,56 @@ def retired(b, t):
     pg.context.close()
 
 
+CTAS = """root=>[...document.querySelectorAll(root+' .cta')].filter(e=>e.getBoundingClientRect().height&&!e.classList.contains('red'))
+ .map(e=>[e.textContent.trim().slice(0,24),e.classList.contains('ink'),getComputedStyle(e).backgroundColor])"""
+
+
+def rhythm(b, t):
+    """Q39: S08, the main button rule (shared default 6), and the three drifted gaps still as listed."""
+    from test_screens import SHEETS, CLEAR
+    ok = t.ok
+    for sc in ('light', 'dark'):
+        pg = t.page(b, sc=sc)
+        ink, accent = pg.evaluate("['--fg','--accent'].map(k=>{const d=document.createElement('i');d.style.color='var('+k+')';document.body.append(d);"
+                                  "const c=getComputedStyle(d).color;d.remove();return c})")
+        page, sheet = [], []
+        for tab in ('home', 'till', 'spending', 'search', 'convert', 'settings', 'help', 'history'):
+            pg.evaluate(CLEAR); pg.evaluate(f"go('{tab}')")
+            page += [(tab,) + tuple(c) for c in pg.evaluate(CTAS, '#app')]
+        pg.evaluate(CLEAR); pg.evaluate("(D.purchases=[],render(),go('spending'))")
+        page += [('spending, empty',) + tuple(c) for c in pg.evaluate(CTAS, '#app')]
+        pg.close(); pg.context.close()
+        pg = t.page(b, sc=sc)
+        for k, js in SHEETS.items():
+            pg.evaluate(CLEAR); pg.evaluate("go('home')"); pg.evaluate(js); pg.wait_for_timeout(30)
+            sheet += [(k,) + tuple(c) for c in pg.evaluate(CTAS, '#layer') + pg.evaluate(CTAS, '#own')]
+        pg.context.close()
+        bad = [p for p in page if not p[2] or p[3] != ink] + [p for p in sheet if p[2] or p[3] != accent]
+        ok(len(page) >= 3 and len(sheet) >= 4 and not bad,
+           f'S08 ({sc}): a page’s main button is ink ({len(page)} on pages), a sheet’s is blue ({len(sheet)} in sheets); red stays red ({bad[:4]})')
+    # the three drifted gaps (DRIFTED): each still measures as listed, until the screen round fixes it
+    pg = t.page(b)
+    pg.evaluate("openSheet('erase')"); pg.wait_for_timeout(30)
+    gap = pg.evaluate("(()=>{const s=SCR.top(),a=s.querySelector('[data-a=exportBackup]'),c=s.querySelector('[data-a=eraseYes]');return c.getBoundingClientRect().top-a.getBoundingClientRect().bottom})()")
+    ok(gap < 10, f"DRIFTED › erase still drifted ({gap:.0f} pt): if it's now fixed, take it off DRIFTED in tests/test_values.py")
+    pg.evaluate(CLEAR); pg.evaluate("go('search')")
+    gap = pg.evaluate("(()=>{const c=document.querySelector('#app .chips'),n=document.getElementById('notesDoor');return n.getBoundingClientRect().top-c.getBoundingClientRect().bottom})()")
+    ok(gap < 24, f"DRIFTED › notes still drifted ({gap:.0f} pt): if it's now fixed, take it off DRIFTED")
+    gaps = []
+    for k in ('sheet:purchase', 'sheet:edit', 'sheet:notes', 'sheet:access', 'sheet:backup'):
+        pg.evaluate(CLEAR); pg.evaluate(SHEETS[k]); pg.wait_for_timeout(30)
+        gaps.append(pg.evaluate(TITLE_GAP))
+    ok(max(gaps) - min(gaps) > 4, f"DRIFTED › sheet-titles still drifted ({gaps}): if they're now one gap, take it off DRIFTED")
+    ok(set(DRIFTED) == {'erase', 'notes', 'sheet-titles'}, f'DRIFTED lists the three, and only shrinks ({sorted(DRIFTED)})')
+    pg.context.close()
+
+
+# a sheet title's bottom to the top of the first thing under it
+TITLE_GAP = """(()=>{const sh=SCR.top(),t=sh.querySelector('h2'),tb=t.getBoundingClientRect().bottom;
+ const all=[...sh.querySelectorAll('*')].filter(e=>{const r=e.getBoundingClientRect();return r.height>0&&r.top>=tb-1&&!e.closest('.shead,.pk-sheet-head')&&(e.children.length===0||e.matches('button,.row,p,input'))});
+ return Math.round(Math.min(...all.map(e=>e.getBoundingClientRect().top))-tb)})()"""
+
+
 def run(b, t):
     if wanted('named'): named(b, t)
     if wanted('css'): css_strays(b, t)
@@ -547,3 +942,4 @@ def run(b, t):
     if wanted('js'): js_strays(b, t)
     if wanted('guard'): guard(b, t)
     if wanted('retired'): retired(b, t)
+    if wanted('rhythm'): rhythm(b, t)

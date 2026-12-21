@@ -8,7 +8,7 @@
    style. tests/test_parts.py checks Parts.differences() against its list.
    Decisions that are stylesheet values or Suki's own code, not kit settings, are listed under own: so every ID has
    its line here: D17 (--r-sheet 46), D20 (--dur-reduced 100 ms, the kit's), D21 (the page behind follows the sheet),
-   D22 (the push, Q24), S01 (--r-form 28), S02 (MOTION.land), S06 (--press-fade 0.35, Q29). */
+   D22 (the push, Q24), S01 (--r-form 28), S02 (MOTION.land), S06 (--press-fade 0.35, Q29), S08 (the main button's colour, .cta.ink in css/app.css, Q39). */
 Parts.settings({
   app: 'Suki',
   root: '#layer', // the kit's overlays go in #layer, above the app (the sheet host, ui.js)
@@ -42,5 +42,6 @@ Parts.settings({
     stickyToast: 'own', // S04 "Couldn't save" warnings stay Suki's own sticky toast, with OK
     details: 'sheet', // S05 details open as sheets on iPhone and panes on iPad and Mac (Q24)
     pressFade: 0.35, // S06 text buttons, Cancel and word links fade to 35% while pressed (--press-fade, Q29)
+    mainButton: 'page ink, sheet blue', // S08 a page's main button is ink (black, white in dark), a sheet's is blue; a red one stays red (Q39)
   },
 });

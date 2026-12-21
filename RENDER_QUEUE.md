@@ -45,7 +45,7 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 | Q36 | Search: Stricter Matching | Shipped · 2.38 | Light to medium | none (wireframe skipped by Ivan) | Cross-audit M05 (F3). After Q35 |
 | Q37 | Prices: Expansion, Stage 1 | Shipped · 2.39 | Medium | none (wireframe skipped by Ivan) | Cross-audit M07 stage 1. After Q36 |
 | Q38 | Prices: Expansion, Stage 2 and Clean-up | Shipped · 2.40 | Medium | none (wireframe skipped by Ivan) | Cross-audit M07 stage 2, M13. After Q37 |
-| Q39 | Interface: Spacing and Type Names | Approved — awaiting Build | Medium | none | Cross-audit M18. No visual change. After Q30, from 3 Dec |
+| Q39 | Interface: Spacing and Type Names | Shipped · 2.43 | Medium | none | Cross-audit M18. No visual change. After Q30, from 3 Dec |
 | Q40 | Interface: Kit 1.3.0, Zoom and Contrast | Approved — awaiting Build | Light to medium | the Parts gallery | Cross-audit M09, M10, M11, Erase gap (ideas list 15). Needs Q39 and parts kit 1.3.0 (its own Render). From 3 Dec |
 | Q41 | Home: Tools Page and Fast Launch | Shipped · 2.42 | Medium | [Tools page prototype](https://claude.ai/artifact/1ZMDWgHkDjZtBuJacMkDrH) (v1, version 1796465779-95f9, on prototype kit 1.1.0) | Home becomes Tools (SK-001), with Carry on, Most used and All tools; the saved copy opens first and the launch screen has no minimum. Needs nothing; can go before Q39 and Q40 |
 | Q42 | Fixes: Things You'd Notice | Approved — awaiting Build | Light | none (wireframe skipped by default: nothing new on screen) | Gemini audit check (21 Dec 2026), B7, B2, B6, B3. Needs nothing; can go before Q39 and Q40 |
@@ -55,10 +55,9 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 
 Build top to bottom; each still needs its own **build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above.
 
-1. Q39 — spacing and type names; needs Q30 (shipped as 2.41); from 3 Dec (Ivan, 6 Nov 2026)
-2. Q40 — kit 1.3.0, zoom and contrast; needs Q39 and parts kit 1.3.0 (its own Render, not yet given); from 3 Dec (Ivan, 6 Nov 2026)
-3. Q42 — fixes you'd notice: rate on wake, swipe back to Tools, Tools ticking, Intramuros; needs nothing, can go before Q39 and Q40 (Ivan, 21 Dec 2026)
-4. Q43 — safety nets: update race, Quick Till cap, error words, README date; needs Q42 (Ivan, 21 Dec 2026)
+1. Q40 — kit 1.3.0, zoom and contrast; needs Q39 (shipped as 2.43) and parts kit 1.3.0 (its own Render, not yet given); from 3 Dec (Ivan, 6 Nov 2026)
+2. Q42 — fixes you'd notice: rate on wake, swipe back to Tools, Tools ticking, Intramuros; needs nothing, can go before Q39 and Q40 (Ivan, 21 Dec 2026)
+3. Q43 — safety nets: update race, Quick Till cap, error words, README date; needs Q42 (Ivan, 21 Dec 2026)
 
 **Render:** 21 Dec 2026, 12:01 · Ivan: "lets render q42 and q43" · scope: Q42 and Q43 exactly as written in HANDOFF.md (from the Suki project note `suki_fixes_after_2.42_blueprint.md`, drafted from the Gemini audit check of 21 Dec 2026), with its default: wireframe and prototype skipped, as nothing new appears on screen. Q42 is built first, then Q43; each starts only when Ivan says build for it. The audit's speed items, parts kit items and feature ideas are not rendered.
 

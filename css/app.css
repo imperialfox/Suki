@@ -60,6 +60,34 @@
   --press-fade: 0.35; /* text buttons, Cancel and word links fade to this while pressed (S06, from Q29) */
   --r-till: 12px; /* Quick Till: the note buttons, the cash box and the drawer's tray */
   --r-cup: 85%; /* the drawer's coin cups: the curve of their bottom */
+  /* ===== Spacing and type names (Q39): the rhythm Suki already had, named so it can't drift =====
+     From the UX audit of 2.33 (UX-14). Padding, margin, gap and font-size use these names; a raw value of 6 px or more
+     is on tests/test_values.py's known list, which may only get shorter (MAINTAINING.md › Spacing and type). Gaps under
+     6 px are inner gaps, exempt. */
+  /* spacing */
+  --sp-gutter: 16px; /* the page's edge to its content, and a sheet's; chips bleed back out by it */
+  --sp-text: 20px; /* the screen's edge to a title's or a line's text: the gutter and the 4 px text margins */
+  --sp-inset: 16px; /* inside a card or grouped list: its edge to the text in it, its rows', headers' and footers' */
+  --sp-stack: 10px; /* one card to the next under it */
+  --sp-section: 24px; /* above a section's header, or between sections */
+  --sp-header: 7px; /* a section header to its list */
+  --sp-foot: 8px; /* a list to its footnote */
+  --sp-title: 10px; /* a page's title to what's under it (Search; the other pages' 6 is a known stray, UX-16) */
+  --sp-title-sheet: 12px; /* a sheet's title to its content (the centred sheet's head) */
+  --sp-sheet: 24px; /* a centred sheet (iPad and Mac) to the screen's edges */
+  --sp-buttons: 10px; /* buttons side by side or stacked, as a pair */
+  /* type: Apple's text styles at the default size, and the Till's big number */
+  --t-large: 34px; /* Large Title: page titles */
+  --t-title1: 28px;
+  --t-title2: 22px;
+  --t-title3: 20px;
+  --t-body: 17px;
+  --t-callout: 16px;
+  --t-sub: 15px; /* Subheadline */
+  --t-foot: 13px; /* Footnote */
+  --t-cap1: 12px; /* Caption 1 */
+  --t-cap2: 11px; /* Caption 2 */
+  --t-till: 44px; /* the Till's bill and change */
 
   --bg: #f2f2f7;
   --surface: #ffffff;
@@ -244,11 +272,11 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font);
-  font-size: 17px;
+  font-size: var(--t-body);
   line-height: 1.3;
   -webkit-font-smoothing: antialiased;
-  padding-left: max(16px, var(--sal));
-  padding-right: max(16px, var(--sar));
+  padding-left: max(var(--sp-gutter), var(--sal));
+  padding-right: max(var(--sp-gutter), var(--sar));
   padding-top: var(--sat);
 }
 button,
@@ -418,7 +446,7 @@ body.scrolled .edge {
   flex: 1;
   min-width: 0;
   text-align: center;
-  font-size: 17px;
+  font-size: var(--t-body);
   font-weight: 600;
   opacity: 0;
   transition: opacity calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
@@ -456,7 +484,7 @@ body.scrolled .edge {
   height: 18px;
 }
 .pill {
-  font-size: 13px;
+  font-size: var(--t-foot);
   font-weight: 600;
   color: var(--fg2);
   padding: 9px 12px;
@@ -466,13 +494,13 @@ body.scrolled .edge {
 
 /* ===== Type ===== */
 h1 {
-  font-size: 34px;
+  font-size: var(--t-large);
   font-weight: 700;
   letter-spacing: 0.01em;
   margin: 0 4px 6px;
 }
 .dateline {
-  font-size: 13px;
+  font-size: var(--t-foot);
   font-weight: 600;
   color: var(--fg2);
   text-transform: uppercase;
@@ -480,26 +508,26 @@ h1 {
   margin: 4px 4px 2px;
 }
 .note {
-  font-size: 15px;
+  font-size: var(--t-sub);
   color: var(--fg2);
   margin: 0 4px 16px;
   line-height: 1.4;
   max-width: 46ch;
 }
 .foot {
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
-  margin: 8px 16px 0;
+  margin: var(--sp-foot) var(--sp-inset) 0;
   line-height: 1.4;
 }
 .small {
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   line-height: 1.4;
   margin: 6px 0 0;
 }
 .eyebrow {
-  font-size: 13px;
+  font-size: var(--t-foot);
   font-weight: 600;
   color: var(--fg2);
   letter-spacing: 0.01em;
@@ -512,19 +540,19 @@ h1 {
   align-items: flex-end;
   justify-content: space-between;
   gap: 10px;
-  margin: 24px 16px 7px;
+  margin: var(--sp-section) var(--sp-inset) var(--sp-header);
   min-height: 20px;
 }
 .hdr h2 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--t-foot);
   font-weight: 400;
   color: var(--fg2);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 .hdr .hint {
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   font-variant-numeric: tabular-nums;
 }
@@ -533,7 +561,7 @@ h1 {
   align-items: center;
   gap: 5px;
   color: var(--accent);
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 500;
   min-height: 32px;
   margin: -6px -4px -6px 0;
@@ -577,7 +605,7 @@ h1 {
   align-items: center;
   gap: 12px;
   min-height: 50px;
-  padding: 8px 16px;
+  padding: 8px var(--sp-inset);
   width: 100%;
   background: var(--surface);
   text-align: left;
@@ -601,7 +629,7 @@ h1 {
 }
 .lbl small {
   display: block;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   margin-top: 2px;
   overflow: hidden;
@@ -625,7 +653,7 @@ h1 {
 }
 .amt small {
   display: block;
-  font-size: 12px;
+  font-size: var(--t-cap1);
   font-weight: 400;
   color: var(--fg2);
 }
@@ -635,14 +663,14 @@ h1 {
 }
 .gb {
   margin-left: 4px;
-  font-size: 13px;
+  font-size: var(--t-foot);
   font-weight: 400;
   color: var(--fg2);
 }
 .chev {
   flex: none;
   color: var(--fg3);
-  font-size: 22px;
+  font-size: var(--t-title2);
   line-height: 1;
   margin-left: -4px;
 }
@@ -659,7 +687,7 @@ h1 {
 .row.kv .k {
   flex: none;
   color: var(--fg2);
-  font-size: 15px;
+  font-size: var(--t-sub);
 }
 .row.kv .v {
   flex: 1;
@@ -671,19 +699,19 @@ h1 {
 .row.kv .ratewhy {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   font-variant-numeric: tabular-nums;
 }
 /* "2 at today's rate" under a total in pounds (Q22) */
 .sumcard .cap.rn {
   margin-top: -2px;
-  font-size: 12px;
+  font-size: var(--t-cap1);
 }
 .stats .gb.rn {
   flex-basis: 100%;
   margin-left: 0;
-  font-size: 13px;
+  font-size: var(--t-foot);
 }
 .row.danger b {
   color: var(--danger);
@@ -703,10 +731,10 @@ h1 {
   height: 20px;
 }
 .empty {
-  padding: 22px 16px;
+  padding: 22px var(--sp-inset);
   text-align: center;
   color: var(--fg2);
-  font-size: 15px;
+  font-size: var(--t-sub);
   line-height: 1.45;
   background: var(--surface);
 }
@@ -786,17 +814,17 @@ h1 {
   width: 100%;
   background: var(--surface);
   border-radius: var(--r-card);
-  padding: 16px;
+  padding: var(--sp-inset);
   text-align: left;
 }
 .card.quiet {
   color: var(--fg2);
-  font-size: 15px;
+  font-size: var(--t-sub);
   line-height: 1.45;
   margin-top: 16px;
 }
 .card.prose {
-  font-size: 16px;
+  font-size: var(--t-callout);
   line-height: 1.45;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -806,7 +834,7 @@ h1 {
   align-items: center;
   gap: 16px;
   padding: 18px 16px 18px 18px;
-  margin-top: 10px;
+  margin-top: var(--sp-stack);
 }
 .sumcard .stat {
   flex: 1;
@@ -822,7 +850,7 @@ h1 {
   border-left: 0.5px solid var(--sep);
 }
 .sumcard .big {
-  font-size: 28px;
+  font-size: var(--t-title1);
   font-weight: 700;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -843,15 +871,15 @@ h1 {
   padding-left: 0;
 }
 .sumcard.long .big {
-  font-size: 22px;
+  font-size: var(--t-title2);
 }
 .sumcard .mid {
-  font-size: 22px;
+  font-size: var(--t-title2);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .sumcard .cap {
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
 }
 .sumcard.static {
@@ -906,7 +934,7 @@ h1 {
   }
 }
 .sumcard.none .mid {
-  font-size: 20px;
+  font-size: var(--t-title3);
 }
 .sumcard.none .cap {
   line-height: 1.35;
@@ -919,7 +947,7 @@ h1 {
   gap: 12px;
   width: 100%;
   min-height: 64px;
-  margin-top: 10px;
+  margin-top: var(--sp-stack);
   padding: 12px 14px 12px 18px;
   border-radius: var(--r-card);
   color: var(--suki-fg);
@@ -956,18 +984,18 @@ h1 {
 }
 .ratecard .rk,
 .ratecard .ra {
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--suki-fg2);
 }
 .ratecard .rv {
-  font-size: 22px;
+  font-size: var(--t-title2);
   font-weight: 700;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
 }
 .ratecard .rget {
-  font-size: 17px;
+  font-size: var(--t-body);
   font-weight: 600;
 }
 .ratecard .chev {
@@ -983,7 +1011,7 @@ h1 {
   margin-top: 12px;
 }
 .topcard {
-  padding: 14px 16px 16px;
+  padding: 14px var(--sp-inset) var(--sp-inset);
 }
 .thead,
 .tool {
@@ -997,7 +1025,7 @@ h1 {
 }
 .thead {
   min-height: 44px;
-  font-size: 17px;
+  font-size: var(--t-body);
   font-weight: 600;
 }
 .thead .tn {
@@ -1022,7 +1050,7 @@ h1 {
 }
 .tstate {
   margin: 8px 0 0;
-  font-size: 15px;
+  font-size: var(--t-sub);
   color: var(--fg2);
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -1047,14 +1075,14 @@ h1 {
   min-height: 64px;
 }
 .tbox small {
-  font-size: 12px;
+  font-size: var(--t-cap1);
   color: var(--fg2);
 }
 .tcur {
   display: flex;
   align-items: baseline;
   gap: 2px;
-  font-size: 22px;
+  font-size: var(--t-title2);
   font-weight: 600;
 }
 .tin {
@@ -1082,7 +1110,7 @@ h1 {
   outline-offset: -2px;
 }
 .tbox output {
-  font-size: 22px;
+  font-size: var(--t-title2);
   font-weight: 600;
   color: var(--fg2);
   white-space: nowrap;
@@ -1092,11 +1120,11 @@ h1 {
 }
 .tconv.long .tcur,
 .tconv.long .tbox output {
-  font-size: 20px;
+  font-size: var(--t-title3);
 }
 .tconv.vlong .tcur,
 .tconv.vlong .tbox output {
-  font-size: 17px;
+  font-size: var(--t-body);
 }
 .tconv.xlong {
   flex-direction: column;
@@ -1124,7 +1152,7 @@ h1 {
 }
 .tline {
   margin: 8px 0 0;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
 }
 /* Most used (big tiles) and All tools (compact), two across; three across for All tools on iPad, Mac and on its side */
@@ -1138,7 +1166,7 @@ h1 {
   border-radius: var(--r-card);
   min-height: 56px;
   padding: 10px 12px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 600;
   transition: background-color calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
 }
@@ -1155,12 +1183,12 @@ h1 {
   align-items: flex-start;
   min-height: 96px;
   padding: 12px;
-  font-size: 16px;
+  font-size: var(--t-callout);
 }
 .tool small {
   display: block;
   margin-top: 2px;
-  font-size: 13px;
+  font-size: var(--t-foot);
   font-weight: 400;
   color: var(--fg2);
 }
@@ -1170,13 +1198,13 @@ body.land .tgrid.all {
 }
 /* the rate card, totals and Recent sit under the Log card */
 .sums {
-  margin-top: 24px;
+  margin-top: var(--sp-section);
 }
 
 /* Spending with nothing logged: one calm card and the way in (Q08) */
 .card.nospend {
   max-width: 430px;
-  margin-top: 10px;
+  margin-top: var(--sp-stack);
   padding: 30px 22px 22px;
   display: flex;
   flex-direction: column;
@@ -1189,13 +1217,13 @@ body.land .tgrid.all {
   color: var(--fg3);
 }
 .nospend b {
-  font-size: 20px;
+  font-size: var(--t-title3);
   margin-top: 10px;
 }
 .nospend p {
   margin: 6px 0 18px;
   color: var(--fg2);
-  font-size: 15px;
+  font-size: var(--t-sub);
   line-height: 1.4;
 }
 .nospend .cta {
@@ -1224,9 +1252,9 @@ body.land .tgrid.all {
   color: var(--warnfg);
   border-radius: 16px;
   padding: 12px 14px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   line-height: 1.35;
-  margin-top: 10px;
+  margin-top: var(--sp-stack);
   text-align: left;
 }
 .nudge svg.i {
@@ -1236,7 +1264,7 @@ body.land .tgrid.all {
 
 /* ===== Forms ===== */
 .form {
-  padding: 6px 16px 16px;
+  padding: 6px var(--sp-inset) var(--sp-inset);
 }
 .fld {
   display: flex;
@@ -1246,7 +1274,7 @@ body.land .tgrid.all {
   min-width: 0;
 }
 .fld label {
-  font-size: 13px;
+  font-size: var(--t-foot);
   font-weight: 600;
   color: var(--fg2);
   margin-left: 2px;
@@ -1261,7 +1289,7 @@ body.land .tgrid.all {
   border-radius: 12px;
   background: var(--fill);
   padding: 12px 14px;
-  font-size: 17px;
+  font-size: var(--t-body);
   outline: none;
 }
 .inp::placeholder {
@@ -1294,7 +1322,7 @@ textarea.inp {
   line-height: 1.35;
 }
 .inp.big {
-  font-size: 22px;
+  font-size: var(--t-title2);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   min-height: 54px;
@@ -1312,11 +1340,11 @@ textarea.inp {
   min-height: 44px;
   margin-top: 8px;
   color: var(--accent);
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 500;
 }
 .disclose span {
-  font-size: 20px;
+  font-size: var(--t-title3);
   width: 24px;
   text-align: center;
 }
@@ -1335,7 +1363,7 @@ textarea.inp {
   margin: -8px -4px -6px 0;
   padding: 0 14px 0 11px;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 600;
   color: var(--accent);
   background: var(--hl);
@@ -1370,7 +1398,7 @@ textarea.inp {
   margin: 6px 2px 0;
 }
 .smart .sec {
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -1410,7 +1438,7 @@ textarea.inp {
 .sprev .k small {
   display: block;
   font-weight: 400;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
 }
 .kvin {
@@ -1424,7 +1452,7 @@ textarea.inp {
   border-radius: var(--r-small);
   background: var(--surface);
   padding: 7px 10px;
-  font-size: 17px;
+  font-size: var(--t-body);
   text-align: right;
   outline: none;
 }
@@ -1441,7 +1469,7 @@ textarea.inp {
   border: 0;
   background-color: transparent;
   color: var(--fg);
-  font-size: 17px;
+  font-size: var(--t-body);
   text-align: right;
   text-align-last: right;
   padding: 6px 18px 6px 0;
@@ -1485,13 +1513,13 @@ textarea.inp {
   opacity: 0.45;
 }
 .either {
-  padding: 10px 16px 12px;
+  padding: 10px var(--sp-inset) 12px;
   background: var(--hl);
   position: relative;
 }
 .either p {
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 600;
   color: var(--accent);
 }
@@ -1504,14 +1532,14 @@ textarea.inp {
   min-height: 44px;
   text-align: center;
   color: var(--accent);
-  font-size: 17px;
+  font-size: var(--t-body);
   padding: 10px 0 0;
 }
 .said {
-  font-size: 13px;
+  font-size: var(--t-foot);
   font-style: italic;
   color: var(--fg2);
-  margin: 8px 16px 0;
+  margin: 8px var(--sp-inset) 0;
   overflow-wrap: anywhere;
 }
 .smart .said {
@@ -1562,7 +1590,7 @@ html.motion-reduced .locbtn.busy svg.i {
   }
 }
 .locsrc {
-  font-size: 13px;
+  font-size: var(--t-foot);
   font-weight: 400;
   color: var(--fg2);
 }
@@ -1574,12 +1602,12 @@ html.motion-reduced .locbtn.busy svg.i {
   white-space: nowrap;
 }
 .dlplace small {
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 400;
   color: var(--fg2);
 }
 .err {
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--danger);
   margin: 8px 2px 0;
   min-height: 0;
@@ -1596,7 +1624,7 @@ html.motion-reduced .locbtn.busy svg.i {
   display: block;
   height: 54px;
   border-radius: 999px;
-  font-size: 17px;
+  font-size: var(--t-body);
   font-weight: 600;
   color: var(--on-accent);
   background: var(--accent);
@@ -1607,7 +1635,8 @@ html.motion-reduced .locbtn.busy svg.i {
     inset 0 0 0 0.5px rgba(0, 0, 0, 0.12),
     0 8px 24px var(--glass-shadow);
 }
-/* the main button on Home and Quick Till: black in light mode, white in dark (Apple Books style) */
+/* S08 (Q39): a page's main button is ink, black in light mode and white in dark (Apple Books style); a sheet's stays
+   blue (.cta), a red one red. tests/test_values.py › rhythm checks it */
 .cta.ink {
   background: var(--fg);
   color: var(--bg);
@@ -1628,7 +1657,7 @@ html.motion-reduced .locbtn.busy svg.i {
   min-height: 44px;
   padding: 0 16px;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 600;
   color: var(--fg);
   white-space: nowrap;
@@ -1665,7 +1694,7 @@ html.motion-reduced .locbtn.busy svg.i {
 }
 .actions {
   display: flex;
-  gap: 10px;
+  gap: var(--sp-buttons);
   margin-top: 16px;
   flex-wrap: wrap;
 }
@@ -1806,8 +1835,8 @@ a.row:hover:active {
 .chips.scroller {
   flex-wrap: nowrap;
   overflow-x: auto;
-  margin: 8px -16px -2px; /* Q29 room inside the scroller for the chips' 44 pt tap areas, which reach 6 pt up */
-  padding: 6px 16px 4px;
+  margin: 8px calc(-1 * var(--sp-gutter)) -2px; /* Q29 room inside the scroller for the chips' 44 pt tap areas, which reach 6 pt up */
+  padding: 6px var(--sp-gutter) 4px;
   scrollbar-width: none;
   overscroll-behavior-x: contain;
 }
@@ -1823,11 +1852,11 @@ a.row:hover:active {
   padding: 0 14px;
   border-radius: 999px;
   background: var(--fill);
-  font-size: 15px;
+  font-size: var(--t-sub);
   white-space: nowrap;
 }
 .chip .n {
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   font-variant-numeric: tabular-nums;
 }
@@ -1852,7 +1881,7 @@ a.row:hover:active {
   align-items: center;
   gap: 8px;
   height: 44px;
-  margin-top: 10px;
+  margin-top: var(--sp-title);
   padding: 0 4px 0 12px;
   border-radius: 12px;
   background: var(--fill);
@@ -1869,7 +1898,7 @@ a.row:hover:active {
   border: 0;
   background: transparent;
   color: var(--fg);
-  font-size: 17px;
+  font-size: var(--t-body);
   outline: none;
   -webkit-appearance: none;
   appearance: none;
@@ -1919,7 +1948,7 @@ a.row:hover:active {
   color: var(--white);
   background: var(--danger);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--t-sub);
   text-align: center;
   visibility: hidden;
 }
@@ -1941,19 +1970,19 @@ a.row:hover:active {
 }
 .dmain h3 {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--t-title3);
   font-weight: 600;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .dprice {
-  font-size: 28px;
+  font-size: var(--t-title1);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
 .dmain .sub {
-  font-size: 15px;
+  font-size: var(--t-sub);
   color: var(--fg2);
   margin-top: 3px;
 }
@@ -1975,7 +2004,7 @@ a.row:hover:active {
 }
 .badge {
   flex: none;
-  font-size: 12px;
+  font-size: var(--t-cap1);
   font-weight: 600;
   color: var(--accent);
   background: var(--hl);
@@ -1992,18 +2021,18 @@ a.row:hover:active {
 }
 .ofrow b {
   display: block;
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 500;
   line-height: 1.3;
 }
 .ofrow small {
   display: block;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   margin-top: 2px;
 }
 .ofrow .amt {
-  font-size: 17px;
+  font-size: var(--t-body);
   font-weight: 600;
 }
 .link {
@@ -2012,7 +2041,7 @@ a.row:hover:active {
   gap: 5px;
   min-height: 40px;
   color: var(--accent);
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 500;
 }
 .link svg.i {
@@ -2032,7 +2061,7 @@ a.row:hover:active {
   font-weight: 400;
 }
 .ofrow small.kind {
-  font-size: 12px;
+  font-size: var(--t-cap1);
   font-weight: 600;
   color: var(--fg2);
   margin-top: 4px;
@@ -2054,7 +2083,7 @@ a.row:hover:active {
   gap: 10px;
   min-height: 36px;
   padding: 6px 0;
-  font-size: 13px;
+  font-size: var(--t-foot);
   line-height: 1.35;
 }
 .link.src svg.i {
@@ -2132,7 +2161,7 @@ a.row:hover:active {
   white-space: nowrap;
   background: var(--fg);
   color: var(--bg);
-  font-size: 13px;
+  font-size: var(--t-foot);
   line-height: 24px;
   padding: 0 10px;
   border-radius: var(--r-small);
@@ -2146,7 +2175,7 @@ a.row:hover:active {
   display: flex;
   justify-content: space-between;
   margin: 4px 8px 0;
-  font-size: 12px;
+  font-size: var(--t-cap1);
   color: var(--fg2);
   font-variant-numeric: tabular-nums;
 }
@@ -2155,7 +2184,7 @@ a.row:hover:active {
   flex-wrap: wrap;
   gap: 4px 14px;
   margin: 8px 0 8px;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
 }
 .skey span {
@@ -2255,7 +2284,7 @@ body.land #app .cashbox {
   height: 44px;
   text-align: center;
   border-radius: var(--r-till);
-  font-size: 16px;
+  font-size: var(--t-callout);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   background: var(--n);
@@ -2271,7 +2300,7 @@ body.land #app .cashbox {
   --n: var(--fill);
   --ni: var(--fg);
   box-shadow: none;
-  font-size: 15px;
+  font-size: var(--t-sub);
 }
 /* the ₱20 is a coin now, so its button looks like one: nickel with the bronze ring */
 .dn.c20b {
@@ -2349,7 +2378,7 @@ body.land #app .cashbox {
   top: 50%;
   transform: translateY(-50%);
   font-style: normal;
-  font-size: 17px;
+  font-size: var(--t-body);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -2377,7 +2406,7 @@ body.land #app .cashbox {
   top: 50%;
   transform: translateY(-50%) rotate(180deg);
   writing-mode: vertical-rl;
-  font-size: 13px;
+  font-size: var(--t-foot);
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.02em;
@@ -2394,7 +2423,7 @@ body.land #app .cashbox {
   place-items: center;
   background: var(--coin);
   color: var(--coin-ink);
-  font-size: 12px;
+  font-size: var(--t-cap1);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   box-shadow:
@@ -2424,7 +2453,7 @@ body.land #app .cashbox {
 .cn.tiny {
   width: 28px;
   height: 28px;
-  font-size: 11px;
+  font-size: var(--t-cap2);
 }
 /* a piece that went, shrinking away where it was */
 .cashrow .cghost {
@@ -2555,7 +2584,7 @@ body.land #app .cashbox {
   left: 0;
   right: 0;
   bottom: 224px;
-  font-size: 11px;
+  font-size: var(--t-cap2);
   line-height: 13px;
   font-weight: 400;
   letter-spacing: 0.06px;
@@ -2585,7 +2614,7 @@ body.land #app .cashbox {
 .tcup > span {
   position: absolute;
   z-index: 2;
-  font-size: 11px;
+  font-size: var(--t-cap2);
   font-weight: 600;
   color: var(--fg2);
   background: var(--surface);
@@ -2720,7 +2749,7 @@ body.land .dws {
   opacity: 1;
 }
 .metric {
-  font-size: 44px;
+  font-size: var(--t-till);
   font-weight: 700;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -2739,7 +2768,7 @@ body.land .dws {
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 22px;
+  font-size: var(--t-title2);
   font-weight: 600;
   color: var(--fg2);
   pointer-events: none;
@@ -2782,7 +2811,7 @@ body.land .dws {
 }
 .raterow small {
   display: block;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   margin-top: 3px;
   line-height: 1.35;
@@ -2794,7 +2823,7 @@ body.land .dws {
 /* ===== Settings ===== */
 .ver {
   text-align: center;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   margin: 28px 0 8px;
 }
@@ -2809,7 +2838,7 @@ body.land .dws {
 }
 .row.cmp.head {
   min-height: 34px;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
 }
 .row.cmp.head .v.b {
@@ -2867,7 +2896,7 @@ main {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: var(--t-cap2);
   font-weight: 500;
   color: var(--fg);
   gap: 3px;
@@ -2912,12 +2941,12 @@ main {
 .scrim > .sheet {
   width: 100%;
   max-width: 540px;
-  margin: 24px;
+  margin: var(--sp-sheet);
   max-height: min(86vh, 900px);
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--r-form);
-  padding: 10px 16px 18px;
+  padding: 10px var(--sp-gutter) 18px;
   background: var(--glass-strong);
   animation: pop calc(var(--dur-appear) * var(--pk-speed)) cubic-bezier(0.28, 1.25, 0.45, 1);
 }
@@ -2955,8 +2984,8 @@ main {
   position: sticky;
   top: -10px;
   z-index: 5;
-  margin: -10px -16px 12px;
-  padding: 10px 16px 8px;
+  margin: -10px calc(-1 * var(--sp-gutter)) var(--sp-title-sheet);
+  padding: 10px var(--sp-gutter) 8px;
   background: var(--glass-strong);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
@@ -3012,7 +3041,7 @@ body.land .sk-sheet {
   flex: 1;
   min-width: 0;
   margin: 0 4px;
-  font-size: 22px;
+  font-size: var(--t-title2);
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3175,7 +3204,7 @@ body.land .tabbar button {
   flex: none;
   height: 42px;
   padding: 0 14px;
-  font-size: 13px;
+  font-size: var(--t-foot);
   gap: 6px;
 }
 body.land .tabbar button svg.i {
@@ -3233,7 +3262,7 @@ body.reg .bar.tabsmode::after {
   height: 36px;
   padding: 0 12px;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 500;
   color: var(--fg);
 }
@@ -3271,7 +3300,7 @@ body.reg .dash {
   margin-top: 40px;
   text-align: center;
   color: var(--fg2);
-  font-size: 15px;
+  font-size: var(--t-sub);
 }
 .pane-empty svg.i {
   display: inline-block;
@@ -3316,7 +3345,7 @@ body.wide .side-nav {
   border-radius: var(--r-large);
 }
 .sbt {
-  font-size: 13px;
+  font-size: var(--t-foot);
   font-weight: 600;
   color: var(--fg2);
   padding: 4px 12px 12px;
@@ -3332,7 +3361,7 @@ body.wide .side-nav {
   height: 40px;
   padding: 0 12px;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 500;
   color: var(--fg);
   width: 100%;
@@ -3350,18 +3379,18 @@ body.wide .side-nav {
 /* small phones (iPhone SE and narrower) */
 @media (max-width: 360px) {
   h1 {
-    font-size: 28px;
+    font-size: var(--t-title1);
   }
   .sumcard .big,
   .stats .big {
-    font-size: 22px;
+    font-size: var(--t-title2);
   }
   .two {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
   .tabbar button {
-    font-size: 11px;
+    font-size: var(--t-cap2);
   }
   .row.cmp .v {
     width: 76px;
@@ -3449,12 +3478,12 @@ body.wide .side-nav {
 }
 .wrow b {
   display: block;
-  font-size: 17px;
+  font-size: var(--t-body);
   font-weight: 600;
   margin-bottom: 2px;
 }
 .wrow span {
-  font-size: 15px;
+  font-size: var(--t-sub);
   color: var(--fg2);
   line-height: 1.3;
 }
@@ -3462,7 +3491,7 @@ body.wide .side-nav {
   flex: 1;
 }
 .wnote {
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   text-align: center;
   margin: 0 0 14px;
@@ -3490,18 +3519,18 @@ body.wide .side-nav {
 }
 /* Help › Log by voice with Siri (Q15) */
 .foot.top {
-  margin: 0 16px 8px;
+  margin: 0 var(--sp-inset) var(--sp-foot);
 }
 .siri code {
   font-family: ui-monospace, Menlo, monospace;
-  font-size: 13px;
+  font-size: var(--t-foot);
   background: var(--fill);
   border-radius: 5px;
   padding: 1px 4px;
   white-space: nowrap;
 }
 .siri .steps .row .lbl small code {
-  font-size: 12px;
+  font-size: var(--t-cap1);
 }
 #tip {
   position: fixed;
@@ -3528,12 +3557,12 @@ html.motion-reduced #tip {
   transform: none;
 }
 #tip .tt {
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 600;
   margin-bottom: 2px;
 }
 #tip .tb {
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   line-height: 1.35;
 }
@@ -3606,7 +3635,7 @@ html.motion-reduced #tip {
   position: relative;
   text-align: center;
   z-index: 1;
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 600;
   color: var(--fg);
   min-height: 32px;
@@ -3622,13 +3651,13 @@ html.motion-reduced #tip {
   margin-top: 2px;
 }
 .stats .big {
-  font-size: 34px;
+  font-size: var(--t-large);
   font-weight: 700;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
 }
 .stats .gb {
-  font-size: 15px;
+  font-size: var(--t-sub);
   color: var(--fg2);
   font-variant-numeric: tabular-nums;
 }
@@ -3637,7 +3666,7 @@ html.motion-reduced #tip {
   align-items: center;
   gap: 2px;
   margin: 2px -10px 0 -10px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   color: var(--fg2);
 }
 .perline .plabel {
@@ -3655,7 +3684,7 @@ html.motion-reduced #tip {
 .pstep {
   width: 32px;
   height: 44px;
-  font-size: 22px;
+  font-size: var(--t-title2);
   color: var(--accent);
   flex: none;
 }
@@ -3692,7 +3721,7 @@ html.motion-reduced #tip {
   flex-wrap: wrap;
   gap: 2px 10px;
   margin: 14px 16px -12px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   color: var(--fg2);
 }
 .pickline .tbtn {
@@ -3759,7 +3788,7 @@ html.motion-reduced #tip {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: var(--t-cap2);
   color: var(--fg2);
   margin: -6px 0;
   font-variant-numeric: tabular-nums;
@@ -3767,7 +3796,7 @@ html.motion-reduced #tip {
 .chart .ticks {
   display: flex;
   gap: 6px;
-  font-size: 11px;
+  font-size: var(--t-cap2);
   color: var(--fg2);
   padding-top: 4px;
 }
@@ -3828,7 +3857,7 @@ h1 .hometitle {
   display: block;
 }
 h1 .chev {
-  font-size: 28px;
+  font-size: var(--t-title1);
   color: var(--fg3);
   font-weight: 600;
   transform: translateY(-1px);
@@ -3859,7 +3888,7 @@ h1 .chev {
   text-align: center;
 }
 .cdows span {
-  font-size: 12px;
+  font-size: var(--t-cap1);
   color: var(--fg2);
   font-weight: 600;
   padding-bottom: 6px;
@@ -3870,7 +3899,7 @@ h1 .chev {
   height: 40px;
   margin: 2px 0;
   border-radius: 50%;
-  font-size: 17px;
+  font-size: var(--t-body);
   color: var(--fg);
   font-variant-numeric: tabular-nums;
 }
@@ -3909,7 +3938,7 @@ h1 .chev {
   justify-content: flex-end;
   gap: 6px;
   margin: 10px 6px 0;
-  font-size: 12px;
+  font-size: var(--t-cap1);
   color: var(--fg2);
 }
 .tkey i {
@@ -3930,7 +3959,7 @@ h1 .chev {
   margin-top: 12px;
 }
 .morerows .hint {
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
 }
 /* a warning that stays until it's tapped (Q05, Suki's own: S04); other toasts drop in below it */
@@ -3941,7 +3970,7 @@ h1 .chev {
   transform: translateX(-50%);
   z-index: 60;
   border-radius: 999px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 500;
   max-width: calc(100vw - 32px);
   width: max-content;
@@ -3956,7 +3985,7 @@ h1 .chev {
 }
 .toast.sticky button {
   flex: none;
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 600;
   color: var(--accent);
   min-height: 36px;
@@ -4078,25 +4107,25 @@ main.tab-history {
   min-height: 92px;
 }
 .hbig {
-  font-size: 34px;
+  font-size: var(--t-large);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
 .hbig small {
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 400;
   color: var(--fg2);
   letter-spacing: 0;
   margin-left: 6px;
 }
 .hsub {
-  font-size: 15px;
+  font-size: var(--t-sub);
   margin-top: 2px;
 }
 .hsub2 {
-  font-size: 15px;
+  font-size: var(--t-sub);
   color: var(--fg2);
   margin-top: 2px;
   min-height: 20px;
@@ -4111,7 +4140,7 @@ main.tab-history {
   display: flex;
   gap: 6px;
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--t-foot);
   line-height: 1.35;
   color: var(--fg2);
 }
@@ -4125,7 +4154,7 @@ main.tab-history {
   margin: 14px 4px 0;
 }
 .hstrip b {
-  font-size: 15px;
+  font-size: var(--t-sub);
   font-weight: 600;
 }
 .htrack {
@@ -4149,7 +4178,7 @@ main.tab-history {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 12px;
+  font-size: var(--t-cap1);
   color: var(--fg2);
 }
 .hends span:last-child {
@@ -4157,7 +4186,7 @@ main.tab-history {
 }
 .hdir {
   margin: 16px 4px 2px;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
 }
 /* the chart: scrubbing follows the finger instantly; vertical scrolling still works over it */
@@ -4183,7 +4212,7 @@ main.tab-history {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: var(--t-sub);
   color: var(--fg2);
 }
 .hchart .hgrid {
@@ -4192,7 +4221,7 @@ main.tab-history {
   stroke-dasharray: 1 4;
 }
 .hchart .hax {
-  font-size: 11px;
+  font-size: var(--t-cap2);
   fill: var(--fg2);
 }
 .hchart .hline {
@@ -4240,7 +4269,7 @@ main.tab-history {
   justify-content: center;
   gap: 16px;
   margin-top: 2px;
-  font-size: 12px;
+  font-size: var(--t-cap1);
   color: var(--fg2);
 }
 .hempty {
@@ -4249,23 +4278,23 @@ main.tab-history {
 }
 .hempty b {
   display: block;
-  font-size: 17px;
+  font-size: var(--t-body);
 }
 .hempty span {
   display: block;
   margin-top: 4px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   line-height: 1.35;
   color: var(--fg2);
 }
 .hwhy b {
   display: block;
-  font-size: 17px;
+  font-size: var(--t-body);
   font-weight: 600;
 }
 .hwhy p {
   margin: 4px 0 12px;
-  font-size: 15px;
+  font-size: var(--t-sub);
   line-height: 1.35;
 }
 .hsplit {
@@ -4288,7 +4317,7 @@ main.tab-history {
   display: flex;
   justify-content: space-between;
   margin-top: 6px;
-  font-size: 12px;
+  font-size: var(--t-cap1);
   color: var(--fg2);
 }
 .evrow {
@@ -4297,18 +4326,18 @@ main.tab-history {
 .evrow .edt {
   flex: none;
   width: 60px;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
   font-variant-numeric: tabular-nums;
 }
 .evrow .egl {
   flex: none;
   width: 12px;
-  font-size: 12px;
+  font-size: var(--t-cap1);
   color: var(--fg2);
 }
 .evrow .lbl {
-  font-size: 15px;
+  font-size: var(--t-sub);
   line-height: 1.3;
 }
 .evrow .etag {
@@ -4316,7 +4345,7 @@ main.tab-history {
   padding: 1px 6px;
   border: 0.5px solid var(--sep);
   border-radius: 6px;
-  font-size: 11px;
+  font-size: var(--t-cap2);
   color: var(--fg2);
 }
 .evrow svg.i,
@@ -4327,7 +4356,7 @@ main.tab-history {
   color: var(--accent);
 }
 .hnone {
-  font-size: 15px;
+  font-size: var(--t-sub);
   color: var(--fg2);
 }
 .hfoot {
@@ -4335,22 +4364,22 @@ main.tab-history {
 }
 .ntitle {
   margin: 4px 4px 4px;
-  font-size: 22px;
+  font-size: var(--t-title2);
   font-weight: 700;
   line-height: 1.25;
 }
 .ncap {
   margin: 0 4px 10px;
-  font-size: 13px;
+  font-size: var(--t-foot);
   color: var(--fg2);
 }
 .nbody {
   margin: 0 4px 14px;
-  font-size: 17px;
+  font-size: var(--t-body);
   line-height: 1.45;
 }
 .newssheet .grp + .grp {
-  margin-top: 10px;
+  margin-top: var(--sp-stack);
 }
 /* iPad and Mac: the chart and the news side by side */
 body.reg .hcols {
@@ -4409,7 +4438,7 @@ body.swiping > .wrap {
   right: max(10px, env(safe-area-inset-right));
   z-index: 65;
   pointer-events: none;
-  font: 600 11px/1 ui-monospace, Menlo, monospace;
+  font: 600 var(--t-cap2)/1 ui-monospace, Menlo, monospace;
   letter-spacing: 0.02em;
   color: var(--fg2);
   background: var(--glass-strong);

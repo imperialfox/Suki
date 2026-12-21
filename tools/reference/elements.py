@@ -10,7 +10,8 @@ is found and its status. It then opens the app (headless Chromium, the tests' sa
 every tab, screen, sheet and alert the sample data reaches, and the toast, and reads each named part from the page:
 its parts kit part (gallery number, from its pk- classes, the kit control it sits in or holds, and its press), how it
 presses, its corner and its motion, each mapped back to its name in the value set (`--r-card`, `gentle`,
-`--dur-fade`). An app's own part (no kit part) takes its reason from REASONS below. The decisions come from
+`--dur-fade`), and since Q39 its spacing (padding, margin and gap) and text size, each side by its `--sp-` or `--t-`
+name or in pixels. An app's own part (no kit part) takes its reason from REASONS below. The decisions come from
 js/parts.settings.js (one line each, with its ID) and DECISIONS below says which parts each one covers. Retired values
 (RETIRED below, from tools/parts-kit/REPLACED.md and the value set's retired list) must not come back on any part.
 Parts the sample data doesn't reach keep a dash and are listed at the end.
@@ -99,6 +100,7 @@ DECISIONS_BY_SEL = [  # (an ancestor or the part itself matches, IDs)
     ('#barL, #barR', ['D19']),
     ('#own', ['S01']),
     ('.toast.sticky', ['S04']),
+    ('.cta:not(.red)', ['S08']),
 ]
 DECISIONS_BY_SCREEN = {'SK-013': ['D23']}  # Erase all data? stays a sheet until kit 1.3.0's three-button alert (S03)
 
@@ -180,7 +182,9 @@ READ_JS = r"""(arg) => {
       else if (r.style.background || r.style.backgroundColor) kinds.lit.push(base(r.selectorText));
     }
     for (const k in kinds) kinds[k] = kinds[k].join(', ');
-    window.__REF = { ease, corner, dur, kinds };
+    // spacing and type names (Q39): read by giving each name a value nothing else has, one at a time
+    const sp = [...names].filter((n) => n.startsWith('--sp-')).sort(), ty = [...names].filter((n) => n.startsWith('--t-')).sort();
+    window.__REF = { ease, corner, dur, kinds, sp, ty };
   }
   const N = window.__REF, live = (p) => !p.status || p.status === 'Live';
   const scr = REGISTER.screens.find((s) => s.id === arg.screen), own = scr ? scr.parts.filter(live) : [];
@@ -196,6 +200,30 @@ READ_JS = r"""(arg) => {
   const pk = (el) => (el ? [...el.classList].filter((c) => c.startsWith('pk-')) : []);
   const els = new Set();
   arg.roots.forEach((q) => document.querySelectorAll(q).forEach((r) => { if (r.dataset.name) els.add(r); r.querySelectorAll('[data-name]').forEach((e) => els.add(e)) }));
+  // which name each side of the padding, margin and gap, and the font size, comes from (Q39): each name in turn is set
+  // to a value nothing else has, and a side showing it uses that name; the rest stay raw pixels
+  const SIDES = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'rowGap', 'columnGap'];
+  const list = [...els], root = document.documentElement.style, SENT = 9973;
+  const sides = new Map(list.map((el) => { const c = getComputedStyle(el); return [el, { px: SIDES.map((p) => c[p]), name: SIDES.map(() => null), font: c.fontSize, fname: null }] }));
+  const probe = (names, read) => names.forEach((n) => {
+    const was = root.getPropertyValue(n);
+    root.setProperty(n, SENT + 'px');
+    list.forEach((el) => read(el, getComputedStyle(el), n));
+    if (was) root.setProperty(n, was); else root.removeProperty(n);
+  });
+  probe(N.sp, (el, c, n) => SIDES.forEach((p, i) => { if (Math.abs(parseFloat(c[p])) === SENT) sides.get(el).name[i] = n }));
+  probe(N.ty, (el, c, n) => { if (parseFloat(c.fontSize) === SENT) sides.get(el).fname = n });
+  const side = (v, i) => v.name[i] ? (parseFloat(v.px[i]) < 0 ? '-' : '') + v.name[i] : v.px[i] === 'normal' || v.px[i] === '0px' ? '0' : v.px[i];
+  const four = (a) => a[1] === a[3] ? (a[0] === a[2] ? (a[0] === a[1] ? [a[0]] : [a[0], a[1]]) : [a[0], a[1], a[2]]) : a;
+  const spacing = (el) => {
+    const v = sides.get(el), all = SIDES.map((_, i) => side(v, i)), out = [];
+    const zero = (xs) => xs.every((x) => x === '0');
+    if (!zero(all.slice(0, 4))) out.push('padding ' + four(all.slice(0, 4)).join(' '));
+    if (!zero(all.slice(4, 8))) out.push('margin ' + four(all.slice(4, 8)).join(' '));
+    const g = all[8] === all[9] ? [all[8]] : all.slice(8);
+    if (!zero(g)) out.push('gap ' + g.join(' '));
+    return out.join('; ');
+  };
   const out = [];
   els.forEach((el) => {
     // the kit labels its own containers in words ("Overlays", "Dim", a sheet's title): those aren't Suki's names
@@ -222,7 +250,9 @@ READ_JS = r"""(arg) => {
     if (cs.animationName !== 'none') cs.animationName.split(', ').forEach((a) => motion.add('@' + a));
     const reason = arg.reasons.findIndex((s) => is(el, s) || !!el.closest(s));
     const dec = arg.decisions.map((s, i) => (el.closest(s) ? i : -1)).filter((i) => i >= 0);
-    out.push({ key, kit, press, corner, motion: [...motion].sort(), props: [...moved].sort(), reason, dec });
+    const sv = sides.get(el);
+    out.push({ key, kit, press, corner, motion: [...motion].sort(), props: [...moved].sort(), reason, dec,
+      spacing: spacing(el), type: sv.fname || sv.font });
   });
   return out;
 }"""
@@ -298,6 +328,11 @@ def collect(b):
     return seen, sorted(unlisted), R
 
 
+def named(v):
+    """A spacing or type reading with its names in code marks: `--sp-inset`, `--t-body`; raw pixels stay plain."""
+    return re.sub(r'(-?--(?:sp|t)-[a-z0-9-]+)', r'`\1`', v)
+
+
 def values(seen):
     """One row of values per register line: {(scope, name, sel): {kit, press, corner, motion, reason, decision, retired}}.
     A part seen in more than one place lists each different value once, so the sheet shows where it varies."""
@@ -321,6 +356,8 @@ def values(seen):
             'press': many([PRESSES[r['press']][1] if r['press'] else 'none' for r in recs]),
             'corner': many(['`' + r['corner'] + '`' if r['corner'].startswith('--') else r['corner'] for r in recs]),
             'motion': many([', '.join('`' + m + '`' for m in r['motion']) or 'none' for r in recs]),
+            'spacing': many([named(r.get('spacing', '')) or 'none' for r in recs]),
+            'type': many([named(r.get('type', '')) or '—' for r in recs]),
             'reason': '' if parts else (reasons[0] if reasons else ''),
             'decision': ', '.join(sorted(dec)),
             'retired': sorted(k for k in RETIRED_KEYS if k in used),
@@ -396,22 +433,23 @@ def presses(vals, reg):
 def build(vals, reg):
     """The sheet's text, from the register's parts (register(R)) and the values read from the app (values(...))."""
     esc = lambda s: s.replace('|', '\\|')
-    DASH = {'kit': '', 'press': '—', 'corner': '—', 'motion': '—', 'reason': '', 'decision': ''}
+    DASH = {'kit': '', 'press': '—', 'corner': '—', 'motion': '—', 'spacing': '—', 'type': '—', 'reason': '', 'decision': ''}
 
     def cells(p):
         v = vals.get((p[0], p[1], p[2]))
         if not v: v = dict(DASH, kit=kit(p[2]), decision=', '.join(DECISIONS_BY_SCREEN.get(p[0], [])))
-        return '%s | %s | %s | %s | %s | %s' % (v['kit'], v['press'], v['corner'], v['motion'], v['reason'], v['decision'])
+        return '%s | %s | %s | %s | %s | %s | %s | %s' % (v['kit'], v['press'], v['corner'], v['motion'], v.get('spacing', '—'),
+                                                v.get('type', '—'), v['reason'], v['decision'])
     live = [p for p in reg if p[3] == 'In use']
     missed = [p for p in live if (p[0], p[1], p[2]) not in vals]
     sh = [p for p in reg if p[0] == 'shared']
     ac = [p for p in reg if p[0] == 'action']
     on = [p for p in reg if p[0] not in ('shared', 'action')]
-    head = '| Name | Found by | Kit part | Press | Corner | Motion | Reason | Decision | Status |'
-    rule = '|---|---|---|---|---|---|---|---|---|'
+    head = '| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status |'
+    rule = '|---|---|---|---|---|---|---|---|---|---|---|'
     L = ['# Element sheet · Suki', '',
          'Every named part in the app: its name, where it is named, how the app finds it, the parts kit part it is (by its '
-         'gallery number), how it presses, its corner and its motion, the decision behind it, and its status. Suki\'s own '
+         'gallery number), how it presses, its corner, its motion, its spacing and text size, the decision behind it, and its status. Suki\'s own '
          'part, with no kit part, says why. Written by `tools/reference/elements.py` from `js/register.js`, '
          '`js/parts.settings.js` and the app itself (headless, the tests\' sample data, motion off), so the values are what '
          'the page really uses, mapped back to their names in the value set; don\'t edit by hand. The same columns as '
@@ -422,7 +460,9 @@ def build(vals, reg):
          'presses ([Presses](#presses)). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the '
          'springs and named timings its own transitions use (`gentle`, `--ease-out`, `--dur-fade` …), `none` when it '
          'doesn\'t move at rest; a press\'s own motion is in Presses. Decision: the IDs in `js/parts.settings.js` '
-         '([Decisions](#decisions)). A part that shows in more than one place lists each value it has (`a · b`). A dash: '
+         '([Decisions](#decisions)). Spacing (Q39): the part\'s own padding, margin and gap, each side by its name '
+         '(`--sp-inset` …) or in pixels, written as CSS writes them (one to four sides); none when all are 0. Type: its '
+         'text size by name (`--t-body` …). MAINTAINING › Spacing and type names. A part that shows in more than one place lists each value it has (`a · b`). A dash: '
          'the sample data doesn\'t reach it ([Not reached](#not-reached)). Statuses: In use · Phasing out · Retired.', '',
          '**%d shared parts, %d names by action, %d parts named on their screens. %d of %d in use read from the app.**'
          % (len(sh), len(ac), len(on), len(live) - len(missed), len(live)), '']

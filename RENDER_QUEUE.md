@@ -48,6 +48,8 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 | Q39 | Interface: Spacing and Type Names | Approved — awaiting Build | Medium | none | Cross-audit M18. No visual change. After Q30, from 3 Dec |
 | Q40 | Interface: Kit 1.3.0, Zoom and Contrast | Approved — awaiting Build | Light to medium | the Parts gallery | Cross-audit M09, M10, M11, Erase gap (ideas list 15). Needs Q39 and parts kit 1.3.0 (its own Render). From 3 Dec |
 | Q41 | Home: Tools Page and Fast Launch | Shipped · 2.42 | Medium | [Tools page prototype](https://claude.ai/artifact/1ZMDWgHkDjZtBuJacMkDrH) (v1, version 1796465779-95f9, on prototype kit 1.1.0) | Home becomes Tools (SK-001), with Carry on, Most used and All tools; the saved copy opens first and the launch screen has no minimum. Needs nothing; can go before Q39 and Q40 |
+| Q42 | Fixes: Things You'd Notice | Approved — awaiting Build | Light | none (wireframe skipped by default: nothing new on screen) | Gemini audit check (21 Dec 2026), B7, B2, B6, B3. Needs nothing; can go before Q39 and Q40 |
+| Q43 | Fixes: Safety Nets | Approved — awaiting Build | Light | none (wireframe skipped by default: nothing new on screen) | Gemini audit check (21 Dec 2026), B1, B4, B8 and ideas list 24. After Q42 |
 
 ## Release order
 
@@ -55,6 +57,10 @@ Build top to bottom; each still needs its own **build**. One line per item: `N. 
 
 1. Q39 — spacing and type names; needs Q30 (shipped as 2.41); from 3 Dec (Ivan, 6 Nov 2026)
 2. Q40 — kit 1.3.0, zoom and contrast; needs Q39 and parts kit 1.3.0 (its own Render, not yet given); from 3 Dec (Ivan, 6 Nov 2026)
+3. Q42 — fixes you'd notice: rate on wake, swipe back to Tools, Tools ticking, Intramuros; needs nothing, can go before Q39 and Q40 (Ivan, 21 Dec 2026)
+4. Q43 — safety nets: update race, Quick Till cap, error words, README date; needs Q42 (Ivan, 21 Dec 2026)
+
+**Render:** 21 Dec 2026, 12:01 · Ivan: "lets render q42 and q43" · scope: Q42 and Q43 exactly as written in HANDOFF.md (from the Suki project note `suki_fixes_after_2.42_blueprint.md`, drafted from the Gemini audit check of 21 Dec 2026), with its default: wireframe and prototype skipped, as nothing new appears on screen. Q42 is built first, then Q43; each starts only when Ivan says build for it. The audit's speed items, parts kit items and feature ideas are not rendered.
 
 **Render:** 5 Dec 2026, 13:04 · Ivan: "Render" · scope: Q41 exactly as written in HANDOFF.md and as prototyped (v1), with the defaults written there (30 minutes and 14 days; the Log card stays on the page, per the 1 Nov decision; S3 kept only if it saves 150 ms or more). Builds only when Ivan says build for it. **Build:** 5 Dec 2026, 14:19, Ivan: "Build Q41" · shipped as 2.42 (S3 measured at about 30 ms and left out).
 
@@ -144,4 +150,4 @@ Sorted by priority, highest first: what's broken or helps on the trip (7 Nov –
 21. Tests: the random taps, seed 13, failed on GitHub twice (Q34 and Q37's first runs): "sheet state confirm but nothing shown" and "page behind a sheet left scaled", after opening a purchase, closing a tip and resizing to 1440×900. Both re-runs passed. Fits with Q32 (a steady suite) (added 11 Nov 2026, Q37's build). Core for the tests. A third time on 12 Nov 2026, in Q30's full local run (same two findings); seed 13 alone then passed. Then on GitHub's run of Q30's receipt (`8065541`) it failed on the run and on the re-run, so it now fails GitHub every time and hides real failures; worth its own item next. Q30 changes no app code. Fixed in Q32 (14 Nov 2026): not flaky, the check was out of date since Q27 (an alert on its own isn't a `.sheet`); MAINTAINING › Known test issues.
 22. Prices: the way from 67 to 70 of the audit's 85 searches (added 11 Nov 2026, Q38's build). Candidates, each needing a source: sisig as a carinderia plate or from a menu; lechon, balut or buko from a seller's own page; island hopping from El Nido's set tour rates; the toll from TRB's matrix. Helps.
 23. Search: "sabon" also lists Haircut (₱500), because "salon" is one letter from "sabon" (Q36's slip rule for five-letter words). It showed before Q38 too, with no price (added 11 Nov 2026, Q38's build). Polish.
-24. Safari: an error's log entry has no words (added 14 Nov 2026, Q32's build). `noteError()` keeps an error's stack first, and Safari's stack carries no message, so on his iPhone `suki:errors` holds "@" and where it happened, not what went wrong. Keeping the message first, then the stack, would fix it. Nothing shows `suki:errors` yet, so it matters once something does. Helps; light. `test_windows.py` skips the log's words in WebKit until then.
+24. Moved to Q43 (21 Dec 2026). Safari: an error's log entry has no words (added 14 Nov 2026, Q32's build). `noteError()` keeps an error's stack first, and Safari's stack carries no message, so on his iPhone `suki:errors` holds "@" and where it happened, not what went wrong. Keeping the message first, then the stack, would fix it. Nothing shows `suki:errors` yet, so it matters once something does. Helps; light. `test_windows.py` skips the log's words in WebKit until then.

@@ -162,8 +162,11 @@ def converter_first(b, t):
     # 7. The data lands around the box being typed in: the box itself is never replaced
     def typing(pg, box, size):
         slow_reload(pg, 1000)
-        before = pg.evaluate("s=>{const e=document.querySelector(s);e.focus();e.__mine=1;window.__blurs=0;e.addEventListener('blur',()=>__blurs++);return e.getBoundingClientRect().top}", box)
+        top = "s=>document.querySelector(s).getBoundingClientRect().top"
+        rest = pg.evaluate("s=>{const e=document.querySelector(s);e.focus();e.__mine=1;window.__blurs=0;e.addEventListener('blur',()=>__blurs++);return e.getBoundingClientRect().top}", box)
         pg.keyboard.type('12'); pg.keyboard.press('ArrowLeft')
+        # measured once typed: a longer amount takes a smaller size (fitConv), which in WebKit moves the box by itself
+        before = pg.evaluate(top, box)
         val, caret = pg.input_value(box), pg.evaluate("document.activeElement.selectionStart")
         landed(pg)
         pg.wait_for_function("!document.querySelector('.sumcard.loading')", timeout=5000)
@@ -171,7 +174,8 @@ def converter_first(b, t):
            f'{size}, {box}: the totals and Recent fill in while it has the cursor')
         ok(pg.evaluate("s=>{const e=document.querySelector(s);return !!e.__mine&&document.activeElement===e&&__blurs===0}", box) and pg.input_value(box) == val
            and pg.evaluate("document.activeElement.selectionStart") == caret, f'{size}, {box}: the box is untouched, cursor and all')
-        ok(abs(pg.evaluate("s=>document.querySelector(s).getBoundingClientRect().top", box) - before) < 1, f'{size}, {box}: and hasn’t moved')
+        after = pg.evaluate(top, box)
+        ok(abs(after - before) < 1, f'{size}, {box}: and hasn’t moved ({rest:.1f} px down at rest, {before:.1f} typed in, {after:.1f} with the data in)')
         pg.keyboard.type('3')
         ok(pg.input_value(box) == val[:caret] + '3' + val[caret:], f'{size}, {box}: typing carries on')
         ok(pg.locator('.nudge').count() == 0, f'{size}, {box}: the backup reminder, above the box, waits')

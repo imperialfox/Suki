@@ -5,7 +5,8 @@
    - localStorage 'suki:<key>' as the fallback when IndexedDB isn't available
    - localStorage 'suki:lastBackup' (when a backup was last saved), 'suki:draft' (a half-typed purchase),
      'suki:motion' (motion speed, see motion.js), 'suki:logSide' (which side of the Log card on Tools shows), 'suki:tools' (the Tools page's memory, Q41) and
-     'suki:smart' (a half-typed Smart add line) and 'suki:noteAnim' (Quick Till's note animation, Q18).
+     'suki:smart' (a half-typed Smart add line), 'suki:noteAnim' (Quick Till's note animation, Q18) and
+     'suki:rateSeen' (a copy of the last rate, so the converter works before IndexedDB answers, Q44).
      None of these go into backups.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
@@ -335,6 +336,7 @@ async function readData(early) {
   KEYS.forEach((k, i) => (SEEN[k] = sig(idb ? got[i].db : got[i].ls)));
   knowNow();
   if (early) adoptEarly(before).forEach((k) => HELD.add(k));
+  keepRateSeen();
   const [rescue, safety] = await Promise.all([getKey('rescue'), getKey('safety')]);
   RESCUE = Array.isArray(rescue) ? rescue : [];
   SAFETY = safety && typeof safety === 'object' && safety.data ? safety : null;
@@ -405,6 +407,21 @@ function serial(fn) {
   CHAIN = p.catch(() => {});
   return p;
 }
+/* ===== The last rate, where it can be read at once (Q44): localStorage 'suki:rateSeen' =====
+   IndexedDB can take seconds to answer after the phone restarts, so boot() starts the converter with this copy. It's
+   written whenever a rate is loaded or saved, and goes when there's no rate (Erase). The saved rate stays the real
+   one: adoptEarly() takes the copy over it only when the copy's cachedAt is newer, and a copy with no readable
+   cachedAt isn't used, as cleanRate() would date it now. */
+function keepRateSeen() {
+  if (D.rate) return void lsSet('rateSeen', D.rate);
+  try {
+    localStorage.removeItem('suki:rateSeen');
+  } catch (e) {}
+}
+function rateSeen() {
+  const r = lsGet('rateSeen');
+  return r && !isNaN(new Date(r.cachedAt || NaN)) ? cleanRate(r) : null;
+}
 // write one key, but for his records only if nobody has saved it since this window last saw it: true, false, or 'stale'
 function putChecked(k, v, check) {
   const want = SEEN[k],
@@ -462,6 +479,7 @@ function putChecked(k, v, check) {
 }
 // save the keys; if another window saved first, reload and try again (the third try writes without checking)
 async function writeKeys(keys) {
+  if (keys.includes('rate')) keepRateSeen();
   const want = new Set(keys);
   for (let i = 0; i < 3; i++) {
     const list = [...want],

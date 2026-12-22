@@ -617,7 +617,7 @@ const ACT = {
   close: () => !document.querySelector('#layer .sheet.locked') && closeSheet(),
   // onboarding (Q07)
   welcomeGo: () => {
-    OB.welcome = true;
+    OB = Object.assign(OB || { tips: true, seen: {} }, { welcome: true });
     obSave();
     closeSheet();
   },

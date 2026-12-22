@@ -65,8 +65,9 @@ function backupJSON(now) {
 function exportBackup(push) {
   openSheet('backup', {}, push);
   const sd = U.sd;
-  setTimeout(() => {
+  setTimeout(function prepare() {
     if (U.sheet !== 'backup' || U.sd !== sd) return;
+    if (!READY) return setTimeout(prepare, 250); // a backup made before the data is in would be empty (Q44)
     const now = new Date();
     sd.file = new File([backupJSON(now)], backupName(now), { type: 'application/json' });
     rerender();

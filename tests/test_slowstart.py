@@ -1,8 +1,11 @@
 """Q31 · a slow start never loses data. The audit's slow-storage case (F1, M01), kept: Suki's storage takes 4 s to answer
-after a reload, longer than the launch screen waits (BOOT.CAP, 2.5 s). Home must say it's loading, not that nothing is
+after a reload, longer than the launch screen waits (BOOT.CAP, 0.25 s since Q44). Home must say it's loading, not that nothing is
 spent; a purchase logged meanwhile is added to the loaded ones, never saved over them; the open tab redraws when the
-data lands; and a restore or Erase changes nothing until then."""
-from harness import READ, ready
+data lands; and a restore or Erase changes nothing until then.
+Q44 · the converter first: it works meanwhile on the copy of the last rate ('suki:rateSeen'), and the totals and Recent
+fill in around a box being typed in."""
+import datetime as dt
+from harness import BROWSER, RATE, READ, SEED, day, ready, sample
 
 # 'test:slowdb' (milliseconds): reads from Suki's storage answer only once that long has passed since the page started
 # and the test has called __releaseReads() (or after 20 s), as on a phone just restarted. Waiting for the test as well
@@ -29,7 +32,7 @@ def landed(pg):
 def slow_reload(pg, ms=4000):
     pg.evaluate(f"localStorage.setItem('test:slowdb','{ms}')")
     pg.reload()
-    ready(pg)
+    ready(pg, loaded=False)
     pg.evaluate(WATCH)
 
 
@@ -110,4 +113,130 @@ def run(b, t):
     slow_reload(pg)
     t.shot(pg, 'loading-375-dark')
     landed(pg)
+    pg.context.close()
+
+    converter_first(b, t)
+
+
+SEEN = "JSON.parse(localStorage.getItem('suki:rateSeen')||'null')"
+# when the converter on Tools first showed 100 pounds in pesos with the launch screen on its way out, in ms since the page started
+FIRST = """window.__conv=0;new MutationObserver(()=>{if(__conv)return;const o=document.getElementById('tconv-out'),s=document.getElementById('splash');
+ if(o&&/7,412/.test(o.textContent)&&(!s||s.classList.contains('out')))__conv=performance.now()}).observe(document,{subtree:true,childList:true,attributes:true});"""
+OFFLINE = "if(localStorage.getItem('test:offline'))Object.defineProperty(navigator,'onLine',{get:()=>false})"
+CONV = {'v': 1, 'conv': {'top': 'gbp', 'last': 'gbp', 'v': '100'}}
+
+
+def ago(hours):
+    return (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=hours)).isoformat()
+
+
+def rate(value, hours):
+    return {'value': value, 'date': day(0), 'cachedAt': ago(hours), 'source': 'Frankfurter (ECB)'}
+
+
+def seed(pg, data, seen=None, **ls):
+    """Suki's storage and the copy of the rate, as an earlier launch would have left them."""
+    import json
+    keep = {'suki:onboard': json.dumps({'welcome': True, 'tips': False, 'seen': {}}), 'suki:tools': json.dumps(CONV), **ls}
+    if seen is not None: keep['suki:rateSeen'] = seen if isinstance(seen, str) else json.dumps(seen)
+    pg.evaluate(SEED, dict(data, __ls={k: v for k, v in keep.items() if v is not None}))
+
+
+def converter_first(b, t):
+    ok = t.ok
+    asked = []
+    pg = t.page(b, w=375, h=812, init=';'.join((SLOW, FIRST, OFFLINE)), rate_opts={'log': asked})
+
+    # 6. The converter before the data
+    ok(pg.evaluate(SEEN)['value'] == RATE and pg.evaluate(SEEN) == pg.evaluate("D.rate"), 'loading a rate keeps a copy of it in suki:rateSeen')
+    ok('rateSeen' not in pg.evaluate("backupJSON(new Date())"), 'which isn’t in backups')
+    seed(pg, sample(), rate(RATE, 1))
+    slow_reload(pg)
+    pg.wait_for_function("__conv>0")
+    took = pg.evaluate("__conv")
+    ok(took < 1000 and pg.evaluate("!READY"), f'with storage held back 4 s, the converter gives the right answer {took:.0f} ms after the page starts (2.45 waited 2.5 s for no rate)')
+    pg.fill('#tconv-in', '200')
+    ok('14,824' in pg.inner_text('#tconv-out') and pg.evaluate("!READY"), 'and works out what’s typed, still before the data')
+    pg.evaluate("document.activeElement.blur()")
+
+    # 7. The data lands around the box being typed in: the box itself is never replaced
+    def typing(pg, box, size):
+        slow_reload(pg, 1000)
+        before = pg.evaluate("s=>{const e=document.querySelector(s);e.focus();e.__mine=1;window.__blurs=0;e.addEventListener('blur',()=>__blurs++);return e.getBoundingClientRect().top}", box)
+        pg.keyboard.type('12'); pg.keyboard.press('ArrowLeft')
+        val, caret = pg.input_value(box), pg.evaluate("document.activeElement.selectionStart")
+        landed(pg)
+        pg.wait_for_function("!document.querySelector('.sumcard.loading')", timeout=5000)
+        ok('₱3,206.50' in pg.inner_text('.sums') and 'Chickenjoy bucket' in pg.inner_text('#app') and 'Loading your' not in pg.inner_text('#app'),
+           f'{size}, {box}: the totals and Recent fill in while it has the cursor')
+        ok(pg.evaluate("s=>{const e=document.querySelector(s);return !!e.__mine&&document.activeElement===e&&__blurs===0}", box) and pg.input_value(box) == val
+           and pg.evaluate("document.activeElement.selectionStart") == caret, f'{size}, {box}: the box is untouched, cursor and all')
+        ok(abs(pg.evaluate("s=>document.querySelector(s).getBoundingClientRect().top", box) - before) < 1, f'{size}, {box}: and hasn’t moved')
+        pg.keyboard.type('3')
+        ok(pg.input_value(box) == val[:caret] + '3' + val[caret:], f'{size}, {box}: typing carries on')
+        ok(pg.locator('.nudge').count() == 0, f'{size}, {box}: the backup reminder, above the box, waits')
+        pg.evaluate("document.activeElement.blur()")
+        pg.wait_for_selector('.nudge', timeout=5000)
+        ok(pg.evaluate("s=>!document.querySelector(s).__mine", box), f'{size}, {box}: and comes with the full redraw once the box is left')
+        ok(pg.locator('#app .sums').count() == 1 and pg.locator('#app .grp.tiled').count() == 1 and pg.locator('#app [data-name="undefined"]').count() == 0, f'{size}, {box}: with one of everything')
+
+    seed(pg, sample(), rate(RATE, 1))
+    typing(pg, '#tconv-in', 'iPhone')
+    seed(pg, sample(), rate(RATE, 1))
+    typing(pg, '#home-price', 'iPhone')
+    ip = t.page(b, w=1180, h=820, init=SLOW)
+    seed(ip, sample(), rate(RATE, 1))
+    typing(ip, '#tconv-in', 'iPad')
+    ip.context.close()
+
+    # 8. The copy never replaces a newer saved rate
+    waited = []
+
+    def start(data, seen, **ls):
+        seed(pg, data, seen, **ls)
+        del asked[:]
+        slow_reload(pg, 500)
+        early = pg.evaluate("D.rate&&D.rate.value")
+        # nothing fetched yet, unless a slow machine has already run past BOOT.KNOW
+        waited.append(pg.evaluate("performance.now()") > 2400 or not asked)
+        landed(pg)
+        pg.wait_for_timeout(300)
+        saved = pg.evaluate(READ, 'rate')
+        return early, pg.evaluate("D.rate&&D.rate.value"), saved and saved['value'], (pg.evaluate(SEEN) or {}).get('value')
+
+    d = sample()
+    d['rate'] = rate(75, 1)
+    ok(start(d, rate(70, 5)) == (70, 75, 75, 75), 'an older copy gives way to the saved rate when it lands, and is brought up to date')
+    ok('7,500' in pg.inner_text('#tconv-out'), 'and the converter’s answer follows')
+    d['rate'] = rate(75, 5)
+    ok(start(d, rate(70, 1)) == (70, 70, 70, 70), 'a newer copy (a save that never finished) is kept and saved')
+    d['rate'] = rate(75, 1)
+    for bad, why in (('{not json', 'unreadable'), ('{"value":70}', 'undated'), ('{"value":-1,"cachedAt":"2026-12-22T10:00:00Z"}', 'impossible')):
+        ok(start(d, bad, **{'test:offline': '1'}) == (None, 75, 75, 75), f'an {why} copy isn’t used, and the saved rate replaces it')
+    start(d, None)
+    ok(waited[-1], 'with no copy, the saved rate is waited for before a new one is fetched')
+
+    # 9. What used to start with the data already in still happens on a slow start
+    d = sample()
+    d['purchases'][1].update(rateAtPurchase=70, gbpAtPurchase=0.19, rateEstimated=True)
+    start(d, rate(RATE, 1))
+    pg.wait_for_function("!D.purchases.some(p=>p.rateEstimated)", timeout=5000)
+    ok(True, 'an “estimated” purchase gets its day’s rate once the data lands')
+    seed(pg, sample(), rate(RATE, 1), **{'suki:onboard': '{"welcome":false,"tips":false,"seen":{}}'})
+    slow_reload(pg, 1500)
+    pg.wait_for_timeout(400)
+    ok(pg.evaluate("!READY&&!U.sheet"), 'the welcome doesn’t show while it isn’t known whether anything is saved')
+    pg.evaluate("exportBackup()")
+    pg.wait_for_timeout(500)
+    ok(pg.evaluate("U.sheet==='backup'&&!U.sd.file"), 'a backup isn’t made before the data is in')
+    landed(pg)
+    pg.wait_for_function("U.sd.file", timeout=5000)
+    ok(pg.evaluate("U.sd.file.text().then(x=>JSON.parse(x).purchases.length)") == 4, 'and then holds all 4 purchases')
+    pg.evaluate("closeSheet()"); pg.wait_for_timeout(500)
+    ok(pg.evaluate("!U.sheet"), 'nor does the welcome show once they’re in')
+
+    # 10. Erase clears the copy with the rate
+    pg.evaluate("localStorage.removeItem('test:slowdb');eraseYes()")
+    pg.wait_for_function("!localStorage.getItem('suki:rateSeen')", timeout=5000)
+    ok(pg.evaluate("D.rate") is None, 'Erase clears the copy with the rate')
     pg.context.close()

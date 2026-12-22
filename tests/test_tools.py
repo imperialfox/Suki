@@ -192,8 +192,8 @@ def run(b, t):
     m = pg.evaluate("__m")
     ok(m['out'] - m['drawn'] < 100, f"with the data in, the launch screen starts going as soon as Tools is drawn ({m['out'] - m['drawn']:.0f} ms)")
     ok(150 <= m['gone'] - m['out'] < 600, f"and fades over about 200 ms ({m['gone'] - m['out']:.0f} ms; 0.42 s after at least 0.6 s before)")
-    ok(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--dur-fade').trim()") == '200ms' and pg.evaluate("BOOT.CAP") == 2500 and pg.evaluate("BOOT.MIN") is None,
-       'the fade is --dur-fade, the 2.5 s cap stays, and there’s no minimum')
+    ok(pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--dur-fade').trim()") == '200ms' and pg.evaluate("BOOT.CAP") == 250 and pg.evaluate("BOOT.MIN") is None,
+       'the fade is --dur-fade, the cap is 0.25 s (Q44; 2.5 s before), and there’s no minimum')
     pg.context.close()
 
     # ── 8 · The saved copy opens at once on a slow network; updates come next launch ─

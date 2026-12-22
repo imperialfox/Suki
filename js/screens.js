@@ -373,13 +373,59 @@ function mostUsed(top) {
   const list = rankedTools().filter((k) => k !== top.k).slice(0, 2);
   return list.length ? hdr('Most used') + '<div class="tgrid most">' + list.map((k) => toolTile(toolOf(k), true)).join('') + '</div>' : '';
 }
-function scrHome() {
+// the totals (with Home's rate card above them) and Recent: drawn with the page, and on their own by landHome()
+function homeSums(top) {
   const total = sum(D.purchases),
     today = sum(D.purchases.filter((p) => p.date === localISO())),
-    recent = D.purchases.slice().sort(byNewest).slice(0, 4),
     lb = total ? poundsOf(D.purchases) : null,
-    lbNote = poundsNote(lb),
-    top = topTool();
+    lbNote = poundsNote(lb);
+  // two doors in one card: the total opens all your spending, Today opens today's (Q08)
+  return (
+    // the rate card is left out when the featured card is Convert, which shows the rate (Q41)
+    (top.k === 'convert' ? '' : rateCard()) +
+    // still loading after the launch screen (a slow start): say so, never "Nothing spent yet" (Q31)
+    (!READY
+      ? '<div class="card sumcard static none loading" role="status"><span class="stat"><span class="mid">Loading your purchases…</span><span class="cap">This can take a moment after the phone restarts.</span></span></div>'
+      : D.purchases.length
+      ? '<div class="card sumcard doors' + (cash(total).length > 11 || cash(today).length > 11 ? ' long' : '') + '">' +
+        '<button class="stat door" data-a="toSpend" data-v="all" aria-label="Total spent ' + cash(total) + '. Open all spending"><span class="big">' + cash(total) + '</span><span class="cap">Total spent' + (lb ? ' · ≈ ' + gbp(lb.g) : '') + '<span class="cv" aria-hidden="true"> ›</span></span>' + (lbNote ? '<span class="cap rn">' + lbNote + '</span>' : '') + '</button>' +
+        '<button class="stat r door" data-a="toSpend" data-v="day" aria-label="Today ' + cash(today) + '. Open today’s spending"><span class="mid">' + cash(today) + '</span><span class="cap">Today<span class="cv" aria-hidden="true"> ›</span></span></button></div>'
+      : '<div class="card sumcard static none"><span class="stat"><span class="mid">Nothing spent yet</span><span class="cap">Your total and today’s spending show here once you log something.</span></span></div>')
+  );
+}
+function homeRecent() {
+  const recent = D.purchases.slice().sort(byNewest).slice(0, 4);
+  // both Show all doors open All, with every purchase, like Total spent (Q24)
+  return (
+    hdr('Recent', D.purchases.length ? '<button class="tbtn" data-a="toSpend" data-v="all">Show all</button>' : '') +
+    (recent.length
+      ? '<div class="grp tiled">' + recent.map((p) => purchaseRow(p)).join('') +
+        (D.purchases.length > recent.length ? '<button class="row more" data-a="toSpend" data-v="all"><span class="lbl">Show all ' + D.purchases.length + ' purchases</span>' + ICON.chev + '</button>' : '') + '</div>'
+      : '<div class="grp"><div class="empty">' + (READY ? 'No purchases yet. Log your first one ' + (split() ? 'here.' : 'above.') : 'Loading your purchases…') + '</div></div>')
+  );
+}
+// saved data landing while a box on Tools has the cursor (Q44): only the totals, Recent and the converter's answer
+// change, so the box, its cursor and the keyboard are never touched. Both sit after every box on the page, so nothing
+// moves under the finger either; what belongs above (the backup reminder) comes with the full redraw afterwards
+function landHome() {
+  const sums = $('app').querySelector('.sums'),
+    dash = $('app').querySelector('.dash');
+  if (U.tab !== 'home' || !sums) return;
+  closeSwipes();
+  sums.innerHTML = homeSums({ k: $('topCard').dataset.k }); // for the card as drawn: Carry on may have run out since
+  if (dash) dash.lastElementChild.innerHTML = homeRecent();
+  else {
+    while (sums.nextSibling) sums.nextSibling.remove();
+    sums.insertAdjacentHTML('afterend', homeRecent());
+  }
+  showConv(U.conv.last === 'php' ? 'php' : 'gbp');
+  tickRateAge();
+  SCR.screen();
+}
+function scrHome() {
+  const top = topTool(),
+    sums = homeSums(top),
+    rec = homeRecent();
   // data safety first, above the tools: storage that wouldn't open, or records that couldn't be read (Q05)
   const nudges =
     (STORE_WARN
@@ -392,27 +438,8 @@ function scrHome() {
       ? '<button class="nudge" data-a="exportBackup">' + ICON.upload + '<span>' + (lastBackup() ? 'Your last backup was ' + relDay(localISO(lastBackup())).toLowerCase() + '. Save a fresh copy.' : 'Back up your records so they’re safe if your browser data is cleared.') + '</span></button>'
       : '');
   const tools = '<div class="tools">' + nudges + topCard(top) + mostUsed(top) + hdr('All tools') + '<div class="tgrid all">' + TOOLS.map((t) => toolTile(t)).join('') + '</div></div>';
-  // two doors in one card: the total opens all your spending, Today opens today's (Q08)
-  const sums =
-    // the rate card is left out when the featured card is Convert, which shows the rate (Q41)
-    (top.k === 'convert' ? '' : rateCard()) +
-    // still loading after the launch screen (a slow start): say so, never "Nothing spent yet" (Q31)
-    (!READY
-      ? '<div class="card sumcard static none loading" role="status"><span class="stat"><span class="mid">Loading your purchases…</span><span class="cap">This can take a moment after the phone restarts.</span></span></div>'
-      : D.purchases.length
-      ? '<div class="card sumcard doors' + (cash(total).length > 11 || cash(today).length > 11 ? ' long' : '') + '">' +
-        '<button class="stat door" data-a="toSpend" data-v="all" aria-label="Total spent ' + cash(total) + '. Open all spending"><span class="big">' + cash(total) + '</span><span class="cap">Total spent' + (lb ? ' · ≈ ' + gbp(lb.g) : '') + '<span class="cv" aria-hidden="true"> ›</span></span>' + (lbNote ? '<span class="cap rn">' + lbNote + '</span>' : '') + '</button>' +
-        '<button class="stat r door" data-a="toSpend" data-v="day" aria-label="Today ' + cash(today) + '. Open today’s spending"><span class="mid">' + cash(today) + '</span><span class="cap">Today<span class="cv" aria-hidden="true"> ›</span></span></button></div>'
-      : '<div class="card sumcard static none"><span class="stat"><span class="mid">Nothing spent yet</span><span class="cap">Your total and today’s spending show here once you log something.</span></span></div>');
   // two sides: the form, and Smart add (Q14, smart.js), switched by the pill on the heading
   const log = logCard();
-  // both Show all doors open All, with every purchase, like Total spent (Q24)
-  const rec =
-    hdr('Recent', D.purchases.length ? '<button class="tbtn" data-a="toSpend" data-v="all">Show all</button>' : '') +
-    (recent.length
-      ? '<div class="grp tiled">' + recent.map((p) => purchaseRow(p)).join('') +
-        (D.purchases.length > recent.length ? '<button class="row more" data-a="toSpend" data-v="all"><span class="lbl">Show all ' + D.purchases.length + ' purchases</span>' + ICON.chev + '</button>' : '') + '</div>'
-      : '<div class="grp"><div class="empty">' + (READY ? 'No purchases yet. Log your first one ' + (split() ? 'here.' : 'above.') : 'Loading your purchases…') + '</div></div>');
   return (
     // the date and the title both open the calendar (Apple Books style)
     '<button class="dateline hometitle" data-a="calendar" tabindex="-1" aria-hidden="true">' + longDate(localISO()) + '</button>' +

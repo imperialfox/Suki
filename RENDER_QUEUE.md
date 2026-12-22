@@ -50,7 +50,7 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 | Q41 | Home: Tools Page and Fast Launch | Shipped · 2.42 | Medium | [Tools page prototype](https://claude.ai/artifact/1ZMDWgHkDjZtBuJacMkDrH) (v1, version 1796465779-95f9, on prototype kit 1.1.0) | Home becomes Tools (SK-001), with Carry on, Most used and All tools; the saved copy opens first and the launch screen has no minimum. Needs nothing; can go before Q39 and Q40 |
 | Q42 | Fixes: Things You'd Notice | Shipped · 2.44 | Light | none (wireframe skipped by default: nothing new on screen) | Gemini audit check (21 Dec 2026), B7, B2, B6, B3. Needs nothing; can go before Q39 and Q40 |
 | Q43 | Fixes: Safety Nets | Shipped · 2.45 | Light | none (wireframe skipped by default: nothing new on screen) | Gemini audit check (21 Dec 2026), B1, B4, B8 and ideas list 24. After Q42 |
-| Q44 | Launch: Converter First | Approved — awaiting Build | Light to medium | none (wireframe skipped by default: nothing new on screen) | Speed recon (22 Dec 2026), findings 1 and 4. After Q43 |
+| Q44 | Launch: Converter First | Shipped · 2.46 | Light to medium | none (wireframe skipped by default: nothing new on screen) | Speed recon (22 Dec 2026), findings 1 and 4. After Q43 |
 | Q45 | Motion: Lighter Sheets and Charts | Approved — awaiting Build | Medium | none (wireframe skipped by default: nothing new on screen) | Speed recon (22 Dec 2026), findings 2 and 3; takes the Gemini audit check's P1 (cheap half), P2, P3 (chart) and P4. After Q44 |
 | Q46 | Docs: Archive Finished Handoffs | Approved — awaiting Build | Light | none (wireframe skipped by default: nothing new on screen) | Speed recon (22 Dec 2026), finding 5. No app version. After Q45 |
 
@@ -58,10 +58,9 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 
 Build top to bottom; each still needs its own **build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above.
 
-1. Q44 — the converter shows before the trip log has loaded; needs Q43 (shipped as 2.45) (Ivan, 22 Dec 2026)
-2. Q45 — sheets and charts redraw only what changed; needs Q44 (Ivan, 22 Dec 2026)
-3. Q46 — shipped handoffs move to an archive; needs Q45, so it archives them all at once (Ivan, 22 Dec 2026)
-4. Q40 — kit 1.3.0, zoom and contrast; needs Q39 (shipped as 2.43) and parts kit 1.3.0 (its own Render, not yet given); from 3 Dec (Ivan, 6 Nov 2026)
+1. Q45 — sheets and charts redraw only what changed; needs Q44 (shipped as 2.46) (Ivan, 22 Dec 2026)
+2. Q46 — shipped handoffs move to an archive; needs Q45, so it archives them all at once (Ivan, 22 Dec 2026)
+3. Q40 — kit 1.3.0, zoom and contrast; needs Q39 (shipped as 2.43) and parts kit 1.3.0 (its own Render, not yet given); from 3 Dec (Ivan, 6 Nov 2026)
 
 **Render:** 22 Dec 2026, 22:53 · Ivan: "render all of them and build them all in order 1 after another, ill let the coordinator spawn the right thread when appropriate" · scope: Q44, Q45 and Q46, the three phases of the speed plan ([findings and plan](https://claude.ai/artifact/Uk82hWTYvEiNzADeUkUDjU), 22 Dec 2026), exactly as written in HANDOFF.md, with its default: wireframe and prototype skipped, as nothing new appears on screen. **Build:** the same message gives the go-ahead to build Q42, Q43, Q44, Q45 and Q46 in that order, one at a time, each in its own thread and only once the one before has shipped. Q40 moves behind them, as it still waits for parts kit 1.3.0's own Render.
 
@@ -157,3 +156,4 @@ Sorted by priority, highest first: what's broken or helps on the trip (7 Nov –
 23. Search: "sabon" also lists Haircut (₱500), because "salon" is one letter from "sabon" (Q36's slip rule for five-letter words). It showed before Q38 too, with no price (added 11 Nov 2026, Q38's build). Polish.
 24. Done in Q43 (2.45). Safari: an error's log entry has no words (added 14 Nov 2026, Q32's build). `noteError()` keeps an error's stack first, and Safari's stack carries no message, so on his iPhone `suki:errors` holds "@" and where it happened, not what went wrong. Keeping the message first, then the stack, would fix it. Nothing shows `suki:errors` yet, so it matters once something does. Helps; light. `test_windows.py` skips the log's words in WebKit until then.
 25. Tests: in Safari's engine on GitHub, `test_offline.py`'s "no errors" check fails on a Rate history request to Frankfurter (`2026-10-31..` today) that WebKit blocks "due to access control checks". Not Q39's: the commit before it (`21ea278`, 2.42's code) fails the same way, and 2.42 itself passed on 5 Dec, so it's likely the date range outgrowing what the test answers. Chrome's engine passes (added 21 Dec 2026, Q39's build). Helps.
+26. Slow start: Spending, opened before the data has landed, says "Purchases you log on Tools appear here." instead of Tools' "Loading your purchases…" (added 22 Dec 2026, Q44's build). It redraws by itself when the data lands; since Q44 the launch screen goes sooner, so it can be seen sooner. Helps; light.

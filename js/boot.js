@@ -4,47 +4,75 @@
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
 // Q41 (S2): the launch screen goes as soon as the data is in, with no minimum time, and fades over --dur-fade
-// (200 ms). It never stays longer than CAP (Q31): Tools then says it's still loading.
-const BOOT = { t0: performance.now(), CAP: 2500 };
+// (200 ms). It never stays longer than CAP (0.25 s since Q44, 2.5 s before): Tools then shows with the converter
+// working on the rate kept in 'suki:rateSeen', and says your purchases are still loading.
+// What needs to know what's saved before it can decide (the welcome, and fetching a rate when there's no copy of one)
+// waits for the data, but no longer than KNOW.
+const BOOT = { t0: performance.now(), CAP: 250, KNOW: 2500 };
 async function boot() {
   SCR.mark($('splash'), 'overlay:launch');
   layout();
+  D.rate = rateSeen();
   F.home = loadDraft();
   loadSmart();
   restoreTools(); // Convert's direction and amount, and how the tools were left if within Carry on's half hour (Q41)
   if (F.home.item || F.home.price || F.home.notes || F.home.location) U.more = !!(F.home.location || F.home.notes || F.home.venue);
-  // load, but never keep the launch screen up longer than about 2.5 s. Saves wait for it either way (Q31)
-  const loading = loadData().catch(() => {});
-  await Promise.race([loading, new Promise((r) => setTimeout(r, BOOT.CAP))]);
+  // load, but never keep the launch screen up longer than CAP. Saves wait for the data either way (Q31)
+  const loading = loadData().catch(() => {}),
+    within = (ms) => Promise.race([loading, new Promise((r) => setTimeout(r, ms))]),
+    known = within(BOOT.KNOW);
+  await within(BOOT.CAP);
   convFrom(U.conv.last === 'php' ? 'php' : 'gbp');
   render();
-  // still loading: Tools says so, and the open tab redraws when the data lands (Q31)
-  if (!READY) loading.then(dataLanded);
+  // still loading: Tools says so, and the open tab redraws when the data lands (Q31). Purchases still marked
+  // "estimated" are only known then, so their rates are looked up then too
+  if (!READY)
+    loading.then(() => {
+      dataLanded();
+      fixRates();
+    });
+  const welcome = () => (READY || obWelcomed() ? onboardStart() : known.then(welcomeWhenFree));
   const s = $('splash'),
     k = MOTION.speed();
-  if (!s) onboardStart();
+  if (!s) welcome();
   else if (k === 0) {
     s.remove();
-    onboardStart();
+    welcome();
   } else {
     s.classList.add('out');
     setTimeout(() => s.remove(), ((MOTION.reduced() ? 100 : 200) + 20) * k);
     // the welcome sheet rises as the launch screen fades (Q07)
-    setTimeout(onboardStart, (MOTION.reduced() ? 100 : 150) * k);
+    setTimeout(welcome, (MOTION.reduced() ? 100 : 150) * k);
   }
-  autoRate();
-  fixRates();
+  // with no copy of the rate yet, the saved one may still be on its way: a fetched rate is checked against it (Q34)
+  if (READY || D.rate) autoRate();
+  else known.then(autoRate);
+  if (READY) fixRates();
   checkStorage();
   registerSW();
 }
 
-// the data has landed after the launch screen went: redraw, but not under an open sheet or a box being typed in,
-// where it waits (saving from either redraws anyway). If loading failed, Home keeps its loading line (Q31)
+// a sheet is open, or a box has the cursor: not the moment for a redraw or the welcome
+function inUse() {
+  const ae = document.activeElement;
+  return !!(U.sheet || (ae && ae.matches && ae.matches('input,textarea,select')));
+}
+function welcomeWhenFree() {
+  if (inUse()) return setTimeout(welcomeWhenFree, 300);
+  onboardStart();
+}
+// the data has landed after the launch screen went, or another window saved: redraw, but not under an open sheet or a
+// box being typed in, where it waits (saving from either redraws anyway). On Tools the totals, Recent and the
+// converter's answer don't wait for the box (Q44). If loading failed, Tools keeps its loading line (Q31)
 function dataLanded() {
   if (!READY) return;
-  const ae = document.activeElement;
-  if (U.sheet || (ae && ae.matches && ae.matches('input,textarea,select'))) return setTimeout(dataLanded, 300);
   convFrom(U.conv.last || 'gbp');
+  if (!inUse()) return rerender();
+  if (!U.sheet) landHome();
+  landWhenFree();
+}
+function landWhenFree() {
+  if (inUse()) return setTimeout(landWhenFree, 300);
   rerender();
 }
 

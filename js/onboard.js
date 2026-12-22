@@ -25,6 +25,9 @@ function obSave() {
 const inBrowserTab = () => APPLE && navigator.maxTouchPoints > 0 && navigator.standalone === false;
 const TOUCH = () => navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
 
+// the welcome has been seen (or wasn't needed), so starting doesn't depend on what's saved (Q44)
+const obWelcomed = () => !!(obLoad() || {}).welcome;
+
 /* ===== Starting: after the launch screen has gone ===== */
 function onboardStart() {
   OB = obLoad();
@@ -221,6 +224,7 @@ const tipFollow = () => {
 addEventListener('scroll', tipFollow, { capture: true, passive: true });
 addEventListener('resize', tipFollow);
 function setTips(on) {
+  if (!OB) OB = obLoad() || { welcome: false, tips: true, seen: {} }; // before a new install's slow start has settled (Q44)
   OB.tips = !!on;
   if (on) OB.seen = {};
   else hideTip();

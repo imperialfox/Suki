@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.46 · 22 Dec 2026
+*Converter first (Q44)*
+
+**Opening Suki**
+- The converter is ready almost at once, even when the phone is slow to hand over your saved data, such as just after a restart. Suki keeps a small copy of the last rate where it can be read straight away.
+- The launch screen waits a quarter of a second for your data, not two and a half. If it needs longer, Tools says "Loading your purchases…" and fills in when it arrives.
+- Your totals and Recent fill in while you're typing, without touching the box you're in.
+
+**Backups**
+- A backup opened while your data is still loading waits for it, so it can never be saved empty.
+
+**Behind the scenes**
+- The copy of the rate stays on this device, isn't in backups, never replaces a newer saved rate, and goes when you erase everything.
+
+Screens: SK-001, SK-014
+
 ## 2.45 · 22 Dec 2026
 *Safety nets (Q43)*
 

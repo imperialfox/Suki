@@ -239,9 +239,11 @@ MKTOUCH = """const mkTouch=(type,el,x,y)=>{let t,e;try{t=new Touch({identifier:1
  const l=type==='touchend'?[]:[t];Object.defineProperties(e,{touches:{value:l},targetTouches:{value:l},changedTouches:{value:[t]}})}return e};"""
 
 
-def ready(pg):
-    """Wait for the launch screen to go."""
+def ready(pg, loaded=True):
+    """Wait for the launch screen to go and, unless loaded=False, for the saved data to be in: the launch screen waits
+    only 0.25 s for it (Q44), which a busy machine can run past. (Suki 2.0's fixture has no READY.)"""
     pg.wait_for_function("!document.getElementById('splash')&&typeof U!=='undefined'&&!!document.querySelector('#app h1')", timeout=15000)
+    if loaded: pg.wait_for_function("typeof READY==='undefined'||READY", timeout=15000)
     pg.wait_for_timeout(100)
 
 BAD_TEXT = r"""(()=>{const t=document.body.innerText;const m=t.match(/.{0,30}(\bundefined\b|\bNaN\b|\[object Object\]|\bnull\b).{0,30}/);return m?m[0]:''})()"""

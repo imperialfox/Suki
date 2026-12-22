@@ -7,7 +7,8 @@
    - Pull to refresh's update check (a fetch of the page, not a navigation) still goes to the network first, and answers
      only once the new version is saved, so the reload that follows opens it.
    - A new version is only saved for offline use once the page AND every file it lists have downloaded, so the saved
-     copy is never half old, half new.
+     copy is never half old, half new. The files of the copy it replaces are kept until the save after that (Q43): a page
+     still loading the old version finds them here, and never gets a new file under an old address.
    - Versioned files never change, so they're served from the saved copy when there is one.
    - Other files (manifest.json) are fetched fresh, falling back to the saved copy.
    - Images rarely change, so they come from the saved copy.
@@ -49,9 +50,10 @@ async function page(e) {
     saved = (await cache.match('./')) || (await cache.match('./index.html'));
   // opening the app: the saved copy at once, the newest saved in the background for next time
   if (saved && e.request.mode === 'navigate') {
+    const opened = saved.clone(); // the version this page loads: its files stay until the next save
     e.waitUntil(
       fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
-        .then((res) => (res && res.ok ? savePage(res) : null))
+        .then((res) => (res && res.ok ? savePage(res, opened) : null))
         .catch(() => {})
     );
     return saved;
@@ -66,11 +68,16 @@ async function page(e) {
   }
 }
 
+const filesOf = html => [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+\?v=[^"]+)"/g)].map(m => m[1]);
+
 // Save a version of the app for offline use, but only once every file it needs has downloaded.
-async function savePage(res) {
-  const html = await res.text();
-  const files = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"?]+\?v=[^"]+)"/g)].map(m => m[1]);
+// old: the saved copy it replaces, which a page may still be loading.
+async function savePage(res, old) {
   const cache = await caches.open(CACHE);
+  if (!old) old = await cache.match('./');
+  const oldFiles = old ? filesOf(await old.text()) : [];
+  const html = await res.text();
+  const files = filesOf(html);
   const fresh = await Promise.all(files.map(async f => {
     if (await cache.match(f)) return null;
     const r = await fetch(f, { cache: 'reload' });
@@ -80,8 +87,8 @@ async function savePage(res) {
   }));
   await Promise.all(fresh.filter(Boolean).map(([f, r]) => cache.put(f, r)));
   await cache.put('./', new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
-  // remove files that no saved version uses any more
-  const keep = new Set(files.map(f => new URL(f, self.registration.scope).href));
+  // remove files that neither this version nor the one it replaces uses
+  const keep = new Set([...files, ...oldFiles].map(f => new URL(f, self.registration.scope).href));
   for (const k of await cache.keys()) {
     const u = new URL(k.url);
     if (APP_FILE.test(u.pathname) && u.search && !keep.has(u.href)) await cache.delete(k);

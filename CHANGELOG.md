@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.45 · 22 Dec 2026
+*Safety nets (Q43)*
+
+**Updates**
+- While a new version downloads behind the one you have open, the open one keeps all its own files, so the two can never mix. The old files are cleared the next time Suki saves a copy.
+
+**Quick Till**
+- Cash or a bill over ₱10,000,000 says "That amount looks too big. Check the number." and works out no change, so a long typo can't freeze Suki.
+
+**Behind the scenes**
+- When something goes wrong on iPhone, the error Suki keeps now says what went wrong, not only where.
+- The README gives the right week for the official prices: 26 October – 1 November 2026.
+
+Screens: SK-001, SK-002
+
 ## 2.44 · 22 Dec 2026
 *Fixes you'd notice (Q42)*
 

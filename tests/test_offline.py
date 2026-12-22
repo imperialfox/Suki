@@ -6,6 +6,41 @@ from harness import ROOT, SEED, sample, ready, url, offline, online, rate_route
 COPY = ['index.html', 'sw.js', 'manifest.json', 'icon.svg', 'icon-512.png', 'apple-touch-icon.png', 'js', 'css']
 
 
+# the versions whose js files are in the saved copy, and what a page asking for an old address gets
+KEPT = """async()=>{const c=await caches.open('suki-v8');
+  return [...new Set((await c.keys()).map(k=>new URL(k.url)).filter(u=>u.pathname.endsWith('/js/helpers.js')).map(u=>u.search.slice(3)))].sort()}"""
+
+
+def publish(app, v):
+    html = open(app, encoding='utf-8').read()
+    html = re.sub(r"APP_VERSION='[\d.]+'", f"APP_VERSION='{v}'", html)
+    open(app, 'w', encoding='utf-8').write(re.sub(r'\?v=[^"\s]+"', f'?v={v}"', html))
+    js = os.path.join(os.path.dirname(app), 'js', 'helpers.js')
+    src = re.sub(r'\nwindow\.__file=.*', '', open(js, encoding='utf-8').read())
+    open(js, 'w', encoding='utf-8').write(src.rstrip('\n') + f"\nwindow.__file='{v}';\n")
+
+
+def race(pg, app, ok):
+    """Q43: a page opens on the saved copy while a newer version is saved behind it. Whatever the old page still has to
+    load must come from the old version: before, its files were deleted, so the server's new ones came back under the
+    old addresses. The save after that clears them."""
+    saved = """async v=>{for(let i=0;i<80;i++){const r=await (await caches.open('suki-v8')).match('./');
+      if(r&&(await r.text()).includes("APP_VERSION='"+v+"'"))break;await new Promise(d=>setTimeout(d,100))}await new Promise(d=>setTimeout(d,500))}"""
+    publish(app, '100.0.0')
+    pg.evaluate("fetch('./',{cache:'no-store'}).then(r=>r.text())"); pg.evaluate(saved, '100.0.0')
+    pg.reload(); ready(pg)
+    ok(pg.evaluate("APP_VERSION+' '+window.__file") == '100.0.0 100.0.0', 'the next version opens with its own files')
+    publish(app, '101.0.0')
+    pg.reload(); ready(pg); pg.evaluate(saved, '101.0.0')  # opens 100 and saves 101 behind it
+    kept = pg.evaluate(KEPT)
+    ok(pg.evaluate("APP_VERSION") == '100.0.0' and kept == ['100.0.0', '101.0.0'], f'a newer version saved while the old one is open keeps the old one’s files too ({kept})')
+    got = pg.evaluate("fetch('js/helpers.js?v=100.0.0').then(r=>r.text()).then(s=>(s.match(/__file='([^']+)'/)||[])[1])")
+    ok(got == '100.0.0', f'so the old page still gets its own file, never the new one under the old address ({got})')
+    pg.reload(); ready(pg); pg.wait_for_timeout(1000)
+    kept = pg.evaluate(KEPT)
+    ok(pg.evaluate("APP_VERSION+' '+window.__file") == '101.0.0 101.0.0' and kept == ['101.0.0'], f'and the next save clears the old ones ({kept})')
+
+
 def run(b, t):
     ok = t.ok
     tmp = tempfile.mkdtemp()
@@ -54,9 +89,10 @@ def run(b, t):
     pg.wait_for_timeout(1500); ready(pg)
     ok(pg.evaluate("APP_VERSION") == '99.0.0', 'and loads it')
     pg.wait_for_timeout(1000)
+    race(pg, app, ok)
     offline(app)
     pg.reload(); ready(pg)
-    ok(pg.evaluate("APP_VERSION") == '99.0.0' and 'Buko juice' in pg.inner_text('#app'), 'the new version works offline too, with your data')
+    ok(pg.evaluate("APP_VERSION") == '101.0.0' and 'Buko juice' in pg.inner_text('#app'), 'the new version works offline too, with your data')
     ok(not errs, 'no errors' + (': ' + '; '.join(errs[:3]) if errs else ''))
     online(app)
     ctx.close()

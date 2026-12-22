@@ -619,15 +619,20 @@ function tillDrawer() {
     '<button type="button" class="hdl" id="tillHdl" aria-expanded="false" aria-label="Open till drawer"><span class="slotln" id="tillSlot" aria-hidden="true"></span></button>'
   );
 }
+// the most a purchase can be (Q06), and so the most the till works with: a long typo's change would be millions of
+// notes to count out, which froze the app (Q43)
+const TILL_MAX = 10000000;
 function tillState() {
   const bill = amount(U.till.bill),
     paid = amount(U.till.cash);
   const b = cents(bill) > 0 ? bill : 0;
-  return { bill: b, paid: paid >= 0 ? paid : null, ok: b > 0 && paid !== null && paid >= 0 };
+  const big = bill > TILL_MAX || paid > TILL_MAX;
+  return { bill: b, paid: paid >= 0 ? paid : null, big, ok: !big && b > 0 && paid !== null && paid >= 0 };
 }
 // what the till says: the eyebrow, the figure, the line under it, and the change as cash (null when there's none)
 function tillView() {
   const t = tillState();
+  if (t.big) return { eb: 'Change due', fig: '—', cls: 'metric dim', small: 'That amount looks too big. Check the number.', cash: null };
   if (!t.ok) return { eb: 'Change due', fig: '—', cls: 'metric dim', small: 'Enter the bill and the cash you handed over.', cash: null };
   const d = Math.round(t.paid * 100) - Math.round(t.bill * 100); // in centavos, so the breakdown is exact
   if (d > 0) return { eb: 'Change due', fig: cash(d / 100), cls: 'metric', small: cash(t.paid) + ' handed over for a ' + cash(t.bill) + ' bill.', cash: asCash(d) };

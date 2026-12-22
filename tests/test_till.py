@@ -102,6 +102,20 @@ def run(b, t):
     till(pg, '789.50', '789.50')
     ok(pg.locator('#cashRow [data-k]').count() == 0 and 'Exact payment' in pg.inner_text('#tillOut'), 'an exact payment shows no cash')
 
+    # a long typo (Q43): over the most a purchase can be, a message and no change worked out, so nothing freezes
+    BIG = 'That amount looks too big. Check the number.'
+    pg.evaluate("window.__cash=0;const real=asCash;asCash=c=>{__cash++;return c>1e9?{notes:[],coins:[]}:real(c)};0")
+    for bill, paid, what in [('', '99999999999', 'cash with no bill'), ('250', '99999999999', 'cash'), ('99999999999', '1000', 'a bill'), ('250', '10000000.01', 'cash one centavo over ₱10,000,000')]:
+        till(pg, bill, paid)
+        ok(pg.inner_text('#tillSmall') == BIG and pg.inner_text('#tillFig') == '—' and pg.locator('#cashRow [data-k]').count() == 0, f'{what} too big ({bill or "no bill"}, {paid}): "{BIG}"')
+    till(pg, '250', '99999999999')
+    ok('hange' not in pg.evaluate("toolState('till')"), 'and Tools’ line for the Till works out no change either')
+    pg.evaluate("go('home');go('till')")
+    ok(pg.inner_text('#tillSmall') == BIG, 'a redraw says the same')
+    ok(pg.evaluate("__cash") == 0, 'with no change broken down into notes at all')
+    till(pg, '250', '10000000')
+    ok(pg.inner_text('#tillFig') == '₱9,999,750.00' and pg.inner_text('#cashRow .stk em') == '×9,999', '₱10,000,000 exactly still gives its change')
+
     # ── 4 · Big amounts stay inside the card, and Log this bill stays put ───────────────────────────────
     for w, h in [(375, 667), (402, 874)]:
         pg.set_viewport_size({'width': w, 'height': h})

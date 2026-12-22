@@ -1241,9 +1241,16 @@ function toast(t, undo, sticky) {
    on this device under 'suki:errors' (the last 20, never backed up) so it can be looked at later. Nothing is saved or
    changed: his records are only ever written by save(). A "Couldn't save" warning on screen is left in place, as it
    matters more. The browser still reports the error as before, so the tests see it too. */
+// what went wrong, then where: Chrome's stack starts with the message, Safari's has none (Q43)
+function errorText(err) {
+  const words = err && err.message ? (err.name ? err.name + ': ' : '') + err.message : '',
+    stack = String((err && err.stack) || '');
+  if (!words) return stack || String(err || 'Unknown error');
+  return !stack ? words : stack.startsWith(words) ? stack : words + '\n' + stack;
+}
 const ERRORS = { key: 'suki:errors', keep: 20 };
 function noteError(err, where) {
-  const msg = String((err && (err.stack || err.message)) || err || 'Unknown error').slice(0, 600);
+  const msg = errorText(err).slice(0, 600);
   // Chrome's harmless resize notice isn't a fault
   if (/ResizeObserver loop/.test(msg)) return;
   try {

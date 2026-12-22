@@ -1,8 +1,8 @@
 # Suki
 
-![Version 2.44](https://img.shields.io/badge/version-2.44-blue)
+![Version 2.45](https://img.shields.io/badge/version-2.45-blue)
 
-**Current version: 2.44 · 22 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
+**Current version: 2.45 · 22 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
 
 Suki is a personal travel companion for the Philippines. It checks your change, converts pounds and pesos, looks up prices and keeps track of what you spend. It's a Home Screen web app for iPhone, iPad and Mac, and works offline.
 
@@ -13,7 +13,7 @@ Suki is a personal travel companion for the Philippines. It checks your change, 
 - **Convert pounds and pesos** with a reference rate, even offline.
 - **Look up prices**: official weekly averages from the Department of Agriculture (DA-AMAS) for selected groceries in Metro Manila (NCR) markets, plus your own price notes. Search understands Tagalog, English, misspellings and phrases like "1 kilo bigas".
 
-The official prices are a snapshot for 5–11 October 2026, bundled with the app so they work offline. They cover NCR markets only and aren't a live feed. Your own price notes are kept separate and are never treated as market averages.
+The official prices are a snapshot for 26 October – 1 November 2026, bundled with the app so they work offline. They cover NCR markets only and aren't a live feed. Your own price notes are kept separate and are never treated as market averages.
 
 ## Tabs
 

@@ -985,7 +985,7 @@ Prototype: [Suki · Tools page prototype](https://claude.ai/artifact/1ZMDWgHkDjZ
 **Debrief (2.42):** Ivan was away; every default was used as written: 30 minutes and 14 days; the Log card stays on the page and the tile jumps to it (no sheet); **S3 left out**: lazy-loading `towns.js`, `history.js`, `ratesnap.js` and `news.js` saved about 30 ms at 4× slower CPU (medians 170/207 ms with them, 144/174 ms without, to the launch screen going), under the 150 ms bar. **Built:** SK-001 keeps its ID and code key (`tab:home`, `U.tab` 'home'), renamed Tools with the 2×2 glyph; featured card (Carry on / Your go-to / Start here, `topTool()`), Convert's card with the converter in place, Most used, All tools in the fixed order (three across on iPad, Mac and iPhone on its side), then the Log card, rate card (left out under Convert), totals and Recent. `suki:tools` in `storage.js` (counts per day, last tool, states, Convert's memory), listed under Saved data; not in backups or Erase. S1 in `sw.js`: navigations get the saved copy at once and save the newest in the background; pull to refresh's check stays network-first and now answers only after saving, so its reload opens the new version. S2: no minimum, `--dur-fade` fade, 2.5 s cap kept. **Decisions within scope:** a tool's state (bill, search, period, range) is put back on launch only within the 30 minutes, so an old bill never returns; Convert's memory always. Rate history's tile opens on its last range with Back to Tools (as prototyped); Convert's door is unchanged (A year, Back to Convert), so `HIST_FROM` and two PUSHES lines were added and `history.js` touched for that. Typing in the Log card or the converter counts once per visit. Going to the background from Tools writes nothing, so another window's save isn't overwritten. Very long amounts in the card shrink, then stack. Help, the Siri steps, Spending's empty line and Settings' Back say Tools. **Register:** SK-001 renamed (aliases home, Home), new parts `featured-card`, `featured-button`, `converter-field`, `most-used-tile`, `tool-tile`; `home-tab` → `tools-tab` (`was`); F-01 renamed "Log a purchase on Tools". `tools/reference/elements.py` gained a Tools pass with the Till as go-to, so the rate card and Most used are still reached (110 of 147). **Screens:** SK-001, SK-004, SK-006, SK-017, SK-025, SK-028, SK-029. **Tests:** new `test_tools.py` (64 checks; the saved copy showed Tools in 0.13 s with the page held 4 s; the fade 220 ms). Changed for the agreed behaviour: ratecard and history (`GOTO_TILL`, Convert as Carry on), doors and motion (Back to Tools), drawerfill (ignores `suki:tools`), screens (flow name, `tools-tab`), values (two launch-screen strays gone), timedoors (Help wording). Also fixed: `test_history.py`'s news-age check, which failed on 2.41 too (date-driven, Known test issues). Full suite side by side 1,900 of 1,901 (the one my new launch-fade check, fixed and re-run three times). Playwright 1.56.0 on the workspace's Chromium. **For your iPhone:** 1. Open Suki on mobile data: Tools shows within a second. 2. Type a peso amount in the card, close Suki, open it: amount and direction kept. 3. Use the Till, come back to Tools: Carry on shows the Till. 4. Tap Log a purchase: it jumps to the Log card. 5. After the next update, pull down: the new version loads. **Left for later:** Q39 (spacing and type names) should cover the new Tools styles' raw spacing; the first launch after this update still waits for the network once, as the new offline helper takes over. GitHub's run passed first time: 1,901 of 1,901 in Chromium, 1,549 in WebKit (10 known skips); Pages deployed `c327903`. Receipt: Q41 · Medium → Medium · 127 steps · 96k written · 45.0M re-read · 3 full test runs.
 
 ## Q42 · Fixes: Things You'd Notice
-**Render:** 21 Dec 2026, 12:01, Ivan: "lets render q42 and q43" · scope as below, with the defaults written here · **Build:** awaiting
+**Render:** 21 Dec 2026, 12:01, Ivan: "lets render q42 and q43" · scope as below, with the defaults written here · **Build:** 22 Dec 2026, 22:53, Ivan: "render all of them and build them all in order 1 after another"; first in the order, not started
 For: Ivan · Builder: Claude · Repo: imperialfox/Suki · Needs: nothing (2.42 is live). Can be built before Q39 and Q40. · Effort: Light.
 Notes: the Suki project notes `suki_gemini_audit_check_2026-12-21.md` (the audit, checked) and `suki_fixes_after_2.42_blueprint.md`. *Default if unanswered:* no wireframe or prototype, as nothing new appears on screen (as Q31–Q38).
 
@@ -1002,7 +1002,7 @@ Notes: the Suki project notes `suki_gemini_audit_check_2026-12-21.md` (the audit
 **For your iPhone:** 1. Leave Suki in the background overnight, open it: the rate says updated just now. 2. Tools → Rate history → swipe back: Tools slides in underneath. 3. Leave Tools open two minutes: the time moves on. 4. Intramuros → Log what you paid: Activities.
 
 ## Q43 · Fixes: Safety Nets
-**Render:** 21 Dec 2026, 12:01, Ivan: "lets render q42 and q43" · scope as below, with the defaults written here · **Build:** awaiting
+**Render:** 21 Dec 2026, 12:01, Ivan: "lets render q42 and q43" · scope as below, with the defaults written here · **Build:** 22 Dec 2026, 22:53, Ivan: "render all of them and build them all in order 1 after another"; after Q42, not started
 For: Ivan · Builder: Claude · Repo: imperialfox/Suki · Needs: Q42 (built first). · Effort: Light.
 Notes: as Q42. *Default if unanswered:* no wireframe or prototype, as nothing new appears on screen.
 
@@ -1017,3 +1017,54 @@ Notes: as Q42. *Default if unanswered:* no wireframe or prototype, as nothing ne
 **Done when:** each fix has a test; the full suite passes in Chromium and WebKit.
 **Checks:** `test_offline.py` (a newer page saved while the old one loads keeps the old files), `test_till.py` (the cap), `test_windows.py` (message first); full suite once.
 **For your iPhone:** 1. After the update lands, Suki opens normally with no signal. 2. Type 99999999999 into Cash handed over: a message, no freeze.
+
+## Q44 · Launch: Converter First
+**Render:** 22 Dec 2026, 22:53, Ivan: "render all of them and build them all in order 1 after another, ill let the coordinator spawn the right thread when appropriate" · scope as below, with the defaults written here · **Build:** go-ahead given in the same message, in order after Q43; not started
+For: Ivan · Builder: Claude · Repo: imperialfox/Suki · Needs: Q43 live (built after Q42). · Effort: Light to medium.
+Notes: [Suki speed: findings and render plan](https://claude.ai/artifact/Uk82hWTYvEiNzADeUkUDjU). *Default if unanswered:* no wireframe or prototype, as nothing new appears on screen (as Q42, Q43).
+
+**Goal:** the converter works within about half a second of the page starting, however slow the phone's storage is.
+**Agreed:**
+1. The last rate is also kept in localStorage as `suki:rateSeen`, written whenever a rate is loaded or saved, read at launch before IndexedDB answers and checked with `cleanRate()`. This device only, not in backups; listed under Saved data. Erase clears it with the rate.
+2. The launch screen waits 0.25 s for the data (`BOOT.CAP`), not 2.5 s. Then Tools shows with the converter working, and purchases fill in when they land.
+3. When they land, the totals and Recent update around the box being typed in, without moving the cursor. Today `dataLanded()` waits for as long as a box has the cursor.
+**Out of scope:** joining files into one, lazy loading (Q41's S3), any new screen, control or wording.
+**Touches:** `js/boot.js`, `js/storage.js`, `js/rate.js`, `js/screens.js`, tests, `MAINTAINING.md` (Saved data, Fast launch), `CHANGELOG.md`.
+**Risks:** the copy must never replace a newer saved rate (`adoptEarly()` compares `cachedAt`), and nothing may save before loading (Q31).
+**Found in the scratch copy:** with the rate already there, `autoRate()` no longer refetches and redraws, so `test_slowstart.py`'s "typing while the data lands" check timed out with "Loading your purchases…" still showing. Point 3 fixes the cause; don't loosen the test.
+**Done when:** with storage held back 4 s, the converter gives the right answer within 0.5 s of the page starting (processor slowed 4×; the scratch copy took 0.44 s against 1.19 s with a 1 s delay); typing carries on while the data lands; every Q31 check still passes; the full suite passes in Chromium and WebKit.
+**Checks:** new checks in `test_slowstart.py`; `test_tools.py`'s cap check changes from 2.5 s to 0.25 s; full suite once.
+**For your iPhone:** 1. Restart the phone and open Suki: the converter is ready almost at once. 2. Your totals and Recent fill in by themselves.
+
+## Q45 · Motion: Lighter Sheets and Charts
+**Render:** 22 Dec 2026, 22:53, Ivan: "render all of them and build them all in order 1 after another, ill let the coordinator spawn the right thread when appropriate" · scope as below, with the defaults written here · **Build:** go-ahead given in the same message, in order after Q44; not started
+For: Ivan · Builder: Claude · Repo: imperialfox/Suki · Needs: Q44 live. · Effort: Medium.
+Notes: [Suki speed: findings and render plan](https://claude.ai/artifact/Uk82hWTYvEiNzADeUkUDjU). *Default if unanswered:* no wireframe or prototype, as nothing new appears on screen (as Q42, Q43).
+
+**Goal:** sheets start moving sooner, and the charts keep up with the finger.
+**Agreed:**
+1. Opening or closing a sheet draws only the sheet (`openSheet()`, `closeSheet()`), leaving the page behind alone. Saving, editing and deleting still redraw the page. Every caller is checked.
+2. The tab bar is redrawn only when it changes, and `keepBars()` reads no positions with motion off.
+3. Sliding along Spending's chart moves the highlight and keeps the chart. Rate history skips movements that stay on the same point.
+4. Screen IDs and part names are stamped once per redraw, not twice (the observer's `takeRecords()` after `SCR.screen()` and `SCR.sheet()`).
+**Out of scope:** parts kit changes (PK1, PK2), sorting and date caches, the look or timing of any movement.
+**Touches:** `js/ui.js`, `js/events.js`, `js/history.js`, tests, `MAINTAINING.md`, `CHANGELOG.md`.
+**Risks:** something behind a sheet not updating.
+**Found in the scratch copy:** a sheet-only redraw skipped `tipsAfterRender()`, so `test_onboard.py`'s "the first details sheet shows the drag-down tip" failed. The tip must stay. `test_motion.py` wasn't finished on the scratch copy, so nothing is known about it yet.
+**Done when:** on the same test (300 purchases, processor slowed 4×), opening a purchase from Spending takes at least 40% less time than on 2.43 (about 120 ms) and closing it at least 70% less (about 107 ms); pages match before and after with a sheet open and closed; the full suite passes in Chromium and WebKit, tips and motion included.
+**Checks:** new checks that opening and closing a sheet leaves `#app`'s contents in place, that a save, edit and delete still update the page, and that the chart survives a slide; full suite once.
+**For your iPhone:** 1. Open and close a few purchases quickly. 2. Slide along Spending's chart. 3. Edit a purchase: the list updates.
+
+## Q46 · Docs: Archive Finished Handoffs
+**Render:** 22 Dec 2026, 22:53, Ivan: "render all of them and build them all in order 1 after another, ill let the coordinator spawn the right thread when appropriate" · scope as below, with the defaults written here · **Build:** go-ahead given in the same message, in order after Q45; not started
+For: Ivan · Builder: Claude · Repo: imperialfox/Suki · Needs: Q45 shipped. · Effort: Light.
+Notes: [Suki speed: findings and render plan](https://claude.ai/artifact/Uk82hWTYvEiNzADeUkUDjU). *Default if unanswered:* no wireframe or prototype, as nothing new appears on screen (as Q42, Q43).
+
+**Goal:** builds open a short handoff file.
+**Agreed:**
+1. Handoffs of shipped items move, word for word, to `HANDOFF_ARCHIVE.md`. `HANDOFF.md` keeps its opening lines and the work still to build, with a link to the archive.
+2. Documentation only: no app version.
+**Out of scope:** rewriting or shortening any handoff; `MAINTAINING.md`; the app.
+**Touches:** `HANDOFF.md`, `HANDOFF_ARCHIVE.md`, and links to them in `RENDER_QUEUE.md` and other docs.
+**Done when:** every handoff is in exactly one of the two files, unchanged, and every link works.
+**Checks:** compare the two files with the old one block by block; the documentation checks only.

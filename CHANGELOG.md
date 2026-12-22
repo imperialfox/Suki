@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.44 · 22 Dec 2026
+*Fixes you'd notice (Q42)*
+
+**Exchange rate**
+- Coming back to Suki after 12 hours or more now refreshes the rate by itself, as opening it fresh does.
+- Restoring a backup fills in the day's rate on any purchase in it still marked "estimated".
+
+**Tools**
+- The times on the page keep moving while it's open: "Updated 7 min ago" on the Convert card and "Used 4 min ago" on Carry on. Once Carry on's 30 minutes are up it makes way for your go-to tool, but never while you're typing or a sheet is open.
+
+**Rate history**
+- Opened from Tools, swiping back shows Tools underneath, not Convert.
+
+**Search**
+- "Log what you paid" on Intramuros starts under Activities, not Other.
+
+Screens: SK-001, SK-029, SK-008
+
 ## 2.43 · 21 Dec 2026
 *Names for spacing and text sizes (Q39)*
 

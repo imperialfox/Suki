@@ -124,6 +124,7 @@ async function restoreYes() {
   go('home');
   toast('Backup restored', putBack);
   await save();
+  fixRates(); // purchases the backup holds as "estimated" get their day's rate now (Q42)
 }
 
 // the safety copy couldn't be kept: nothing changes, and the question that asked (an alert since Q27) is closed

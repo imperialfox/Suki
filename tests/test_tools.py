@@ -103,6 +103,27 @@ def run(b, t):
     ok(label(pg) == 'carry on' and pg.inner_text('#topWhy') == 'Used 29 min ago', 'at 29 minutes it’s still Carry on')
     pg.context.close()
 
+    # ── Q42 · The times move on while Tools stays open, and Carry on ends ─
+    pg = t.page(b)
+    pg.evaluate("go('convert')"); pg.evaluate("go('home')")
+    pg.evaluate("window.__card=document.getElementById('topCard');D.rate.cachedAt=new Date(Date.now()-7*6e4).toISOString();TOOLS_USE.at=Date.now()-4*6e4;tickRateAge()")
+    ok(pg.inner_text('#tconvLine') == '£1 = ₱74.12 · Updated 7 min ago', 'the Convert card’s rate line moves on')
+    ok(pg.inner_text('#topWhy') == 'Used 4 min ago' and pg.evaluate("__card===document.getElementById('topCard')"), 'and so does Carry on’s time, with no redraw')
+    pg.evaluate("go('till')"); pg.evaluate("go('home')")
+    # the Till's half hour passes while a box has the cursor, then with a sheet open, then with neither
+    old = "(()=>{const a=Date.now()-31*6e4;TOOLS_USE.last='till';TOOLS_USE.at=a;document.getElementById('topCard').dataset.at=a;tickRateAge()})()"
+    pg.focus('#home-item'); pg.evaluate(old)
+    ok(label(pg) == 'carry on' and pg.inner_text('#topWhy') == 'Used 31 min ago', 'with the cursor in a box, Carry on stays past its half hour')
+    pg.evaluate("document.activeElement.blur();TOOLS_USE.at=Date.now();openSheet('calendar')"); pg.evaluate(old)
+    ok(label(pg) == 'carry on', 'and under an open sheet')
+    pg.evaluate("closeSheet()"); pg.evaluate("tickRateAge()")
+    ok(label(pg) == 'your go-to' and pg.inner_text('#topWhy') == 'Used most in the last 2 weeks', 'with neither, the page moves on to Your go-to')
+    # using the Log card doesn't restart the time on another tool's card
+    pg.evaluate("go('till')"); pg.evaluate("go('home')")
+    pg.evaluate("document.getElementById('topCard').dataset.at=Date.now()-9*6e4;useTool('log');tickRateAge()")
+    ok(pg.get_attribute('#topCard', 'data-k') == 'till' and pg.inner_text('#topWhy') == 'Used 9 min ago', 'using the Log card doesn’t restart the Till’s time')
+    pg.context.close()
+
     # ── 4 · Counting over 14 days: Your go-to and Most used ──────────────
     pg = t.page(b)
     seed_tools(pg, {'v': 1, 'last': 'till', 'at': 1, 'days': {day(0): {'till': 2}, day(13): {'search': 5}, day(14): {'spending': 50}}})

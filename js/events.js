@@ -760,9 +760,8 @@ const ACT = {
   logItem: (el) => {
     const it = itemById(el.dataset.k);
     if (!it) return;
-    const b = browseOf(it),
-      cat = { transport: 'Transport', market: 'Groceries', essentials: 'Shopping', services: 'Other' }[b] || 'Food & drink';
-    F.edit = { item: b === 'food' || b === 'market' ? it.name : it.english, price: '', category: cat, date: localISO(), payment: 'Cash' };
+    const b = browseOf(it);
+    F.edit = { item: b === 'food' || b === 'market' ? it.name : it.english, price: '', category: catOf(it), date: localISO(), payment: 'Cash' };
     openSheet('edit', {}, !!U.sheet);
     setTimeout(() => {
       const p = $('edit-price');

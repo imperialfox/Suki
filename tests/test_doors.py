@@ -157,6 +157,17 @@ def run_q08(b, t):
     ok(pg.evaluate("U.tab") == 'convert', 'it opens Convert and refreshes the rate')
     pg.context.close()
 
+    # "Log what you paid" picks the item's own category: an entrance fee is Activities, not its chip's Other (Q42)
+    pg = t.page(b, data=data())
+    cats = {}
+    for k in ('intramuros', 'haircut', 'jeepney'):
+        pg.evaluate("k=>openSheet('item',{id:k})", k); pg.click('.sheet [data-a=logItem]')
+        pg.wait_for_function("U.sheet==='edit'&&!!document.getElementById('edit-category')")
+        cats[k] = pg.input_value('#edit-category')
+        pg.evaluate("U.stack=[];U.sheet=null;U.sd={};rerender()")
+    ok(cats == {'intramuros': 'Activities', 'haircut': 'Other', 'jeepney': 'Transport'}, f'Log what you paid: Intramuros is Activities, the others as before ({cats})')
+    pg.context.close()
+
     # iPad: the prices row in the details pane opens the item
     pg = t.page(b, w=1180, h=820, ua=None, data=data())
     pg.evaluate("go('spending')"); pg.wait_for_timeout(100)

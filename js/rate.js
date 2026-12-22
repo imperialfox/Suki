@@ -284,5 +284,10 @@ function showFixed() {
   if (ae && ae.matches && ae.matches('input,textarea,select')) return;
   rerender();
 }
-// coming back to the app: an iPhone may have missed the online event while Suki was in the background
-document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && fixRates());
+// coming back to the app: refresh a rate that went stale in the background, as launching does (Q42), and look up
+// estimated days again, as an iPhone may have missed the online event. Before the data is in, boot() does both
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !READY) return;
+  autoRate();
+  fixRates();
+});

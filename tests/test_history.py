@@ -301,7 +301,9 @@ def run(b, t):
     h1 = pg.locator('#app h1').bounding_box()
     sy = h1['y'] + h1['height'] / 2
     pg.mouse.move(20, sy); pg.mouse.down(); pg.mouse.move(60, sy, steps=4)
-    ok(pg.locator('#under').count() == 1 and 'translateX' in pg.evaluate("document.querySelector('body > .wrap').style.transform"), 'swiping right: the page follows the finger, with Convert underneath')
+    under = "(()=>{const m=document.querySelector('#under main');return m?[m.className,m.querySelector('h1').textContent]:null})()"
+    ok(pg.locator('#under').count() == 1 and 'translateX' in pg.evaluate("document.querySelector('body > .wrap').style.transform") and pg.evaluate(under) == ['tab-convert narrow', 'Convert'],
+       'swiping right: the page follows the finger, with Convert underneath')
     pg.mouse.move(50, sy, steps=2); pg.mouse.up(); pg.wait_for_timeout(80)
     ok(pg.evaluate("U.tab") == 'history' and pg.locator('#under').count() == 0, 'a short swipe springs back')
     pg.mouse.move(20, sy); pg.mouse.down(); pg.mouse.move(260, sy, steps=8); pg.mouse.up(); pg.wait_for_timeout(120)
@@ -312,6 +314,20 @@ def run(b, t):
     box = pg.locator('#hchart').bounding_box()
     pg.mouse.move(box['x'] + 10, box['y'] + 60); pg.mouse.down(); pg.mouse.move(box['x'] + 300, box['y'] + 60, steps=8); pg.mouse.up(); pg.wait_for_timeout(80)
     ok(pg.evaluate("U.tab") == 'history', 'dragging on the chart scrubs; it never swipes back')
+    # opened from Tools, Tools is underneath, the same as the page it lands on (Q42)
+    pg.evaluate("go('home')"); pg.click('.tgrid.all [data-v=history]'); pg.wait_for_function("U.tab==='history'")
+    pg.wait_for_timeout(80); pg.wait_for_function(SETTLED, timeout=15000)
+    pg.evaluate("TOOLS_USE.at-=5*6e4")  # five minutes on the page
+    h1 = pg.locator('#app h1').bounding_box()
+    sy = h1['y'] + h1['height'] / 2
+    pg.mouse.move(20, sy); pg.mouse.down(); pg.mouse.move(120, sy, steps=4)
+    u = pg.evaluate(under)
+    ok(u and u[0] == 'tab-home' and u[1].startswith('Tools'), f'opened from Tools, swiping back shows Tools underneath, full width ({u})')
+    t.shot(pg, 'swipe-over-tools')
+    tools = "s=>{const m=document.querySelector(s);return m.querySelector('.tools')?m.querySelector('.tools').innerText:''}"
+    was = pg.evaluate(tools, '#under main')
+    pg.mouse.move(260, sy, steps=6); pg.mouse.up(); pg.wait_for_function("U.tab!=='history'&&!document.querySelector('#under')")
+    ok(pg.evaluate("U.tab") == 'home' and was and pg.evaluate(tools, '#app') == was, 'and letting go lands on that same Tools page')
     pg.context.close()
 
     # with motion on: the push slides in over Convert (Q24); Reduce Motion fades it

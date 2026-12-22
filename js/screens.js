@@ -290,10 +290,10 @@ function rankedTools() {
   return TOOL_KEYS.filter((k) => n[k] > 0).sort((a, b) => n[b] - n[a] || TOOL_KEYS.indexOf(a) - TOOL_KEYS.indexOf(b));
 }
 const TOP_LABEL = { carry: 'Carry on', goto: 'Your go-to', start: 'Start here' };
-function topWhy(t) {
+function topWhy(t, at = TOOLS_USE.at) {
   if (t.mode === 'start') return 'Until you use a tool';
   if (t.mode === 'goto') return 'Used most in the last 2 weeks';
-  const m = Math.floor((Date.now() - TOOLS_USE.at) / 6e4);
+  const m = Math.floor((Date.now() - at) / 6e4);
   return m < 1 ? 'Used just now' : 'Used ' + m + ' min ago';
 }
 // how a tool was left, in one line; its own description when there's nothing to say
@@ -326,7 +326,7 @@ function topCard(t) {
   const tool = toolOf(t.k);
   return (
     hdr(TOP_LABEL[t.mode], '<span class="hint" id="topWhy">' + topWhy(t) + '</span>') +
-    '<div class="card topcard" id="topCard" data-k="' + t.k + '">' +
+    '<div class="card topcard" id="topCard" data-k="' + t.k + '"' + (t.mode === 'carry' ? ' data-at="' + TOOLS_USE.at + '"' : '') + '>' +
     '<button class="thead" data-a="openTool" data-v="' + t.k + '" aria-label="Open ' + tool.name + '">' + stile(tool.icon, tool.colour) + '<span class="tn">' + tool.name + '</span>' + ICON.chev + '</button>' +
     (t.k === 'convert' ? cardConv() : '<p class="tstate">' + esc(toolState(t.k)) + '</p>') +
     '</div>'
@@ -351,9 +351,10 @@ function cardConv() {
     '<button type="button" class="circ swap pk-press" data-a="swapConv" aria-label="Swap currencies"' + (r ? '' : ' disabled') + '>' + ICON.convert + '</button>' +
     '<div class="tbox out"><small>' + CONV_NAME[bottom] + '</small><output id="tconv-out" for="tconv-in" aria-live="polite">' + convOut() + '</output></div>' +
     '</div>' +
-    '<p class="tline" id="tconvLine">' + (r ? '£1 = ' + cash(r.value) + ' · ' + esc(rateAge(r)) : 'No rate yet. Open Convert to get today’s rate.') + '</p>'
+    '<p class="tline" id="tconvLine">' + (r ? esc(convLine(r)) : 'No rate yet. Open Convert to get today’s rate.') + '</p>'
   );
 }
+const convLine = (r) => '£1 = ' + cash(r.value) + ' · ' + rateAge(r);
 // long amounts take a smaller size, so both boxes stay whole at 375 pt
 // (very long ones stack the two boxes, so the answer is never cut off)
 const convSize = (a, b) => {
@@ -478,13 +479,33 @@ function rateCard() {
     '<b class="rv">£1 = ' + cash(r.value) + '</b><span class="ra" id="rateAge">' + esc(rateAge(r)) + '</span></span>' + ICON.chev + '</button>'
   );
 }
-// the age moves on while Home is open ("2 min ago" → "3 min ago"), in place, with no redraw
+// the times move on while Tools is open ("2 min ago" → "3 min ago"), in place, with no redraw: the rate card's, and
+// since Q42 the Convert card's rate line and Carry on's "Used … ago"
 function tickRateAge() {
   const c = $('rateCard'),
-    a = $('rateAge');
-  if (!c || !a || !D.rate) return;
-  a.textContent = rateAge(D.rate);
-  c.setAttribute('aria-label', rateLabel(D.rate));
+    a = $('rateAge'),
+    line = $('tconvLine');
+  if (D.rate && c && a) {
+    a.textContent = rateAge(D.rate);
+    c.setAttribute('aria-label', rateLabel(D.rate));
+  }
+  if (D.rate && line) line.textContent = convLine(D.rate);
+  tickCarry();
+}
+// Carry on's time goes by the tool on the card (data-at, when it was last used as drawn): using another tool on the
+// page, such as the Log card, doesn't restart it. Once its half hour is up the page redraws to its next top card,
+// but not under an open sheet or a box being typed in, like dayCheck()
+function tickCarry() {
+  const card = $('topCard'),
+    why = $('topWhy');
+  if (!card || !why || !card.dataset.at) return;
+  const k = card.dataset.k,
+    at = TOOLS_USE.last === k ? TOOLS_USE.at : +card.dataset.at;
+  why.textContent = topWhy({ k, mode: 'carry' }, at);
+  if (Date.now() - at < CARRY_MS || document.visibilityState === 'hidden') return;
+  const ae = document.activeElement;
+  if (U.sheet || (ae && ae.matches && ae.matches('input,textarea,select'))) return;
+  rerender();
 }
 setInterval(tickRateAge, 30000);
 document.addEventListener('visibilitychange', tickRateAge);

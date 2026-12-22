@@ -6,7 +6,7 @@ Smart add's "yesterday" and changing a date; the rate behind "In pounds then"; t
 backup; screenshots at 375 and 402 px, light and dark. Synthetic data only."""
 import os, json, tempfile
 import datetime as dt
-from harness import sample, RATE, READ, day, today, ecb_day
+from harness import sample, RATE, READ, day, today, ecb_day, rate_route
 
 GOT = "([id,r])=>{const p=D.purchases.find(x=>x.id===id);return !!p&&!p.rateEstimated&&p.rateAtPurchase===r}"
 
@@ -247,6 +247,30 @@ def run(b, t):
     pg.wait_for_function("D.purchases.find(p=>p.id==='k1').item==='Test k1 renamed'")
     e1 = pg.evaluate("D.purchases.find(p=>p.id==='k1')")
     ok(e1['rateAtPurchase'] == 80.25 and e1['rateDate'] == day(5) and e1['futureField'] == 'kept', 'an edit that keeps the date keeps the rate and every field')
+    pg.context.close()
+
+    # ── Q42 · Coming back to Suki refreshes a stale rate; a restore looks up its estimated days ──
+    wake = "document.dispatchEvent(new Event('visibilitychange'))"
+    pg = t.page(b)
+    pg.wait_for_function("!rateBusy")
+    rate_route(pg.context, value=75.5)  # today's rate has moved on since
+    pg.evaluate("D.rate.cachedAt=new Date(Date.now()-11*36e5).toISOString()"); pg.evaluate(wake)
+    ok(not pg.evaluate("rateBusy") and pg.evaluate("D.rate.value") == RATE, 'coming back with a rate 11 hours old leaves it alone')
+    pg.evaluate("D.rate.cachedAt=new Date(Date.now()-13*36e5).toISOString()"); pg.evaluate(wake)
+    try: pg.wait_for_function("!rateBusy&&D.rate.value===75.5", timeout=5000)
+    except Exception: pass
+    ok(pg.evaluate("D.rate.value") == 75.5 and '£1 = ₱75.50 · Updated just now' in pg.inner_text('#tconvLine'), 'coming back after 13 hours refreshes it, as launching does')
+    ok(pg.evaluate(READ, 'rate')['value'] == 75.5, 'and saves it')
+    pg.context.close()
+
+    pg = t.page(b, rate_opts={'days': {ecb_y: 79.5}})
+    est = p('r1', 795, yday, RATE, rateDate=today.isoformat(), rateSource='Frankfurter (ECB)', rateEstimated=True)
+    pg.evaluate("x=>openSheet('restore',{data:cleanData(x),skipped:0,when:''})", data([est]))
+    pg.evaluate("restoreYes()")
+    try: pg.wait_for_function(GOT, arg=['r1', 79.5], timeout=5000)
+    except Exception: pass
+    r1 = pg.evaluate(READ, 'purchases')[0]
+    ok(r1['id'] == 'r1' and r1['rateAtPurchase'] == 79.5 and 'rateEstimated' not in r1, 'a restored backup’s estimated purchase gets its day’s rate')
     pg.context.close()
 
     # ── 9 · Screenshots: 375 and 402 px, light and dark ──────────

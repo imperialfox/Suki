@@ -761,7 +761,8 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
 /* ===== Swipe back from anywhere on the page except the chart (the chart claims the finger first) ===== */
 let SB = null,
   sbEat = 0,
-  SB_GONE = false; // the page left by swiping, so go() doesn't slide Convert in again
+  SB_GONE = false; // the page left by swiping, so go() doesn't slide the page underneath in again
+// the page underneath is the one Back goes to: Tools or Convert (Q42; it was always Convert)
 function sbUnder() {
   let u = $('under');
   if (u) return u;
@@ -769,7 +770,9 @@ function sbUnder() {
   u.id = 'under';
   u.setAttribute('aria-hidden', 'true');
   u.inert = true;
-  u.innerHTML = '<div class="wrap"><header class="bar"><span class="side"></span><span class="mt"></span><span class="side r"></span></header><main class="tab-convert narrow">' + scrConvert() + '</main></div><div class="pdim"></div>';
+  // Rate history is in use until now, so Tools underneath says the same as the Tools it lands on
+  if (HIST_FROM === 'home') useTool('history', false);
+  u.innerHTML = '<div class="wrap"><header class="bar"><span class="side"></span><span class="mt"></span><span class="side r"></span></header><main class="tab-' + HIST_FROM + (NARROW[HIST_FROM] ? ' narrow' : '') + '">' + SCREENS[HIST_FROM]() + '</main></div><div class="pdim"></div>';
   u.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
   u.querySelectorAll('[data-a]').forEach((el) => el.removeAttribute('data-a'));
   document.body.appendChild(u);
@@ -813,7 +816,7 @@ document.addEventListener('pointermove', (e) => {
     w.style.transition = 'none';
     w.style.transform = 'translateX(' + SB.dx + 'px)';
   }
-  // Convert underneath moves a third and lifts its 10% dim as the page goes (Q24, the same as a tapped push)
+  // the page underneath moves a third and lifts its 10% dim as the page goes (Q24, the same as a tapped push)
   if (u && !MOTION.reduced()) {
     const k = Math.min(1, SB.dx / W),
       c = u.querySelector('.wrap'),

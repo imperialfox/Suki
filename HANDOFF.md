@@ -38,17 +38,3 @@ Findings: M09 (UX-01), M10 (UX-02), M11 (UX-03), the Erase gap in M19 (UX-06), i
 **Done when:** focus enters, stays in and returns for every sheet and alert; every text pair is at least 4.5:1 with Increase Contrast on; the full suite passes.
 **Checks:** the new tests, the full suite once.
 **For your iPhone:** VoiceOver on with a sheet open, swipe right: it stays in the sheet. Pinch on Home: it zooms. Turn on Increase Contrast: blue text is darker. Settings › Erase all data: the alert shows (tap Cancel).
-
-## Q46 · Docs: Archive Finished Handoffs
-**Render:** 22 Dec 2026, 22:53, Ivan: "render all of them and build them all in order 1 after another, ill let the coordinator spawn the right thread when appropriate" · scope as below, with the defaults written here · **Build:** go-ahead given in the same message, in order after Q45; not started
-For: Ivan · Builder: Claude · Repo: imperialfox/Suki · Needs: Q45 shipped. · Effort: Light.
-Notes: [Suki speed: findings and render plan](https://claude.ai/artifact/Uk82hWTYvEiNzADeUkUDjU). *Default if unanswered:* no wireframe or prototype, as nothing new appears on screen (as Q42, Q43).
-
-**Goal:** builds open a short handoff file.
-**Agreed:**
-1. Handoffs of shipped items move, word for word, to `HANDOFF_ARCHIVE.md`. `HANDOFF.md` keeps its opening lines and the work still to build, with a link to the archive.
-2. Documentation only: no app version.
-**Out of scope:** rewriting or shortening any handoff; `MAINTAINING.md`; the app.
-**Touches:** `HANDOFF.md`, `HANDOFF_ARCHIVE.md`, and links to them in `RENDER_QUEUE.md` and other docs.
-**Done when:** every handoff is in exactly one of the two files, unchanged, and every link works.
-**Checks:** compare the two files with the old one block by block; the documentation checks only.

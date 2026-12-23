@@ -3775,7 +3775,6 @@ html.motion-reduced #tip {
   border-radius: 4px 4px 0 0;
   overflow: hidden;
   transform-origin: bottom;
-  transition: opacity calc(var(--dur-fade) * var(--pk-speed));
 }
 .chart .bfill i {
   flex-basis: 0;

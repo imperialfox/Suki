@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.47 · 23 Dec 2026
+*Lighter sheets and charts (Q45)*
+
+**Sheets**
+- Opening or closing a sheet no longer redraws the page behind it, so it starts moving sooner. Saving, editing and deleting still bring the page up to date.
+
+**Charts**
+- Sliding along Spending's chart moves the highlight and leaves the chart alone, so it keeps up with your finger.
+- Rate history does nothing for a movement that stays on the same day.
+
+**Behind the scenes**
+- The tab bar is drawn again only when it changes.
+
+Screens: none
+
 ## 2.46 · 22 Dec 2026
 *Converter first (Q44)*
 

@@ -1053,8 +1053,12 @@ function spendChart(bs) {
   );
 }
 function spendSummary(list) {
+  const bs = buckets(list, period());
+  return spendHead(list, bs) + spendChart(bs);
+}
+// the figures above the chart, on their own so a picked bar changes them and leaves the chart alone (Q45)
+function spendHead(list, bs) {
   const per = period(),
-    bs = buckets(list, per),
     pick = U.bar != null && bs[U.bar] ? bs[U.bar] : null,
     total = pick ? pick.total : sum(list),
     lb = total ? poundsOf(pick ? list.filter((p) => p.date >= pick.from && p.date <= pick.to) : list) : null,
@@ -1074,8 +1078,7 @@ function spendSummary(list) {
     // the period's name is a door to the calendar on that month (Q10)
     '<button class="plabel cal" data-a="calFromSpend" aria-label="' + esc(pick ? barLabel(pick, bs.weekly) : per.label) + '. Open the calendar"><span class="pt">' + esc(pick ? barLabel(pick, bs.weekly) : per.label) + '</span>' + ICON.cal + '</button>' +
     (canBack ? '<button class="pstep" data-a="rangeStep" data-v="-1" aria-label="Later"' + (canFwd ? '' : ' disabled') + '>›</button>' : '') +
-    '<span class="avg">' + (avg ? cash(avg).replace(/\.\d\d$/, '') + ' a day' : plural(pick ? list.filter((p) => p.date >= pick.from && p.date <= pick.to).length : list.length, 'purchase')) + '</span></div>' +
-    spendChart(bs)
+    '<span class="avg">' + (avg ? cash(avg).replace(/\.\d\d$/, '') + ' a day' : plural(pick ? list.filter((p) => p.date >= pick.from && p.date <= pick.to).length : list.length, 'purchase')) + '</span></div>'
   );
 }
 // money by category for the period, biggest first: also the doors to filter the list

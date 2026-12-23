@@ -688,6 +688,8 @@ function hPick(e) {
   if (i > 0 && Math.abs(hT(pts[i - 1].d) - tt) < Math.abs(hT(pts[i].d) - tt)) i--;
   // a news day with no rate (a weekend) shows the rate before it
   if (snap && pts[i].d > snap.date && i > 0) i--;
+  // a movement that stays on the same day (and the same news dot) changes nothing (Q45)
+  if (HSCRUB.d === pts[i] && HSCRUB.ev === snap) return;
   HSCRUB.d = pts[i];
   HSCRUB.ev = snap;
   const h = $('hHead');

@@ -413,7 +413,7 @@ function smartChecked() {
   if (!p || !was) return;
   if (p.category !== was.category) learnWord(was, p.category);
   F.smart.over[i] = Object.assign({}, p, { said: was.said, saidAt: was.saidAt, flags: [], catFrom: p.category !== was.category ? 'learned' : was.catFrom === 'tie' || was.catFrom === 'guess' ? 'words' : was.catFrom, future: p.date > localISO(), priceFrom: null, locAuto: F.edit.locFrom === 'auto' });
-  closeSheet();
+  closeSheet(true);
 }
 
 /* ===== Typing in the preview ===== */

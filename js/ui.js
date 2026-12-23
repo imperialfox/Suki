@@ -14,7 +14,7 @@ function renderBar() {
   bar.classList.toggle('tabsmode', tabsMode);
   const T = $('barT');
   T.classList.toggle('tabs', tabsMode);
-  keepBars(T, () => (T.innerHTML = tabsMode ? topTabs() : esc(TAB_TITLE[U.tab])));
+  drawTabs(T, tabsMode ? topTabs() : esc(TAB_TITLE[U.tab]));
   $('barL').innerHTML =
     // on Mac Settings is a sidebar section, so it has no Back (Q24)
     U.tab === 'settings' && !MQ.wide.matches
@@ -45,22 +45,34 @@ const topTabs = () => '<nav class="toptabs pk-tabbar glass" aria-label="Tabs" ' 
 function renderSide() {
   const el = $('side');
   if (!MQ.wide.matches) {
-    el.innerHTML = '';
+    drawTabs(el, '');
     el.hidden = true;
     return;
   }
   el.hidden = false;
-  el.innerHTML =
+  drawTabs(
+    el,
     '<div class="sbt">Suki</div>' + tabButtons('sbi', true) +
-    '<div class="sbgap"></div><button class="sbi' + (U.tab === 'settings' || U.tab === 'help' ? ' on' : '') + '" data-a="tab" data-v="settings" aria-current="' + (U.tab === 'settings' ? 'page' : 'false') + '">' + ICON.gear + '<span>Settings</span></button>';
+    '<div class="sbgap"></div><button class="sbi' + (U.tab === 'settings' || U.tab === 'help' ? ' on' : '') + '" data-a="tab" data-v="settings" aria-current="' + (U.tab === 'settings' ? 'page' : 'false') + '">' + ICON.gear + '<span>Settings</span></button>'
+  );
 }
 function renderDock() {
   // the tab bar stays under a sheet's dim (Q27, shared default 6); iPad and Mac have none
-  if (MQ.reg.matches) {
-    $('dock').innerHTML = '';
-    return;
-  }
-  keepBars($('dock'), () => ($('dock').innerHTML = '<nav class="tabbar pk-tabbar glass" aria-label="Tabs" ' + barIdx() + '><span class="pk-tab-ind" aria-hidden="true"></span>' + tabButtons('pk-tab', true) + '</nav>'));
+  if (MQ.reg.matches) return drawTabs($('dock'), '');
+  drawTabs($('dock'), '<nav class="tabbar pk-tabbar glass" aria-label="Tabs" ' + barIdx() + '><span class="pk-tab-ind" aria-hidden="true"></span>' + tabButtons('pk-tab', true) + '</nav>');
+}
+// the tab bar, top tabs and sidebar are drawn again only when they'd change (Q45): when their markup differs from the
+// last drawing's, or the kit has since moved the highlight (a tap or drag that led nowhere), which a redraw puts right
+const tabsLit = (root) => {
+  const bar = root.querySelector('.pk-tabbar');
+  return [...root.querySelectorAll('button.on')].map((b) => b.dataset.v).join() + '|' + (bar ? bar.style.getPropertyValue('--pk-i').trim() : '');
+};
+const TABS_DRAWN = new WeakMap(); // root → { html, lit }
+function drawTabs(root, html) {
+  const was = TABS_DRAWN.get(root);
+  if (was && was.html === html && was.lit === tabsLit(root)) return;
+  keepBars(root, () => (root.innerHTML = html));
+  TABS_DRAWN.set(root, { html, lit: tabsLit(root) });
 }
 
 /* ===== Q28 Segmented controls and the tab bar: the parts kit's (parts 4 and 23, D04) =====
@@ -75,9 +87,10 @@ const barKey = (b) => b.id || (b.classList.contains('toptabs') ? 'toptabs' : 'ta
 function keepBars(root, draw) {
   const was = {},
     knob = (b) => b.querySelector(':scope > .pk-tab-ind, :scope > .pk-seg-ind');
-  if (root) root.querySelectorAll(BAR_SEL).forEach((b) => knob(b) && (was[barKey(b)] = getComputedStyle(knob(b)).translate));
+  // with motion off nothing slides, so nothing is measured (Q45)
+  if (!root || !Parts.motion.on()) return void draw();
+  root.querySelectorAll(BAR_SEL).forEach((b) => knob(b) && (was[barKey(b)] = getComputedStyle(knob(b)).translate));
   draw();
-  if (!root || !Parts.motion.on()) return;
   // the new knob starts where the old one was on screen (mid-slide too), then settles on its own spring
   root.querySelectorAll(BAR_SEL).forEach((b) => {
     const k = knob(b),
@@ -216,6 +229,7 @@ function render(keepScroll) {
   if (keepScroll) window.scrollTo(0, y);
   fadeScrollers();
   drawnDay = localISO();
+  drawnPane = paneKey();
   if (typeof tipsAfterRender === 'function') tipsAfterRender();
   // put the cursor back where it was, so a redraw while typing doesn't interrupt
   if (focusId && $(focusId) && !U.sheet) {
@@ -227,6 +241,27 @@ function render(keepScroll) {
   }
 }
 const rerender = () => render(true);
+/* ===== Only the sheet (Q45) =====
+   Opening or closing a sheet draws the sheet and leaves the page behind it alone. Whatever changes what the page shows
+   (a save, an edit, a delete) still redraws it: rerender(), or closeSheet(true). The page is also redrawn when it
+   would come out different anyway (pageStale()). */
+// the pane beside the list on iPad and Mac: what's picked in it, and Search's price note form
+const paneKey = () => (split() ? [U.tab, U.sel, U.item, U.tab === 'search' ? U.obsFor : ''].join('|') : '');
+let drawnPane = '';
+// a new day since the page was drawn, its pane has changed, or the Till has notes in the air or its drawer out, which
+// a redraw lands and shuts
+const pageStale = () => drawnDay !== localISO() || drawnPane !== paneKey() || (U.tab === 'till' && (flights.size > 0 || DR.open || DR.h > 0));
+function drawSheet() {
+  if (pageStale()) return rerender();
+  closeSwipes();
+  // the page's box or button lets go of the cursor, as it did when it was redrawn: the keyboard goes down, and Enter
+  // can't press what's under the sheet
+  const ae = document.activeElement;
+  if (ae && ['app', 'bar', 'dock', 'side'].some((k) => $(k).contains(ae))) ae.blur();
+  renderSheet();
+  $('layer').querySelectorAll('.scroller').forEach(fadeOne);
+  if (typeof tipsAfterRender === 'function') tipsAfterRender();
+}
 /* ===== Screen IDs (Q25) =====
    The register (register.js) gives every screen, sheet and overlay a permanent ID. render() ends with SCR.screen(),
    which stamps data-screen on #app and data-name on the named parts in #app, the bar, the dock and the sidebar;
@@ -283,6 +318,7 @@ const SCR = (() => {
   function screen() {
     const s = stamp($('app'), viewKey());
     name(s, [$('app'), $('bar'), $('dock'), $('side')]);
+    named('app');
     label();
   }
   // the overlay on top (Q27): the kit's alert, else the top sheet (the kit's on iPhone, Suki's own on iPad and Mac)
@@ -294,6 +330,7 @@ const SCR = (() => {
   function sheet() {
     const el = top();
     if (el) name(stamp(el, sheetKey()), [el]);
+    named('layer');
     label();
   }
   // something drawn outside render(): the toast, the tip, the launch screen
@@ -330,17 +367,37 @@ const SCR = (() => {
     el.textContent = $('app').dataset.screen + (sh && sh.dataset.screen ? ' · ' + sh.dataset.screen : '');
   }
   // parts drawn in place without a redraw (Search's results, the Till's change, Smart add's preview…) get their
-  // names too: one pass after each batch of changes
-  let pend = false;
+  // names too: one pass after each batch of changes, over the page or the sheet, whichever changed. What screen() and
+  // sheet() have just named isn't named again (Q45)
+  const changed = { app: false, layer: false };
+  let pend = false,
+    mo = null;
   const again = () => {
     pend = false;
-    const a = $('app');
-    if (a.dataset.screen) name(BY[viewKey()] || null, [a]);
-    const sh = top();
+    const a = $('app'),
+      sh = changed.layer ? top() : null;
+    if (changed.app && a.dataset.screen) name(BY[viewKey()] || null, [a]);
     if (sh) name(BY[sheetKey()] || null, [sh]);
+    changed.app = changed.layer = false;
   };
+  const noted = (recs) => recs.forEach((r) => (changed[$('app').contains(r.target) ? 'app' : 'layer'] = true));
+  const soon = () => {
+    if (pend || !(changed.app || changed.layer)) return;
+    pend = true;
+    queueMicrotask(again);
+  };
+  // 'app' or 'layer' has all its names: its changes so far are done with, the other's still wait their turn
+  function named(k) {
+    if (!mo) return;
+    noted(mo.takeRecords());
+    changed[k] = false;
+    soon();
+  }
   if (typeof MutationObserver === 'function') {
-    const mo = new MutationObserver(() => pend || ((pend = true), queueMicrotask(again)));
+    mo = new MutationObserver((recs) => {
+      noted(recs);
+      soon();
+    });
     ['app', 'layer'].forEach((k) => $(k) && mo.observe($(k), { childList: true, subtree: true }));
   }
   return { viewKey, sheetKey, id, screen, sheet, top, mark, label, idsOn, setIds, BY };
@@ -453,11 +510,12 @@ document.addEventListener('visibilitychange', dayCheck);
 
 /* ===== A row that scrolls sideways fades at the edge that has more to see ===== */
 function fadeScrollers(root) {
-  (root ? [root] : document.querySelectorAll('.scroller')).forEach((s) => {
-    const more = s.scrollWidth - s.clientWidth;
-    s.classList.toggle('fl', more > 2 && s.scrollLeft > 2);
-    s.classList.toggle('fr', more > 2 && s.scrollLeft < more - 2);
-  });
+  (root ? [root] : document.querySelectorAll('.scroller')).forEach(fadeOne);
+}
+function fadeOne(s) {
+  const more = s.scrollWidth - s.clientWidth;
+  s.classList.toggle('fl', more > 2 && s.scrollLeft > 2);
+  s.classList.toggle('fr', more > 2 && s.scrollLeft < more - 2);
 }
 document.addEventListener('scroll', (e) => e.target.classList && e.target.classList.contains('scroller') && fadeScrollers(e.target), { capture: true, passive: true });
 
@@ -474,9 +532,10 @@ function openSheet(name, sd, push) {
   } else if (!push) U.stack = [];
   U.sheet = name;
   U.sd = sd || {};
-  rerender();
+  drawSheet();
 }
-function closeSheet() {
+// page: what closed it also changed something the page shows (a save, a delete), so the page is redrawn too (Q45)
+function closeSheet(page) {
   const prev = U.stack.pop();
   if (prev) {
     U.sheet = prev.sheet;
@@ -487,7 +546,10 @@ function closeSheet() {
     U.sd = {};
   }
   if (!U.sheet) U.obsFor = null;
-  rerender();
+  if (page === true) return rerender();
+  drawSheet();
+  // Tools' times stood still under the sheet, and a Carry on whose half hour ran out moves on now
+  if (!U.sheet) tickRateAge();
 }
 // o.lock: a sheet that can only be left with its own buttons (no ✕, no tapping outside, no dragging down); o.tall, o.cls
 function sheetWrap(title, body, tools, label, o) {

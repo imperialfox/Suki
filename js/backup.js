@@ -81,7 +81,7 @@ async function saveBackup() {
   try {
     localStorage.setItem('suki:lastBackup', new Date().toISOString());
   } catch (e) {}
-  if (U.sheet === 'backup') closeSheet();
+  if (U.sheet === 'backup') closeSheet(true); // the page says when the last backup was
   else rerender();
   toast(r === 'shared' ? 'Backup saved' : 'Backup downloaded');
 }

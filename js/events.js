@@ -344,12 +344,24 @@ function chartPick(e) {
   U.bar = i;
   barChanged();
 }
+// the headline and the lit bar follow U.bar; the chart itself stays, so it keeps up with the finger (Q45)
+function headChanged(list) {
+  const s = $('spendSum'),
+    ch = $('chart');
+  if (!s) return;
+  if (!ch || ch.parentElement !== s) return void (s.innerHTML = spendSummary(list));
+  while (s.firstChild !== ch) s.firstChild.remove();
+  ch.insertAdjacentHTML('beforebegin', spendHead(list, buckets(list, period())));
+  // it answers at once: bars still arriving from a change of period stop there
+  ch.getAnimations({ subtree: true }).forEach((x) => x.cancel());
+  ch.classList.toggle('picking', U.bar != null);
+  ch.querySelectorAll('.col').forEach((c, i) => c.classList.toggle('on', i === U.bar));
+}
 // the headline and the list follow the picked bar together (Q10); the list fades back in so the change is seen
 function barChanged() {
   const list = spendingList(),
-    s = $('spendSum'),
     l = $('spendList');
-  if (s) s.innerHTML = spendSummary(list);
+  headChanged(list);
   if (!l) return;
   l.innerHTML = spendRows(list);
   MOTION.animate(l, [{ opacity: 0.35 }, { opacity: 1 }], { ms: 180, easing: 'ease-out' });
@@ -361,8 +373,7 @@ const KEEPS_BAR = '#spendSum, #layer, .sheet, #spendList .tiled, #spendList .mor
 // (the filter's ✕, Export as CSV under the list) doesn't jump away from under the finger
 let widenT = null;
 function widenListSoon() {
-  const s = $('spendSum');
-  if (s) s.innerHTML = spendSummary(spendingList());
+  headChanged(spendingList());
   const run = () => {
     clearTimeout(widenT);
     document.removeEventListener('click', later);
@@ -452,7 +463,7 @@ async function submitForm(form, el) {
       // a new date takes that day's rate (Q22); otherwise the rate stays and only the pounds follow the price
       if (moved) stampRate(old);
       else old.gbpAtPurchase = old.rateAtPurchase ? Math.round((old.price / old.rateAtPurchase) * 100) / 100 : null;
-      closeSheet();
+      closeSheet(true);
       toast('Changes saved');
       await save('purchases');
       if (moved) fixRates();
@@ -470,7 +481,7 @@ async function submitForm(form, el) {
       savedPop();
     } else {
       if (U.sd.fromTill) U.till = { bill: '', cash: '' };
-      closeSheet();
+      closeSheet(true);
     }
     // the new row settles into whatever list it lands in (Q11)
     rowsAfter(before);
@@ -619,7 +630,7 @@ const ACT = {
   welcomeGo: () => {
     OB = Object.assign(OB || { tips: true, seen: {} }, { welcome: true });
     obSave();
-    closeSheet();
+    closeSheet(true);
   },
   ahsGot: () => closeSheet(),
   ahsLater: () => {
@@ -713,6 +724,7 @@ const ACT = {
       return rerender();
     }
     U.obsFor = null;
+    showDot(); // the pane's strip behind the sheet lets go of its dot too
     openSheet('item', { id }, el.dataset.v === 'push');
   },
   obsForm: (el) => {
@@ -736,7 +748,7 @@ const ACT = {
     const at = D.observations.findIndex((o) => o.id === el.dataset.k),
       gone = D.observations[at];
     D.observations = D.observations.filter((o) => o.id !== el.dataset.k);
-    if (U.sheet === 'confirm') closeSheet();
+    if (U.sheet === 'confirm') closeSheet(true);
     else rerender();
     toast('Price note deleted', gone && (async () => {
       if (D.observations.some((o) => o.id === gone.id)) return;

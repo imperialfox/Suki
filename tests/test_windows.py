@@ -159,8 +159,9 @@ def delete_label(b, t):
         pg.click('#layer .pk-alert [data-a=no]')
         pg.evaluate("go('search')")
         pg.evaluate("ACT.delObs({dataset:{k:'o1'}})")
-        pg.wait_for_selector('#layer .pk-alert [data-a=yes]')
-        ok(pg.locator('#layer .pk-alert [data-a=yes]').inner_text().strip() == 'Delete', f'{w}: delete a price note: "Delete" too')
+        # the first alert stays in the page, unseen, for a moment after Cancel (30 ms with motion off)
+        pg.wait_for_selector('#layer .pk-alert:not(.pk-leaving) [data-a=yes]')
+        ok(pg.locator('#layer .pk-alert:not(.pk-leaving) [data-a=yes]').inner_text().strip() == 'Delete', f'{w}: delete a price note: "Delete" too')
         pg.context.close()
 
 

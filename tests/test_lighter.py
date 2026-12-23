@@ -39,7 +39,7 @@ def sheets(t, b, name, **kw):
         s = pg.evaluate("U.sheet")
         opened = pg.evaluate(KEPT)
         named = pg.evaluate("!!SCR.top()&&!!SCR.top().dataset.screen")
-        pg.evaluate("document.querySelector('#layer .pk-alert')?document.querySelector('#layer .pk-alert [data-a=no]').click():closeSheet()")
+        pg.evaluate("HOST.alertOpen()?document.querySelector('#layer .pk-alert:not(.pk-leaving) [data-a=no]').click():closeSheet()")
         pg.wait_for_function("U.sheet===null")
         ok(opened and named and (pg.evaluate(KEPT) or s == 'welcome'), f'{name}: {s} opens and closes over {tab} with the page left in place')
         d = pg.evaluate(SAME)

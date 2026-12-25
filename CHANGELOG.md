@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.47.1 · 25 Dec 2026
+*Leaves your other apps' offline copies alone (Q47)*
+
+**Offline**
+- When Suki updates, it clears only its own old offline copies. Before, it also deleted those of your other apps at the same web address, such as Lastlayer, so they wouldn't open without a connection until you'd opened them online again.
+
+Screens: none
+
 ## 2.47 · 23 Dec 2026
 *Lighter sheets and charts (Q45)*
 

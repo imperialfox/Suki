@@ -13,7 +13,7 @@
    - Other files (manifest.json) are fetched fresh, falling back to the saved copy.
    - Images rarely change, so they come from the saved copy.
    With no signal, or a network too slow to answer within 4 seconds, the saved copy is used. */
-const CACHE = 'suki-v8'; // older Suki caches (suki-shell-v1 to v7) are removed when this one takes over
+const CACHE = 'suki-v8'; // older Suki caches (suki-shell-v1 to v7) are removed when this one takes over; other apps on the same site keep theirs (Q47)
 const EXTRA = ['./manifest.json', './icon.svg', './icon-512.png', './apple-touch-icon.png'];
 const NET_TIMEOUT = 4000;
 const IMAGE = /\.(png|jpe?g|webp|gif|svg|ico)$/i;
@@ -29,7 +29,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('suki-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', e => {

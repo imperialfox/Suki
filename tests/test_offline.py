@@ -65,6 +65,16 @@ def run(b, t):
     pg.wait_for_timeout(800)  # let the offline copy finish saving
     ok('Ready' in pg.evaluate("SW_STATE"), 'Settings says it works offline')
 
+    # Q47: an update to the helper leaves other apps' saved copies on the same site alone, and clears Suki's own old ones
+    pg.evaluate("Promise.all(['lastlayer-v1','suki-shell-v7'].map(n=>caches.open(n))).then(()=>1)")
+    with open(os.path.join(tmp, 'sw.js'), 'a', encoding='utf-8') as f: f.write('\n// newer\n')
+    pg.evaluate("navigator.serviceWorker.ready.then(r=>r.update()).then(()=>1)")
+    for _ in range(60):  # asked now and then: asking every frame holds up the helper's own use of the caches
+        left = pg.evaluate("caches.keys()")
+        if 'suki-shell-v7' not in left: break
+        pg.wait_for_timeout(250)
+    ok('lastlayer-v1' in left and 'suki-v8' in left and 'suki-shell-v7' not in left, f'an update clears only Suki’s own old copies ({left})')
+
     offline(app)
     pg.reload(); ready(pg)
     ok('₱3,206.50' in pg.inner_text('#app'), 'with no connection, Suki still opens with your data')

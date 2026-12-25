@@ -53,12 +53,15 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 | Q44 | Launch: Converter First | Shipped · 2.46 | Light to medium | none (wireframe skipped by default: nothing new on screen) | Speed recon (22 Dec 2026), findings 1 and 4. After Q43 |
 | Q45 | Motion: Lighter Sheets and Charts | Shipped · 2.47 | Medium | none (wireframe skipped by default: nothing new on screen) | Speed recon (22 Dec 2026), findings 2 and 3; takes the Gemini audit check's P1 (cheap half), P2, P3 (chart) and P4. After Q44 |
 | Q46 | Docs: Archive Finished Handoffs | Shipped · no app version (commit `886708b`) | Light | none (wireframe skipped by default: nothing new on screen) | Speed recon (22 Dec 2026), finding 5. No app version. After Q45 |
+| Q47 | Fixes: Other Apps' Offline Copies | Shipped · 2.47.1 | Light | none (nothing new on screen) | Lastlayer fault hunt (25 Dec 2026), fault 18, Suki's half. Needs nothing |
 
 ## Release order
 
 Build top to bottom; each still needs its own **build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above.
 
 1. Q40 — kit 1.3.0, zoom and contrast; needs Q39 (shipped as 2.43) and parts kit 1.3.0 (its own Render, not yet given); from 3 Dec (Ivan, 6 Nov 2026)
+
+**Render:** 25 Dec 2026, 18:28 · Ivan: "yes", asked whether to do the small fix in Suki's repo next, so that Suki stops deleting Lastlayer's offline copy when it updates · scope: Q47 as written in HANDOFF_ARCHIVE.md, nothing else. **Build:** the same answer · shipped as 2.47.1.
 
 **Render:** 22 Dec 2026, 22:53 · Ivan: "render all of them and build them all in order 1 after another, ill let the coordinator spawn the right thread when appropriate" · scope: Q44, Q45 and Q46, the three phases of the speed plan ([findings and plan](https://claude.ai/artifact/Uk82hWTYvEiNzADeUkUDjU), 22 Dec 2026), exactly as written in HANDOFF.md, with its default: wireframe and prototype skipped, as nothing new appears on screen. **Build:** the same message gives the go-ahead to build Q42, Q43, Q44, Q45 and Q46 in that order, one at a time, each in its own thread and only once the one before has shipped. Q40 moves behind them, as it still waits for parts kit 1.3.0's own Render.
 

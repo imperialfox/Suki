@@ -1045,3 +1045,14 @@ Notes: [Suki speed: findings and render plan](https://claude.ai/artifact/Uk82hWT
 **Checks:** compare the two files with the old one block by block; the documentation checks only.
 
 **Debrief (no app version):** The default was used: no wireframe or prototype. **1:** 45 of the 48 blocks moved to `HANDOFF_ARCHIVE.md` in their old order, and this one followed when it shipped, so 46 are there. `HANDOFF.md` keeps Q40 and the "Q31 to Q40 · shared" block it needs; it went from 205 KB to about 4 KB. **2:** the app, tests and `MAINTAINING.md` are untouched. **Decided within scope:** the shared block stays whole in `HANDOFF.md` until Q40 ships, and the archive's opening lines say where it is; past approvals in `RENDER_QUEUE.md` still say "as written in HANDOFF.md", with a note by the links that shipped ones are in the archive. **Checked:** compared with the old file block by block: every block is in exactly one of the two files, unchanged (this one gained only its Build stamp and this Debrief), and every link between the docs works. **For your iPhone:** nothing; no screen changed. **Left for later:** nothing. Receipt: Q46 · Light → n/a · about 15 steps · tokens not available (this project thread has no usage report) · no full test run (documentation only).
+
+## Q47 · Fixes: Other Apps' Offline Copies
+**Render:** 25 Dec 2026, 18:28, Ivan: "yes", asked whether to do this fix next · scope as below · **Build:** the same answer · shipped as 2.47.1 (the version before is ec0f110)
+For: Ivan · Builder: Claude · Repo: imperialfox/Suki · Needs: nothing. · Effort: Light.
+
+**Goal:** Lastlayer, and any other app at the same web address, still opens offline after Suki updates.
+**Agreed:** `sw.js`, on taking over, deletes only caches whose name starts `suki-`, other than its own current one.
+**Out of scope:** anything else in `sw.js`; the app.
+**Done when:** a test fails on 2.47 and passes on this version; the full suite passes.
+
+**Debrief (2.47.1):** One line in `sw.js`. All Suki's cache names, old ones too, start `suki-`, so they're still cleared. `test_offline.py` puts another app's cache beside an old Suki one and updates the helper: on 2.47 both went, now only Suki's does. Lastlayer had the same fault and fixed its half in 0.10.1. **For your iPhone:** nothing to see; open Suki once online to get it.

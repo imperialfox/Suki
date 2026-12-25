@@ -4,6 +4,7 @@ What each build cost, newest first, so the effort guessed at Render can be check
 
 | Date | Item | Version | Guess | Real | Steps | Written | Re-read | Full test runs | Biggest share |
 |---|---|---|---|---|---|---|---|---|---|
+| 25 Dec 2026 | Q47 | 2.47.1 | Light | n/a (no usage report in this session) | ~10 | n/a | n/a | 1 | n/a |
 | 23 Dec 2026 | Q46 | none (docs only) | Light | n/a (no usage report in this session) | ~15 | n/a | n/a | 0 | n/a |
 | 23 Dec 2026 | Q45 | 2.47 | Medium | n/a (no usage report in this session) | ~35 | n/a | n/a | 1 | n/a |
 | 22 Dec 2026 | Q44 | 2.46 | Light to medium | n/a (no usage report in this session) | ~25 | n/a | n/a | 1 | n/a |

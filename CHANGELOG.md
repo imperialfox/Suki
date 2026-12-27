@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.51.1 · 27 Dec 2026
+*Clearer tab names and hints in dark mode (Q40)*
+
+**Put right**
+- With Increase Contrast on in dark mode, the tab bar is solid, so the picked tab's name stays easy to read whatever scrolls under it. The grey hints in empty boxes are a little lighter too.
+
+Screens: none
+
 ## 2.51 · 27 Dec 2026
 *Zoom, stronger contrast and VoiceOver (Q40)*
 

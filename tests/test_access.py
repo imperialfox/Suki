@@ -192,6 +192,8 @@ LINES = """root=>{const out=[],R=root==='sheet'?SCR.top():document.body;
   if(o<0.05||!col(c,1)[3]||el.closest('[disabled],[aria-disabled=true],[aria-hidden=true],.sr,#scrid'))return;
   // a line only partly in view (scrolled under the edge of its sheet or column) is read once it's scrolled in
   for(let e=el.parentElement;e;e=e.parentElement){const oy=getComputedStyle(e).overflowY;if(oy!=='auto'&&oy!=='scroll'&&oy!=='hidden')continue;const q=e.getBoundingClientRect();if(r.top<q.top||r.bottom>q.bottom)return}
+  // so is one half under the floating tab bar's rim
+  const bar=document.querySelector('.pk-tabbar'),q=bar&&!bar.contains(el)&&bar.getBoundingClientRect();if(q&&q.width&&r.bottom>q.top&&r.top<q.bottom&&r.right>q.left&&r.left<q.right)return;
   const at=document.elementsFromPoint(r.left+r.width/2,r.top+r.height/2);const top=at[0];
   if(!top||!(el===top||el.contains(top)||top.contains(el)))return;
   out.push({x:r.left,y:r.top,w:r.width,h:r.height,c:col(c,o),t:txt.trim().slice(0,28),el:(el.closest('[class]')||el).getAttribute('class')||el.tagName})};

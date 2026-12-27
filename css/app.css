@@ -305,15 +305,15 @@
     --on-accent: #000000; /* white on this blue is only 2.8:1 */
     --on-danger: #000000;
     --fg2: #b4b4bb;
-    --fg3: #98989f;
+    --fg3: #a0a0a7;
     --hl: rgba(64, 156, 255, 0.14);
     --sys-blue: #409cff;
     --sys-red: #ff6961;
     --tint-1-ink: var(--fg);
     --tint-3: #a6d3ff;
-    --glass: rgba(28, 28, 30, 0.97);
+    --glass: #1c1c1e; /* solid: anything bright passing under the bar would grey the picked tab’s blue */
     --spec: rgba(255, 255, 255, 0.05);
-    --pk-rest: rgba(255, 255, 255, 0.07); /* the picked tab's highlight, so its blue reads on it */
+    --pk-rest: rgba(255, 255, 255, 0.05); /* the picked tab's highlight, so its blue reads on it */
     --glass-strong: rgba(36, 36, 40, 0.97);
   }
 }

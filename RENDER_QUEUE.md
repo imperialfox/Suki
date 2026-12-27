@@ -56,12 +56,16 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 | Q47 | Fixes: Other Apps' Offline Copies | Shipped · 2.47.1 | Light | none (nothing new on screen) | Lastlayer fault hunt (25 Dec 2026), fault 18, Suki's half. Needs nothing |
 | Q48 | Interface: Plain Wording | Shipped · 2.48 | Light to medium | none (skipped by Ivan: he approved the before and after list) | Unslop pass on 2.47.1's wording (27 Dec 2026): 41 lines, four of them mistakes. List in the project doc `q48_interface_plain-wording_spec.md`. Needs nothing; can go before Q40 |
 | Q49 | Quick Till: Moving Paper and Real Coins | Shipped · 2.49 | Medium to heavy | [Till paper and coins](https://claude.ai/artifact/UVUkqMuTBi7Akgeii7H9y8) (version 1798378346-bf7a) | Graphical fidelity findings on 2.47.1 (27 Dec 2026), 1 and 3. Notes under a clip that move, worn coins, slim weave buttons, a weighted shut, a page that stays still, a new overflowing till and smoothness. iPad's note buttons fixed at Build. Needs nothing |
+| Q50 | Layout: Mac and iPad Pages and Sidebar | Approved — awaiting Build | Heavy | [Suki on Mac and iPad](https://claude.ai/artifact/5GQBwgxuZvjjkLGLBzz3x1) (version 1798386896-a06a) | Ivan's own ask (27 Dec 2026). Tools, Quick Till, Search, Spending and Convert in two equal columns, a plain sidebar with Recent under Search, and the six tools as coloured widgets. iPhone unchanged. Needs nothing |
 
 ## Release order
 
 Build top to bottom; each still needs its own **build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above.
 
 1. Q40 — kit 1.3.0, zoom and contrast; needs Q39 (shipped as 2.43) and parts kit 1.3.0 (its own Render, not yet given); from 3 Dec (Ivan, 6 Nov 2026)
+2. Q50 — the Mac and iPad layouts, plain sidebar and tool widgets; needs nothing (Ivan, 27 Dec 2026)
+
+**Render:** 27 Dec 2026, 15:55 · Ivan: "fantastic, thats how i want it, render" · scope: Q50, the prototype [Suki on Mac and iPad](https://claude.ai/artifact/5GQBwgxuZvjjkLGLBzz3x1), version 1798386896-a06a, with the tool widgets on the Mac as well as the iPad, exactly as written in HANDOFF.md, with its defaults. iPhone's layout isn't part of it. Builds only when Ivan says build for it.
 
 **Render:** 27 Dec 2026, 13:35 · Ivan: "feels good, im happy with that, render it" · scope: Q49, the prototype [Till paper and coins](https://claude.ai/artifact/UVUkqMuTBi7Akgeii7H9y8), version 1798378346-bf7a, with paper movement on Subtle and closing with weight, exactly as written in HANDOFF_ARCHIVE.md. **Build:** 27 Dec 2026, 13:38, Ivan: "build all thats rendered, dont wait for me" (after Q48) · shipped as 2.49.
 

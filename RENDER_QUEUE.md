@@ -46,7 +46,7 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 | Q37 | Prices: Expansion, Stage 1 | Shipped · 2.39 | Medium | none (wireframe skipped by Ivan) | Cross-audit M07 stage 1. After Q36 |
 | Q38 | Prices: Expansion, Stage 2 and Clean-up | Shipped · 2.40 | Medium | none (wireframe skipped by Ivan) | Cross-audit M07 stage 2, M13. After Q37 |
 | Q39 | Interface: Spacing and Type Names | Shipped · 2.43 | Medium | none | Cross-audit M18. No visual change. After Q30, from 3 Dec |
-| Q40 | Interface: Kit 1.3.0, Zoom and Contrast | Approved — awaiting Build | Light to medium | the Parts gallery | Cross-audit M09, M10, M11, Erase gap (ideas list 15). Needs Q39 and parts kit 1.3.0 (its own Render). From 3 Dec |
+| Q40 | Interface: Kit 1.6.0, Zoom and Contrast | Approved — awaiting Build | Light to medium | [Parts kit 1.6](https://claude.ai/artifact/562kis6bavSwzD8VerdBnm) (version 1798043744-7837) | Cross-audit M09, M10, M11, Erase gap (ideas list 15). Was "Kit 1.3.0, Zoom and Contrast". Needs Q39 (shipped) and parts kit 1.6.0 (Rendered 27 Dec 2026, not built yet) |
 | Q41 | Home: Tools Page and Fast Launch | Shipped · 2.42 | Medium | [Tools page prototype](https://claude.ai/artifact/1ZMDWgHkDjZtBuJacMkDrH) (v1, version 1796465779-95f9, on prototype kit 1.1.0) | Home becomes Tools (SK-001), with Carry on, Most used and All tools; the saved copy opens first and the launch screen has no minimum. Needs nothing; can go before Q39 and Q40 |
 | Q42 | Fixes: Things You'd Notice | Shipped · 2.44 | Light | none (wireframe skipped by default: nothing new on screen) | Gemini audit check (21 Dec 2026), B7, B2, B6, B3. Needs nothing; can go before Q39 and Q40 |
 | Q43 | Fixes: Safety Nets | Shipped · 2.45 | Light | none (wireframe skipped by default: nothing new on screen) | Gemini audit check (21 Dec 2026), B1, B4, B8 and ideas list 24. After Q42 |
@@ -62,7 +62,9 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 
 Build top to bottom; each still needs its own **build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above.
 
-1. Q40 — kit 1.3.0, zoom and contrast; needs Q39 (shipped as 2.43) and parts kit 1.3.0 (its own Render, not yet given); from 3 Dec (Ivan, 6 Nov 2026)
+1. Q40 — kit 1.6.0, zoom and contrast; needs Q39 (shipped as 2.43) and parts kit 1.6.0 (Rendered, not built yet) (Ivan, 27 Dec 2026)
+
+**Render:** 27 Dec 2026, 18:51 · Ivan: "okay render it and build" · scope: Q40 updated from parts kit 1.3.0 to 1.6.0, exactly as written in HANDOFF.md, with its defaults (the tab bar stays as it is, S11; Export a backup first ends back in Settings). Parts kit 1.6.0 itself is Rendered by the same message, in `imperialfox/parts-kit`. **Build:** asked for in the same message, the kit first, then Q40 in its own thread once the kit has shipped.
 
 **Render:** 27 Dec 2026, 15:55 · Ivan: "fantastic, thats how i want it, render" · scope: Q50, the prototype [Suki on Mac and iPad](https://claude.ai/artifact/5GQBwgxuZvjjkLGLBzz3x1), version 1798386896-a06a, with the tool widgets on the Mac as well as the iPad, exactly as written in HANDOFF_ARCHIVE.md, with its defaults. iPhone's layout isn't part of it. **Build:** 27 Dec 2026, 15:56, Ivan: "build all thats set for render, dont wait for me" · shipped as 2.50.
 
@@ -155,7 +157,7 @@ Sorted by priority, highest first: what's broken or helps on the trip (7 Nov –
 12. Smart add: the prototype's "Try" example chips were left out of Q14 (they'd put made-up purchases a tap from his real log). They could come back as examples that only fill the box with a clearly made-up line, or as a Help section.
 13. Smart add: the flip (the card turning over on its middle) was prototyped beside the fade; the fade was kept. Kept here for the record.
 14. Rate history, later (from its Recon, 2 Nov 2026): compare two dates with two fingers, as in Stocks (medium); your real rate against the reference, noted when changing money (medium); copy a summary for family (light).
-15. Moved to Q40 (6 Nov 2026): pin the kit version whose sheets that fit their content rise from below, then drop `HOST.rise()`. The kit fix itself is part of parts kit 1.3.0, its own Render.
+15. Moved to Q40 (6 Nov 2026): pin the kit version whose sheets that fit their content rise from below, then drop `HOST.rise()`. The kit fix itself is part of parts kit 1.6.0, its own Render (27 Dec 2026).
 16. Chips: take the kit's accent for a picked chip (part 18) instead of Suki's ink (added 5 Nov 2026, Q28's build). Q28 kept the ink so chips look the same at rest; the kit's way would make Search's and Spending's picked chip blue. Polish only.
 17. Prices: each row's unit should match its item's (added 11 Nov 2026, Q35's build). Q35's check makes one item's rows agree with each other, not with the item: Bear Brand powdered milk (a 135 g pack) shows as ₱50 "per litre/carton", and the 13 dishes' rows say "per plate" under "per serving". The data test could check each row against the item's unit too. Fits with Q37 or Q38.
 18. Prices: a cooked rice item ("kanin", per cup or plate) so "kanin" finds a price again (added 11 Nov 2026, Q36's build, its default 3). Fits with Q37 or Q38.

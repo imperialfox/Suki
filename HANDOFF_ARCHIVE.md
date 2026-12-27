@@ -1075,3 +1075,35 @@ Detailed findings: the Suki project note `q48_interface_plain-wording_spec.md`, 
 **For your iPhone:** Settings, Rate history and Calendar: the new lines read well and none looks cramped.
 
 **Debrief (2.48):** All 41 lines are in as suggested, with the app's own counts, plurals and curly quotes. Row 16 uses its default: "this" for one purchase, "these" for several. **Decided within scope:** three of the longer lines were cut short in Settings at 375 px (Export a backup, Erase all data, Towns for Location), so those rows now wrap onto a second line with the `.wrap` style Last rate check already used. "Suki doesn't save these prices" stays a heading, so it has no full stop. **Tests:** the word-for-word checks now look for the new lines. The full suite passed, 2,069 of 2,069 in Chromium, and the changed screens were looked at at 375 px in light and dark. **Left for later, to ask Ivan:** the Export sheet's ready message still leaves out the learned words, and Rate history's no-signal line still says "Connect once to load the history since…" while the empty page now says "Go online once"; neither was on the list. **For your iPhone:** Settings, Rate history and Calendar: the new lines read well and none looks cramped.
+
+## Q49 · Quick Till: Moving Paper and Real Coins
+**Render:** 27 Dec 2026, 13:35, Ivan: "feels good, im happy with that, render it" · scope as below · **Build:** 27 Dec 2026, 13:38, Ivan: "build all thats rendered, dont wait for me" · shipped as 2.49 (the version before is 284ae7a)
+For: Ivan · Builder: Claude · Repo: imperialfox/Suki, from 2.47.1 · Needs: nothing. · Effort: Medium to heavy.
+Prototype: [Till paper and coins](https://claude.ai/artifact/UVUkqMuTBi7Akgeii7H9y8), version 1798378346-bf7a: the real 2.47.1 app with the new drawer on top. Its sources, the picture makers and the checks are in the Suki project files, `graphical-fidelity/moving-paper-prototype/` (`paper.js` holds every number).
+
+**Goal:** the till's money looks and moves like real paper and metal, the page stays still when the drawer opens and shuts, and nothing hitches.
+**Agreed:**
+1. **Notes:** well-used paper under a brushed steel clip. They bend and settle with the drawer's speed and stops, and new cash drops onto the pile. Movement is Subtle (amount 0.5). Replaces the notes' and coins' `drawerJiggle` (Q20).
+2. **Coins:** worn, dull metal, in the drawer and in the change row.
+3. **Note buttons:** the slim weave (H2). The 20 keeps its clean shine and bronze ring, because it's a coin, not a note.
+4. **Shutting has weight:** a steady 1,250 pt/s² push from 80 pt/s or the finger's own speed, landing with the cash box's knock. It can be caught mid-way. Replaces the 0.35 s shut; opening is unchanged.
+5. **The page stays still:** opening moves nothing below the drawer's own area and never makes the page taller. The tray, handle and buttons move by transform; the change amount slides down to where the little notes were, and they fade while the drawer is open.
+6. **Overflowing, from ₱50,000:** loose, angled notes, a thicker stack, mounded coins and one rolled out of its cup. Shut, real note ends show under the cash box instead of the flat strips (`#tillPeek`).
+7. **Smoothness:** no layout work per frame, nothing drawn while hidden or settled, and typing only touches the change pieces that differ (`renderCash` re-adds them all today).
+8. Reduce Motion: no paper or coin movement, only the fades. Dark mode matches light.
+**Out of scope:** opening's spring, the fullness curve (`drawerLevels`), the note flights and their setting, wording (Q48), the Mac and iPad layouts, and the other fidelity findings.
+**Touches:** `js/gestures.js`, `js/events.js`, `js/screens.js`, `css/app.css`, a new file for the paper, two pictures (about 220 KB together), `index.html` and `sw.js` (both saved for offline), the drawer tests, the element sheet, MAINTAINING.md (Q18 to Q21).
+**Risks:** the prototype's note buttons stretch on iPad, so fix and show that. The two-finger haul and the maker's mark (Q21) must still work in the fixed 266 pt opening. A change row that wraps onto more lines still moves Log this bill. `zoom` keeps the tilted drawer sharp in Chromium only; Safari is unchecked. The pictures mustn't slow the start (Q44).
+**Done when:** it matches the prototype at 375 and 402 px in light and dark; the page's height and Log this bill don't move between shut and open; no page errors; it works offline; button labels still read aloud; the full suite passes.
+**Checks:** the changed test files while building, frame timing on a slowed browser against 2.47.1, the full suite once.
+**For your iPhone:** open and shut the drawer slowly, then flick it: the notes shift a little and nothing below jumps. Type 60000: the till overflows, and shut, note ends show. The notes and coins look sharp, and typing stays quick.
+
+**Debrief (2.49):** Built from the prototype's sources, with its numbers unchanged. The money lives in a new `js/paper.js`; the drawer is a fixed window moved by transforms. **Decided within scope:**
+- The change row's note patterns are a third small picture (24 KB), so the three come to 250 KB. They load after the launch, and plain money shows without them.
+- The 5¢ and 1¢ coins keep a number you can read.
+- On a slow device the money is drawn less often, so the drawer itself keeps moving smoothly.
+- Every shut now lands with a knock, gentle from a tap and harder from a flick. Before, only a hard shut did.
+- iPad's note buttons repeat the weave instead of stretching it.
+- The prototype's page also held other fidelity fixes (the Tools tiles, chevrons, sheet colour); they aren't in Q49, so they were left out.
+
+**Tests:** `test_drawer.py`, `test_drawerfill.py` and `test_haul.py` describe the new drawer, including the page's height and Log this bill staying put on every frame, and `test_offline.py` checks the pictures with no connection. The screens were compared with the prototype at 375 and 402 px, light and dark, and looked at on iPad. On a browser slowed 4×, opening and shutting stay close to 2.48's speed, typing is much quicker, and the change from ₱5,000 to an overflowing till is a little slower. **Not checked:** how smooth and how sharp it is on a real iPhone. **For your iPhone:** open and shut the drawer slowly, then flick it: the notes shift a little and nothing below jumps. Type 60000: the till overflows, and shut, note ends show. The notes and coins look sharp, and typing stays quick.

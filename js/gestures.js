@@ -253,21 +253,24 @@ document.addEventListener('touchcancel', sheetDragEnd);
 /* ===== The till drawer (Q19) =====
    An Easter egg: nothing points to it, there's no tip and it isn't in Help. Pull the cash box (or the slot line under
    it) down and let go: it settles at whichever end it would coast to. Swipe up to shut it; once it's shut, the rest of
-   the same swipe scrolls the page, and a flick glides on. Shut hard, it knocks the counter: only the cash box nudges up.
+   the same swipe scrolls the page, and a flick glides on. It lands with a knock: only the cash box nudges up.
    The iOS way, as Ivan chose in the note press prototype (1 Nov 2026, "the ios way is great"):
    - It follows the finger exactly, can be caught mid-movement, and stretches past open with iOS's rubber band.
    - Open or shut is decided by where it would coast to (MOTION.project, deceleration 0.99): past halfway, it opens.
    - The swipe's speed is read over its last tenth of a second, up to the moment of release.
    - Springs are a length and a bounce (MOTION.iosSpring): opening 0.45 s, with bounce only from a flick (up to 0.15;
-     a tap, Space, Enter or VoiceOver opens with none); shutting 0.35 s with none, cut off at shut.
+     a tap, Space, Enter or VoiceOver opens with none). Shutting is a push with weight, not a spring (Q49).
    A tap still types: only a drag past 6 pt is the drawer's. Sideways, or after holding still in the box, the drag is
    left to the text (selecting, moving the cursor: 2.24.1). It starts shut every time: a redraw shuts it (drawerReset,
    from render()), and so does typing in either box. iPhone upright, iPad and Mac only; on its side there's no drawer.
    Reduce Motion: a 0.2 s fade, no spring and no knock. The page's glide stays.
-   Q20 fills it (screens.js drawerFill, events.js fillDrawer) and makes the contents jiggle; Q21 adds the two-finger haul
-   (below drawerEnd). */
+   Q20 fills it (screens.js drawerCounts, events.js fillDrawer), Q21 adds the two-finger haul (below drawerEnd), and Q49
+   makes its notes and coins move like the real thing (paper.js) and keeps the page still. */
 const DRAWER = {
   open: 106, // pt, open height
+  room: 266, // pt, the fixed window it slides in: open, the whole haul and the stretch (app.css .dws, .tray)
+  ebDown: 94, // pt the change's label moves down as it opens, and figDown its amount
+  figDown: 85,
   claim: 6, // pt a drag must travel before it's the drawer's
   hold: 500, // ms held still in the cash box before a drag is left to the text cursor
   window: 100, // ms of the swipe its speed is read over
@@ -276,9 +279,9 @@ const DRAWER = {
   openFor: 0.45, // s, the opening spring
   flickBounce: 0.15, // the most bounce a flick gives it
   bouncePer: 8000, // pt/s of flick per 1 of bounce
-  shutFor: 0.35, // s, the shutting spring (no bounce)
+  push: 1250, // pt/s², the steady push that shuts it (Q49)
+  pushFrom: 80, // pt/s it starts from, or the finger's own speed
   stretch: 40, // pt, the most it stretches past open
-  knockAt: 0.3, // how hard a shut must be to knock (speed ÷ 1000 pt/s)
   knockFast: 600, // pt/s, swiped shut on the way into a scroll
   knockFull: 1500, // pt/s, the hardest knock
   knockMs: 200,
@@ -293,26 +296,33 @@ const DRAWER = {
 const DR = { h: 0, open: false, drag: null, raf: 0, glide: 0, hide: 0, eat: false, fade: null, rest: DRAWER.open, haul: null };
 const drawerOK = () => U.tab === 'till' && !U.sheet && !(MQ.land.matches && !MQ.reg.matches) && !!$('tillDrawer');
 const drawerBox = () => document.querySelector('#app .cashbox');
+/* v pt open. The page stays still (Q49): the drawer has a fixed window to slide in (app.css .dws), and only transforms and
+   fades change. The tray, its handle and the note buttons slide down together; the change's amount moves down into the
+   place of its little notes, which fade while the drawer is out. So nothing is laid out again and nothing below jumps. */
 function drawerSet(v) {
-  DR.h = v;
-  const d = $('tillDrawer'),
+  const from = DR.h,
+    out = (DR.h = Math.max(0, v)),
+    p = Math.min(1, out / DRAWER.open),
+    d = $('tillDrawer'),
     c = drawerBox();
-  if (d) d.style.height = Math.max(0, v).toFixed(2) + 'px';
-  if (c) c.style.setProperty('--open', Math.min(1, Math.max(0, v) / DRAWER.open).toFixed(3));
+  if (!d) return;
+  const put = (el, k, s) => {
+      if (el) el.style[k] = s;
+    },
+    slide = out ? 'translateY(' + out.toFixed(2) + 'px)' : '',
+    gone = out ? Math.max(0, 1 - p * 2.4).toFixed(3) : '';
+  put($('tillTray'), 'transform', out ? 'translateY(' + (out - DRAWER.room).toFixed(2) + 'px) rotateX(26deg)' : '');
+  put($('tillShade'), 'opacity', out ? Math.min(1, out / 24).toFixed(2) : '');
+  put($('tillHdl'), 'transform', slide);
+  put(document.querySelector('#app .denoms'), 'transform', slide);
+  put($('tillEb'), 'transform', out ? 'translateY(' + (p * DRAWER.ebDown).toFixed(2) + 'px)' : '');
+  put($('tillFig'), 'transform', out ? 'translateY(' + (p * DRAWER.figDown).toFixed(2) + 'px) scale(' + (1 - p * 0.18).toFixed(4) + ')' : '');
+  put($('cashRow'), 'opacity', gone);
+  put($('tillSmall'), 'opacity', gone);
+  if (d.classList.contains('out') !== out > 0) d.classList.toggle('out', out > 0);
+  if (c && c.shade !== p.toFixed(2)) c.style.setProperty('--open', (c.shade = p.toFixed(2)));
   drawerPeek();
-}
-// the contents feel the drawer move (Q20, open and shut only): coins lag a frame and settle, and the notes sway about
-// 1.6° and right themselves, each on top of where it stands. Motion on only: Reduce Motion has no jiggle
-function drawerJiggle(dir) {
-  if (!MOTION.on()) return;
-  document.querySelectorAll('#tillTray .tcup i:not(.going)').forEach((c, i) => {
-    const base = c.style.transform && c.style.transform !== 'none' ? c.style.transform : '';
-    MOTION.animate(c, [{ transform: (base + ' translateY(' + (dir * 1.6).toFixed(1) + 'px)').trim() }, { transform: base || 'none' }], { spring: 'ripple', delay: 16 + (i % 3) * 12 });
-  });
-  document.querySelectorAll('#tillTray .tslot i:not(.going)').forEach((n, i) => {
-    const base = n.style.transform && n.style.transform !== 'none' ? n.style.transform : '';
-    MOTION.animate(n, [{ transform: (base + ' rotateZ(' + ((i % 2 ? 1 : -1) * 1.6).toFixed(1) + 'deg)').trim() }, { transform: base || 'none' }], { spring: 'ripple', delay: 24 + (i % 4) * 10 });
-  });
+  paperMoved(from); // the notes and coins feel it (paper.js)
 }
 // the slot line: shown now, and hidden again ms later unless the drawer is open or held
 function drawerLine(ms) {
@@ -344,11 +354,10 @@ function drawerSpeed(d, now) {
     dt = (now - a.t) / 1000;
   return dt > 0 ? (b.raw - a.raw) / dt : 0;
 }
-// shut hard, the drawer knocks the counter: only the cash box moves, up 1–2.2 pt at the instant it hits
+// shut, the drawer knocks the counter: only the cash box moves, up 1–2.2 pt at the instant it hits
 function drawerKnock(k) {
   if (!MOTION.on()) return;
   MOTION.animate(drawerBox(), [{ transform: 'none' }, { transform: 'translateY(' + (-(0.8 + k * 1.4)).toFixed(2) + 'px)', offset: 0.3 }, { transform: 'none' }], { ms: DRAWER.knockMs, easing: 'ease-out' });
-  drawerJiggle(-1); // and the coins jump
 }
 // open or shut it, carrying the finger's speed (v0, pt/s) into the spring. Open, it goes to where it rests: open, or as
 // far as it was hauled (Q21); `at` moves that spot (a one-finger push on a hauled drawer). Shut, the haul is forgotten
@@ -386,31 +395,46 @@ function drawerSnap(open, v0, at) {
     };
     return;
   }
-  if (Math.abs(to - DR.h) > 4) drawerJiggle(open ? -1 : 1);
-  const s = open ? MOTION.iosSpring(DRAWER.openFor, Math.min(DRAWER.flickBounce, Math.max(0, v0 || 0) / DRAWER.bouncePer)) : MOTION.iosSpring(DRAWER.shutFor, 0),
-    w = 2 * Math.PI * s.f,
-    k = open ? 0 : Math.max(0, Math.min(1, -(v0 || 0) / 1000));
+  if (!open) return drawerPush(v0);
+  const s = MOTION.iosSpring(DRAWER.openFor, Math.min(DRAWER.flickBounce, Math.max(0, v0 || 0) / DRAWER.bouncePer)),
+    w = 2 * Math.PI * s.f;
   let x = DR.h,
-    v = v0 || 0,
-    last = performance.now();
+    v = v0 || 0;
+  drawerRun((dt) => {
+    v += (-w * w * (x - to) - 2 * s.z * w * v) * dt;
+    x += v * dt;
+    const done = Math.abs(x - to) < 0.2 && Math.abs(v) < 4;
+    drawerSet(done ? to : x);
+    return done;
+  });
+}
+// frame by frame at the motion speed, until move(dt) says it's done
+function drawerRun(move) {
+  let last = performance.now();
   const step = (now) => {
     if (!$('tillDrawer')) return void (DR.raf = 0);
     const dt = Math.max(0, Math.min(0.032, (now - last) / 1000)) / MOTION.speed();
     last = now;
-    v += (-w * w * (x - to) - 2 * s.z * w * v) * dt;
-    x += v * dt;
-    // a drawer can't travel past shut: it stops dead there, and knocks the counter if it came in hard
-    const done = !open && x <= 0 ? true : Math.abs(x - to) < 0.2 && Math.abs(v) < 4;
-    if (done) {
-      DR.raf = 0;
-      drawerSet(to);
-      if (!open && k > DRAWER.knockAt) drawerKnock(k);
-      return;
-    }
-    drawerSet(x);
-    DR.raf = requestAnimationFrame(step);
+    const id = DR.raf;
+    if (move(dt)) DR.raf = 0;
+    else if (DR.raf === id) DR.raf = requestAnimationFrame(step);
   };
   DR.raf = requestAnimationFrame(step);
+}
+// shutting has weight (Q49): a steady push that gathers speed and lands with the knock, so the notes are still in view
+// while they lift. The finger's speed carries in, and it can be caught anywhere on the way
+function drawerPush(v0) {
+  if (DR.h < 1) return drawerSet(0);
+  let x = DR.h,
+    v = Math.min(-DRAWER.pushFrom, v0 || 0);
+  drawerRun((dt) => {
+    v -= DRAWER.push * dt;
+    x += v * dt;
+    drawerSet(x);
+    if (x > 0) return false;
+    drawerKnock(Math.min(1, -v / DRAWER.knockFull));
+    return true;
+  });
 }
 function drawerShut() {
   if (DR.open || DR.h > 0) drawerSnap(false);
@@ -419,6 +443,7 @@ function drawerShut() {
 function drawerReset() {
   drawerStop();
   glideStop();
+  paperReset();
   clearTimeout(DR.hide);
   Object.assign(DR, { h: 0, open: false, drag: null, eat: false, rest: DRAWER.open, haul: null });
 }

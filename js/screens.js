@@ -580,17 +580,13 @@ function scrTill() {
    button, hidden at rest. Always drawn shut: a redraw closes it (gestures.js, drawerReset).
    Its contents (Q20) are a fullness gauge, not a count: only the cash handed over decides how full it looks. Coins fill
    first, then the 50s and 100s, then the 500s, then the 1000s; everything is full at ₱20,000. From ₱50,000 it's
-   overloaded: notes tip out, coins spill, and with the drawer shut notes peek out from under the cash box.
-   drawerFill() draws them still (a redraw); fillDrawer() in events.js changes them with calm fades (typing, a note, ✕). */
+   overloaded: loose notes, mounded coins, and with the drawer shut the ends of notes show under the cash box.
+   paper.js draws them, on a canvas in each compartment (Q49). */
 const DRAWER_SLOTS = [1000, 500, 100, 50];
 const DRAWER_CUPS = ['20', '10', '5', '1', '25c'];
 const CUP_LABELS = { 20: '20', 10: '10', 5: '5', 1: '1', '25c': '25¢' };
-const TILL_FULL = { over: 50000, sheets: 10, overSheets: 12, popFrom: 8, coins: [4, 4, 5, 5, 5], overCoins: 8 };
+const TILL_FULL = { over: 50000, sheets: 10, overSheets: 12, coins: [4, 4, 5, 5, 5], overCoins: 8 };
 const TILL_OVER_SAYS = 'Till overloaded. Check the amount.';
-// two coins at the bottom of each heap, the rest landing where they fall (dx, dy, tilt), mirrored in every other cup;
-// overloaded, three more spill out of the cup
-const HEAP = [[-3, 13, 0], [7, 12, -8], [-9, 10, 6], [2, 8, -4], [-5, 6, 9]];
-const SPILL = [[-26, 17], [16, 18], [-4, 20]];
 const tillTotal = () => Math.max(0, amount(U.till.cash) || 0);
 const tillOverloaded = () => tillTotal() >= TILL_FULL.over;
 // how full each part looks for the cash handed over, 0 to 1, on a log scale (the prototype's curve)
@@ -599,7 +595,7 @@ function drawerLevels(t) {
     c = (x) => Math.max(0, Math.min(1, x));
   return { coin: t > 0 ? c(L / 2) : 0, 50: c((L - 1.5) / 1.4), 100: c((L - 1.8) / 1.5), 500: c((L - 2.6) / 1.5), 1000: c((L - 3) / 1.3) };
 }
-// how many sheets stand in each slot and how many coins lie in each cup
+// how many notes are clipped in each slot and how many coins lie in each cup
 function drawerCounts(t) {
   const lv = drawerLevels(t),
     ov = t >= TILL_FULL.over;
@@ -609,40 +605,18 @@ function drawerCounts(t) {
     cups: DRAWER_CUPS.map((c, ci) => (ov ? TILL_FULL.overCoins : Math.round(lv.coin * TILL_FULL.coins[ci]))),
   };
 }
-// a sheet standing in its slot: upright against the floor's 26° tilt; overloaded, the last four are taller and tip out
-function sheetStyle(i, ov) {
-  const pop = ov && i >= TILL_FULL.popFrom;
-  return { left: (6 + i * 6.6).toFixed(1) + '%', height: (pop ? 46 : 34) + 'px', transform: 'rotateX(-26deg)' + (pop ? ' rotateZ(' + (i % 2 ? 12 : -10) + 'deg)' : '') };
-}
-function coinStyle(ci, i) {
-  if (i < HEAP.length) {
-    const [dx, dy, r] = HEAP[i],
-      m = ci % 2 ? -1 : 1;
-    return { top: dy + 'px', marginLeft: -10 + dx * m + 'px', transform: 'rotate(' + r * m + 'deg)' };
-  }
-  const sp = SPILL[(i - HEAP.length) % SPILL.length];
-  return { top: sp[1] + 'px', marginLeft: sp[0] - 10 + 'px', transform: '' };
-}
-const styleText = (s) => 'left:' + (s.left || '') + ';top:' + (s.top || '') + ';height:' + (s.height || '') + ';margin-left:' + (s.marginLeft || '') + ';transform:' + (s.transform || 'none');
-function drawerFill() {
-  const k = drawerCounts(tillTotal());
-  return {
-    slot: (si) => Array.from({ length: k.slots[si] }, (_, i) => '<i style="' + styleText(sheetStyle(i, k.over)) + '"></i>').join(''),
-    cup: (ci) => Array.from({ length: k.cups[ci] }, (_, i) => '<i' + (ci === 0 ? ' class="r"' : '') + ' style="' + styleText(coinStyle(ci, i)) + '"></i>').join(''),
-  };
-}
-// overloaded, notes poke out from under the cash box even with the drawer shut (and on an iPhone on its side)
+// overloaded, the ends of notes show under the cash box even with the drawer shut (and on an iPhone on its side);
+// paper.js draws them
 function tillPeek() {
-  return '<div class="peek' + (tillOverloaded() ? ' on' : '') + '" id="tillPeek" aria-hidden="true"><i class="n1000" style="left:16%;transform:rotate(-6deg)"></i><i class="n500" style="left:44%;transform:rotate(4deg)"></i><i class="n1000" style="left:70%;transform:rotate(-3deg)"></i></div>';
+  return '<div class="peek' + (tillOverloaded() ? ' on' : '') + '" id="tillPeek" aria-hidden="true"><canvas></canvas></div>';
 }
 function tillDrawer() {
-  const f = drawerFill();
   return (
     '<div class="dws" id="tillDrawer"><div class="tray" id="tillTray" aria-hidden="true">' +
-    '<div class="tnotes">' + DRAWER_SLOTS.map((n, si) => '<div class="tslot n' + n + '" data-n="' + n + '"><span>' + n + '</span>' + f.slot(si) + '</div>').join('') + '</div>' +
-    '<div class="tcoins">' + DRAWER_CUPS.map((c, ci) => '<div class="tcup" data-c="' + c + '"><span>' + CUP_LABELS[c] + '</span>' + f.cup(ci) + '</div>').join('') + '</div>' +
+    '<div class="tnotes">' + DRAWER_SLOTS.map((n) => '<div class="tslot n' + n + '" data-n="' + n + '"><span>' + n + '</span></div>').join('') + '</div>' +
+    '<div class="tcoins">' + DRAWER_CUPS.map((c) => '<div class="tcup" data-c="' + c + '"><span>' + CUP_LABELS[c] + '</span></div>').join('') + '</div>' +
     '<div class="tmark" id="tillMark" aria-hidden="true">Designed by Ivan</div>' + // at the very back: only the haul reaches it (Q21)
-    '</div></div>' +
+    '</div><div class="tshade" id="tillShade"></div></div>' + // the cash box's shadow on the drawer
     '<button type="button" class="hdl" id="tillHdl" aria-expanded="false" aria-label="Open till drawer"><span class="slotln" id="tillSlot" aria-hidden="true"></span></button>'
   );
 }
@@ -738,13 +712,20 @@ function pieceHTML(w) {
   }
   if (w.note) return '<span class="nt n' + w.note + '" data-k="' + w.k + '"><b>' + w.note + '</b></span>';
   if (w.coin === 2000) return '<span class="cn c20" data-k="' + w.k + '"><i>20</i></span>';
-  return '<span class="cn' + (w.coin === 500 ? ' c5' : '') + (w.coin < 25 ? ' tiny' : '') + '" data-k="' + w.k + '">' + coinLabel(w.coin) + '</span>';
+  return '<span class="cn' + (w.coin < 25 ? ' tiny' : ' c' + coinLabel(w.coin).replace('¢', 'c')) + '" data-k="' + w.k + '">' + coinLabel(w.coin) + '</span>';
 }
 // redraws the cash row in place: new pieces settle in (10 px, 45 ms apart), removed ones shrink away in 160 ms where
 // they were, and the rest glide to their new place on gentle. The bundle's count changes without moving.
 function renderCash(b) {
   const row = $('cashRow');
   if (!row) return;
+  // each piece goes to its place only if it isn't there already, so a keystroke touches just what changed (Q49)
+  const spot = new Map(),
+    put = (box, el) => {
+      const n = spot.get(box) || 0;
+      spot.set(box, n + 1);
+      if (box.children[n] !== el) box.insertBefore(el, box.children[n] || null);
+    };
   const boxes = { stacks: row.querySelector('.stacks'), fan: row.querySelector('.fan'), coins: row.querySelector('.coins') };
   const items = [...row.querySelectorAll('.stacks > [data-k], .fan > [data-k], .pile > [data-k]')];
   const small = $('tillSmall'),
@@ -771,8 +752,8 @@ function renderCash(b) {
     }
     if (w.stack) {
       el.querySelector('em').textContent = '×' + w.count.toLocaleString('en-GB');
-      boxes.stacks.appendChild(el);
-    } else if (w.note) boxes.fan.appendChild(el);
+      put(boxes.stacks, el);
+    } else if (w.note) put(boxes.fan, el);
     else {
       let p = piles.find((x) => x.dataset.den === String(w.coin)) || boxes.coins.querySelector('.pile[data-den="' + w.coin + '"]');
       if (!p) {
@@ -781,13 +762,13 @@ function renderCash(b) {
         p.dataset.den = w.coin;
       }
       if (!piles.includes(p)) piles.push(p);
-      p.appendChild(el);
+      put(p, el);
     }
   });
   boxes.coins.querySelectorAll('.pile').forEach((p) => {
     if (!piles.includes(p)) p.remove();
   });
-  piles.forEach((p) => boxes.coins.appendChild(p));
+  piles.forEach((p) => put(boxes.coins, p));
   if (b) {
     row.setAttribute('role', 'img');
     row.setAttribute('aria-label', cashWords(b));

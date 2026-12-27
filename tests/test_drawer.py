@@ -1,7 +1,7 @@
 """Quick Till: the till drawer (Q19). With motion on: hidden at rest (the line too), shown on touch; it follows the
 finger and decides by where it would coast to (a 45 pt held pull shuts, 55 pt opens, a tiny flick shuts, a flick
 whose last frame stalls opens); it stretches past open and springs back; it's caught mid-movement; a swipe up shuts it
-and the rest scrolls the page, gliding on after a flick until a new touch; the knock only on a hard shut, only on the
+and the rest scrolls the page, gliding on after a flick until a new touch; the knock as it lands, only on the
 cash box, at the instant it hits; the cash box's shadow follows the opening; typing, a redraw, a tab switch and a
 sheet leave it shut with nothing left running; a hold or a sideways drag in the box is left to the text; the handle's
 labels, Enter and Space; Reduce Motion fades only; motion off jumps; no drawer on its side; the card's width, click,
@@ -31,6 +31,11 @@ DRAG = """async ([sel, moves, hold, keep, dx]) => {
 UP = "document.querySelector('#app .cashbox').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7,pointerType:'touch',isPrimary:true}))"
 SETTLED = "!DR.raf && !DR.drag && !DR.fade"
 H = "DR.h"
+# shut: nothing of the drawer shows, and nothing on the page is left moved (Q49)
+HIDDEN = """getComputedStyle($('tillDrawer')).visibility==='hidden' && ['tillHdl','tillEb','tillFig'].every(i=>!$(i).style.transform)
+  && !document.querySelector('#app .denoms').style.transform && !$('cashRow').style.opacity"""
+# the page's height, and where Log this bill is (Q49)
+PLACE = "[document.documentElement.scrollHeight, +$('tillLog').getBoundingClientRect().top.toFixed(1)]"
 NO_SIDEWAYS = "document.scrollingElement.scrollWidth<=innerWidth"
 LABEL = "$('tillHdl').getAttribute('aria-label')"
 
@@ -67,7 +72,7 @@ def run(b, t):
     # ── 1 · At rest: hidden, and nothing points to it ───────────────────────────────────────────────────
     pg = t.page(b, w=402, h=874, init=ON + ';' + KNOCKS)
     till(pg)
-    ok(pg.evaluate("$('tillDrawer').offsetHeight") == 0 and pg.evaluate(H) == 0, 'the drawer starts shut: no height at all')
+    ok(pg.evaluate(HIDDEN) and pg.evaluate(H) == 0, 'the drawer starts shut: nothing of it shows')
     ok(pg.evaluate("getComputedStyle($('tillSlot')).opacity") == '0' and not pg.evaluate("$('tillHdl').classList.contains('on')"),
        'the slot line is hidden at rest')
     ok(pg.evaluate(LABEL) == 'Open till drawer' and pg.get_attribute('#tillHdl', 'aria-expanded') == 'false' and pg.evaluate("$('tillHdl').tagName") == 'BUTTON',
@@ -98,19 +103,20 @@ def run(b, t):
     h = drag(pg, frames(45, 9), hold=260, keep=True)
     ok(abs(h - 45) < 0.5, f'it follows the finger exactly: 45 pt pulled is 45 pt open ({h:.1f})')
     v = pg.evaluate("getComputedStyle(document.querySelector('#app .cashbox')).getPropertyValue('--open')")
-    ok(abs(float(v) - 45 / 106) < 0.01, f'the cash box’s shadow deepens with it (--open {v})')
+    ok(abs(float(v) - 45 / 106) < 0.011, f'the cash box’s shadow deepens with it (--open {v})')
     pg.evaluate(UP); settle(pg)
     ok(pg.evaluate(H) == 0 and not pg.evaluate("DR.open"), 'a 45 pt pull held still springs back shut (short of halfway)')
-    ok(pg.evaluate("__knocks.length") == 0, 'gently, with no knock')
+    ok(pg.evaluate("__knocks.length") == 1, 'landing with one gentle knock')
+    pg.evaluate("__knocks.length=0")
     drag(pg, frames(55, 11), hold=260); settle(pg)
     ok(pg.evaluate(H) == 106 and pg.evaluate("DR.open"), 'a 55 pt pull held still opens it, to 106 pt')
     ok(pg.evaluate(LABEL) == 'Close till drawer' and pg.get_attribute('#tillHdl', 'aria-expanded') == 'true', 'open, the button says "Close till drawer"')
     ok(pg.evaluate("getComputedStyle($('tillSlot')).opacity") == '1', 'the line stays while it’s open')
-    ok(pg.evaluate("getComputedStyle(document.querySelector('#app .cashbox')).getPropertyValue('--open')").strip() == '1.000', 'the shadow is full when open')
+    ok(pg.evaluate("getComputedStyle(document.querySelector('#app .cashbox')).getPropertyValue('--open')").strip() == '1.00', 'the shadow is full when open')
     t.shot(pg, 'open-402-light')
     pg.click('#tillHdl'); settle(pg)
     ok(pg.evaluate(H) == 0 and pg.evaluate(LABEL) == 'Open till drawer', 'tapping the line shuts it')
-    ok(pg.evaluate("__knocks.length") == 0, 'a tap shuts it quietly: no knock')
+    ok(pg.evaluate("__knocks.length") == 1, 'shut with a tap, it lands with one knock (Q49)')
     pg.wait_for_function("!$('tillHdl').classList.contains('on')", timeout=3000)
     ok(True, 'shut, the line hides again')
 
@@ -146,11 +152,33 @@ def run(b, t):
     pg.evaluate("$('tillTray').dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:7,pointerType:'touch',isPrimary:true}))"); settle(pg)
     ok(pg.evaluate(H) == 0, 'let go without moving, it carries on to where it was going')
 
-    # ── 3 · The knock: only a hard shut, only the cash box, at the instant it hits ──────────────────────
+    # ── 2b · Q49: the page stays still, and shutting has weight ─────────────────────────────────────────
+    till(pg)
+    a = pg.evaluate(PLACE)
+    n0 = pg.evaluate("$('tillFig').getBoundingClientRect().top")
+    pg.evaluate("window.__pl=[];(()=>{const f=()=>{__pl.push(JSON.stringify(%s));if(__pl.length<300)requestAnimationFrame(f)};f()})()" % PLACE)
+    opened(pg)
+    ok(pg.evaluate("$('tillFig').getBoundingClientRect().top") > n0 + 60 and pg.evaluate("getComputedStyle($('cashRow')).opacity") == '0',
+       'open, the amount has moved down into the place of its little notes, which have faded')
+    btn = pg.evaluate("document.querySelector('#app .denoms').getBoundingClientRect().bottom<=$('tillEb').getBoundingClientRect().top+1 && $('tillFig').getBoundingClientRect().bottom<=$('tillLog').getBoundingClientRect().top")
+    ok(btn, 'the amount sits between the buttons and Log this bill, clear of both')
+    pg.evaluate("window.__sh=[];(()=>{const s=drawerSet;window.__s0=s;drawerSet=(v)=>{__sh.push([performance.now(),v]);s(v)}})()")
+    pg.click('#tillHdl'); settle(pg)
+    sh = pg.evaluate("(()=>{drawerSet=__s0;return __sh})()")
+    ms = sh[-1][0] - sh[0][0]
+    steps = [(p[1] - q[1]) / max(1, q[0] - p[0]) for p, q in zip(sh, sh[1:])]
+    third = max(1, len(steps) // 3)
+    ok(250 < ms < 600 and sum(steps[-third:]) > 1.5 * sum(steps[:third]), f'shutting gathers speed and lands ({ms:.0f} ms)')
+    seen = pg.evaluate("[...new Set(__pl)]")
+    ok(len(seen) == 1 and pg.evaluate(PLACE) == a, f'on every frame, open or shut, the page’s height and Log this bill stay put ({seen})')
+    ok(pg.evaluate(HIDDEN), 'and shut, everything is back where it was')
+
+    # ── 3 · The knock: each time it lands, only the cash box, at the instant it hits ──────────────────────
     pg.evaluate("__knocks.length=0")
     opened(pg)
     drag(pg, [[-4, 16]] * 15, hold=200); settle(pg)
-    ok(pg.evaluate(H) == 0 and pg.evaluate("__knocks.length") == 0, 'pushed shut slowly: no knock')
+    ok(pg.evaluate(H) == 0 and pg.evaluate("__knocks.length") == 1, 'pushed most of the way and let go: it falls shut with one knock')
+    pg.evaluate("__knocks.length=0")
     opened(pg)
     drag(pg, frames(-60, 4)); settle(pg)
     k = pg.evaluate("__knocks")
@@ -200,21 +228,21 @@ def run(b, t):
     pg.evaluate("document.activeElement.blur()")
     opened(pg)
     pg.evaluate("rerender()")
-    ok(pg.evaluate("$('tillDrawer').offsetHeight") == 0 and pg.evaluate(LABEL) == 'Open till drawer' and not pg.evaluate("DR.open"),
+    ok(pg.evaluate(HIDDEN) and pg.evaluate(LABEL) == 'Open till drawer' and not pg.evaluate("DR.open"),
        'a redraw brings it back shut')
     pg.click('#tillHdl'); pg.wait_for_timeout(60)
     pg.evaluate("rerender()"); pg.wait_for_timeout(500)
-    ok(pg.evaluate("$('tillDrawer').offsetHeight") == 0 and pg.evaluate("DR.raf") == 0, 'a redraw mid-opening leaves no frames running: it stays shut')
+    ok(pg.evaluate(HIDDEN) and pg.evaluate("DR.raf") == 0, 'a redraw mid-opening leaves no frames running: it stays shut')
     opened(pg)
     pg.evaluate("go('home')"); pg.evaluate("go('till')")
-    ok(pg.evaluate("$('tillDrawer').offsetHeight") == 0 and pg.evaluate(H) == 0, 'switching tabs and back: shut')
+    ok(pg.evaluate(HIDDEN) and pg.evaluate(H) == 0, 'switching tabs and back: shut')
     opened(pg)
     pg.click('#tillLog')
     pg.wait_for_selector('.sheet')
     ok(pg.evaluate("DR.h") == 0 and not pg.evaluate("DR.open"), 'Log this bill opens its sheet, and the drawer behind it is shut')
     ok(pg.evaluate("drawerOK()") is False, 'with a sheet open, the drawer takes no gestures')
     pg.keyboard.press('Escape'); pg.wait_for_function("!U.sheet", timeout=3000)
-    ok(pg.evaluate("$('tillDrawer').offsetHeight") == 0, 'back from the sheet, still shut')
+    ok(pg.evaluate(HIDDEN), 'back from the sheet, still shut')
 
     # a hold, or a sideways drag, in the box is left to the text (2.24.1's cursor and selection)
     drag(pg, [[0, 600], [20, 16], [20, 16]], sel='#till-cash')

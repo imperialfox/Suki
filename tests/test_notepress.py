@@ -234,7 +234,7 @@ def run(b, t):
     f = pg.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.nfly'));return [c.backgroundImage,c.pointerEvents,c.position]})()")
     ok('linear-gradient' in f[0] and f[1] == 'none' and f[2] == 'fixed', 'a note in flight is made of the same paper, and never takes a tap')
     pg.click('[data-a=cashAdd][data-v="20"]'); pg.wait_for_timeout(300)
-    ok('radial-gradient' in pg.evaluate("getComputedStyle(document.querySelector('.nfly.coinf')).backgroundImage"), 'a ₱20 in flight is metal too')
+    ok('till-coins.webp' in pg.evaluate("getComputedStyle(document.querySelector('.nfly.coinf')).backgroundImage"), 'a ₱20 in flight is metal too')
     t.shot(pg, '402-light-flying')
     pg.context.close()
 

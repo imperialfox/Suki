@@ -81,7 +81,7 @@ REASONS = [
     ('.rdoor', "Convert's own rate row, with its own highlight (Q23)"),
     ('input, select, textarea', "Suki's own form field, not kit part 27"),
     ('.sbi', "The Mac sidebar, Suki's own (it highlights like a row)"),
-    ('.dn, #tillDrawer, #tillHdl, #tillOut, .cashbox', "The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21)"),
+    ('.dn, #tillDrawer, #tillHdl, #tillOut, .cashbox', "The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21, Q49)"),
     ('.cday, .calhead *', "The calendar's own days and arrows, drawn with the calendar (Q03, Q12)"),
     ('#chart, #chart *', "Spending's own chart, drawn with its bars (Q03, Q10)"),
     ('#hchart, #hchart *', "Rate history's own chart (Q23)"),

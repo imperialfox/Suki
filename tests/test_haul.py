@@ -192,7 +192,7 @@ def run(b, t):
     haul(pg, 3)
     pg.evaluate("__F(1,'pointerdown','#app .cashbox')"); pg.evaluate("__swipe(2,'#tillTray',200,5,false)"); pg.wait_for_timeout(200)
     pg.evaluate("render()")
-    ok(pg.evaluate("DR.haul") is None and pg.evaluate(H) == 0 and pg.evaluate("$('tillDrawer').offsetHeight") == 0, 'a redraw mid-haul brings it back shut, with the haul dropped')
+    ok(pg.evaluate("DR.haul") is None and pg.evaluate(H) == 0 and pg.evaluate("getComputedStyle($('tillDrawer')).visibility") == 'hidden', 'a redraw mid-haul brings it back shut, with the haul dropped')
     pg.evaluate("__F(2,'pointermove','#tillTray',__fy[2]+200)"); pg.wait_for_timeout(100)
     ok(pg.evaluate(H) == 0, 'and the fingers still down move nothing')
     pg.evaluate("__F(1,'pointerup','#app .cashbox');__F(2,'pointerup','#tillTray')"); pg.wait_for_timeout(100)
@@ -217,7 +217,7 @@ def run(b, t):
         box = pg.locator('#app .cashbox').bounding_box()
         tray = pg.locator('#tillDrawer').bounding_box()
         hx, hy = box['x'] + 40, box['y'] + box['height'] / 2
-        sx, sy = tray['x'] + tray['width'] * 0.7, tray['y'] + tray['height'] / 2
+        sx, sy = tray['x'] + tray['width'] * 0.7, tray['y'] + 53  # halfway down the open drawer
 
         def touch(kind, pts):
             cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y, 'id': i} for i, x, y in pts]})
@@ -270,7 +270,7 @@ def run(b, t):
                 deep = pg.evaluate(pos)
                 pg.click('#tillHdl'); settle(pg); pg.evaluate("window.scrollTo(0,0)"); opened(pg)
                 plain = pg.evaluate(pos)
-                ok(deep[0] - plain[0] == 120 and deep[1] == plain[1], f'hauled, the change below is pushed down 120 pt more and the tab bar stays put ({deep} vs {plain})')
+                ok(deep == plain, f'hauled, nothing below is pushed down: the change and the tab bar stay put (Q49; {deep} vs {plain})')
                 haul(pg, 10)
             t.shot(pg, f'hauled-{w}-{sc}')
             pg.close()

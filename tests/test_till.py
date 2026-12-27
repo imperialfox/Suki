@@ -44,7 +44,7 @@ def run(b, t):
                'the row keeps its .denoms class, so the Till tip still points at it')
             ok(pg.locator('#app .denoms [data-v="200"]').count() == 0, 'no ₱200 button (the BSP stopped making them)')
             ring = pg.evaluate("getComputedStyle(document.querySelector('.dn.c20b')).boxShadow")
-            ok('inset' in ring and '3px' in ring, 'the ₱20 button looks like the coin, with its bronze ring')
+            ok('inset' in ring and '4px' in ring, 'the ₱20 button looks like the coin, with its bronze ring')
             ok('Tap each note or ₱20 coin you hand over. Tapping 20 twice makes ₱40.' in pg.inner_text('#app .foot'), 'the foot line explains the buttons')
             # the ✕ inside the cash box replaces Clear
             ok(pg.locator('#app .denoms .chip').count() == 0 and 'Clear' not in pg.inner_text('#app .denoms'), 'there’s no Clear chip any more')
@@ -87,11 +87,22 @@ def run(b, t):
     ok(pg.evaluate("document.querySelectorAll('#cashRow .pile').length") == 2 and pg.evaluate("document.querySelector('#cashRow .pile[data-den=\"25\"]').children.length") == 2,
        'matching coins sit together in a small pile')
     over = pg.evaluate("(()=>{const c=[...document.querySelectorAll('#cashRow .pile[data-den=\"25\"] .cn')].map(e=>e.getBoundingClientRect());return c[0].right-c[1].left})()")
-    ok(abs(over - 8) < 1, f'overlapping by 8 px, so every label stays readable ({over:.1f})')
+    ok(abs(over - 3) < 1, f'overlapping by 3 px, so every number stays readable ({over:.1f})')
     till(pg, '0.50', '50')
     ok(pg.locator('#cashRow .fan .nt').count() == 0 and pg.locator('#cashRow .cn.c20 i').count() == 2, 'the ₱20 coin is two-tone (a ring round a centre)')
     till(pg, '95', '100')
-    ok('polygon' in pg.evaluate("getComputedStyle(document.querySelector('#cashRow .cn.c5')).clipPath"), 'the ₱5 coin has nine sides')
+    art = pg.evaluate("(()=>{const s=getComputedStyle(document.querySelector('#cashRow .cn.c5'));return [s.backgroundImage,s.backgroundPositionX]})()")
+    ok('till-coins.webp' in art[0] and art[1] == '40%', f'the ₱5 coin is its own nine-sided picture ({art})')
+    # Q49: without the pictures (no connection, never saved) the plain money still reads
+    pg.evaluate("document.documentElement.classList.remove('till-art')")
+    ok('polygon' in pg.evaluate("getComputedStyle(document.querySelector('#cashRow .cn.c5')).clipPath") and pg.evaluate("getComputedStyle(document.querySelector('#cashRow .cn.c5')).color") != 'rgba(0, 0, 0, 0)',
+       'without its pictures, a plain nine-sided coin with its number')
+    pg.evaluate("document.documentElement.classList.add('till-art')")
+    # Q49: typing touches only the pieces that differ
+    till(pg, '789.50', '3000')
+    pg.evaluate("window.__ch=[];new MutationObserver(l=>l.forEach(m=>[...m.addedNodes,...m.removedNodes].forEach(n=>n.dataset&&!n.classList.contains('cghost')&&__ch.push(n.dataset.k||n.className)))).observe($('cashRow'),{childList:true,subtree:true})")
+    pg.fill('#till-cash', '4000'); pg.wait_for_timeout(60)
+    ok(pg.evaluate("__ch.join()") == 'n1000.2', f'₱1,000 more adds one note and touches nothing else ({pg.evaluate("__ch.join()")})')
     till(pg, '1000', '5000')
     ok(pg.evaluate(PIECES) == ['n1000.0', 'n1000.1', 'n1000.2', 'n1000.3'], 'up to four of a note fan out, so the edges can be counted')
     till(pg, '1000', '6000')

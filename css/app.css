@@ -168,13 +168,17 @@
   --coin-lo: color-mix(in srgb, var(--coin) 88%, var(--coin-ink));
   --coin-edge: color-mix(in srgb, var(--coin) 70%, var(--coin-ink));
   --ring-edge: color-mix(in srgb, var(--coin-ring) 70%, var(--coin-ink));
-  /* the till drawer (Q19, "Balanced"): built from Suki's own colours, one light from the top left. The floor darkens
-     towards the back; the walls, the lip and the cash box's shadow have their own dark mode values below */
-  --dr-front: color-mix(in srgb, var(--fg) 5%, var(--surface));
-  --dr-back: color-mix(in srgb, var(--fg) 11%, var(--surface));
-  --dr-deep: color-mix(in srgb, var(--fg) 14%, var(--surface));
+  /* the till drawer's metal (Q49): the tray's floor from front to back, the wells sunk into it (back to front), and its
+     labels. One light from the top left; dark mode has its own values below */
+  --dr-room: 266px; /* the window it slides in: DRAWER.room in gestures.js */
+  --dr-front: #dcdce2;
+  --dr-back: #bcbcc5;
+  --dr-well: #8f8f9b;
+  --dr-well-front: #c4c4cd;
+  --dr-label: #3a3a40;
   --dr-wall: rgba(0, 0, 0, 0.12);
-  --dr-lip: rgba(255, 255, 255, 0.8);
+  --dr-lip: rgba(255, 255, 255, 0.95);
+  --dr-cast: rgba(10, 10, 30, 0.34); /* the cash box's shadow on the open drawer */
   --dr-occlude: rgba(20, 20, 40, 0.16);
   /* Home's exchange rate card (Q17): Suki's icon colours, as a one-off used by that card only. The same in light and
      dark. White passes 4.5:1 on both navy ends and under the glow; the softer white is at least 4.5:1 too */
@@ -225,8 +229,13 @@
     --band: rgba(10, 132, 255, 0.32);
     --glass-shadow: rgba(0, 0, 0, 0.55);
     --shadow-glow: 0 0 22px rgba(10, 132, 255, 0.45);
+    --dr-front: #3b3b41;
+    --dr-back: #222226;
+    --dr-well: #050506;
+    --dr-well-front: #1b1b1e;
+    --dr-label: #d8d8de;
     --dr-wall: rgba(0, 0, 0, 0.36);
-    --dr-lip: rgba(255, 255, 255, 0.12);
+    --dr-lip: rgba(255, 255, 255, 0.26);
     --dr-occlude: rgba(0, 0, 0, 0.55);
     --scrim: rgba(0, 0, 0, 0.5);
     --warnbg: #3a2a12;
@@ -2302,11 +2311,49 @@ body.land #app .cashbox {
   box-shadow: none;
   font-size: var(--t-sub);
 }
-/* the ₱20 is a coin now, so its button looks like one: nickel with the bronze ring */
+/* the money buttons (Q49): a clean shine from the top, a lit top edge, and on the notes a slim woven strip down the left.
+   The strip and the edges keep their size however wide the button is, so nothing stretches on iPad */
+.dn:not(.ex) {
+  position: relative;
+  font-weight: 700;
+  --shine: linear-gradient(to bottom, rgba(255, 255, 255, 0.55), color-mix(in srgb, var(--ni) 18%, transparent));
+}
+.dn:not(.ex)::after {
+  content: '';
+  position: absolute;
+  inset: 1px 12px auto;
+  height: 1px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.85);
+}
+.dn:not(.ex):not(.c20b) {
+  padding: 0 0 0 5.5px;
+  font-size: var(--t-sub);
+  background:
+    var(--shine),
+    linear-gradient(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.7)) 6.5px 0 / 0.7px 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6.5 19.24'%3E%3Cpath d='M3.25 0l3.25 4.81-3.25 4.81L0 4.81z' fill='%23fff' fill-opacity='.82'/%3E%3Cpath d='M3.25 9.62l3.25 4.81-3.25 4.81L0 14.43z' fill='%23fff' fill-opacity='.5'/%3E%3C/svg%3E") 0 2.76px / 6.5px 19.24px repeat-y,
+    linear-gradient(color-mix(in srgb, var(--ni) 78%, transparent), color-mix(in srgb, var(--ni) 78%, transparent)) 0 0 / 6.5px 100% no-repeat,
+    var(--n);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ni) 35%, transparent);
+}
+.dn.n1000:not(.ex):not(.c20b) {
+  letter-spacing: -0.03em;
+}
+@media (max-width: 389px) {
+  .dn.n1000:not(.ex):not(.c20b) {
+    font-size: var(--t-foot);
+    letter-spacing: 0;
+  }
+}
+/* the ₱20 is a coin, not a note, so its button has no weave: nickel with the bronze ring */
 .dn.c20b {
   --n: var(--coin);
   --ni: var(--coin-ink);
-  box-shadow: inset 0 0 0 3px var(--coin-ring);
+  background: var(--shine), var(--n);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ni) 30%, transparent),
+    inset 0 0 0 4px var(--coin-ring);
 }
 .n50 {
   --n: var(--note-50);
@@ -2326,8 +2373,10 @@ body.land #app .cashbox {
 }
 /* min-height keeps Log this bill from jumping; it only moves when the cash wraps onto another line */
 .tillout {
+  position: relative;
+  z-index: 0; /* under the open drawer and the buttons on its front */
   margin: 18px 2px 4px;
-  min-height: 148px;
+  min-height: 153px; /* room for the amount to move down while the drawer is open (Q49) */
 }
 /* the change as cash: bundles, then the fanned notes, then the coins in small piles. Each part wraps, never cut off */
 .cashrow {
@@ -2478,8 +2527,7 @@ body.land #app .cashbox {
    same things. A note is a block of paper, lit from the top left; a coin has a hint of metal and a thin edge.
    background-image only, so each piece keeps its colour underneath. */
 .cashrow .nt,
-.nfly:not(.coinf),
-.peek i {
+.nfly:not(.coinf) {
   background-image: linear-gradient(160deg, color-mix(in srgb, var(--n) 86%, var(--white)), var(--n) 55%, color-mix(in srgb, var(--n) 90%, var(--ni)));
 }
 .cashrow .nt {
@@ -2506,6 +2554,53 @@ body.land #app .cashbox {
 .cashrow .cn.c20 i {
   background-image: radial-gradient(ellipse at 34% 28%, var(--coin-hi) 0, var(--coin) 55%, var(--coin-lo) 100%);
 }
+/* the change row's money once its pictures are in (Q49, paper.js): Suki's own line patterns on the notes, and the drawer's
+   worn coins seen flat on. The coins' numbers are in the picture; the 5¢ and 1¢ are a blank with the number on it */
+.till-art .cashrow .nt {
+  background: var(--n) url(../img/till-change.webp) 0 0 / 86px 144px;
+  box-shadow:
+    inset 0 0 0 0.75px color-mix(in srgb, var(--ni) 45%, transparent),
+    -1px 0 2px rgba(0, 0, 0, 0.14),
+    0 2px 4px rgba(0, 0, 0, 0.18);
+}
+.till-art .cashrow .nt.n500 {
+  background-position-y: -36px;
+}
+.till-art .cashrow .nt.n100 {
+  background-position-y: -72px;
+}
+.till-art .cashrow .nt.n50 {
+  background-position-y: -108px;
+}
+.till-art .cashrow .cn,
+.till-art .nfly.coinf {
+  background: url(../img/till-coins.webp) 0 100% / 600% 600% no-repeat;
+  box-shadow: none;
+  clip-path: none;
+  color: transparent;
+}
+.till-art .cashrow .cn.c20 i {
+  background: none;
+}
+.till-art .cashrow .cn.c10 {
+  background-position-x: 20%;
+}
+.till-art .cashrow .cn.c5 {
+  background-position-x: 40%;
+}
+.till-art .cashrow .cn.c1 {
+  background-position-x: 60%;
+}
+.till-art .cashrow .cn.c25c {
+  background-position-x: 80%;
+}
+.till-art .cashrow .cn.tiny {
+  background-position-x: 100%;
+  color: var(--coin-ink);
+}
+.till-art .pile .cn + .cn {
+  margin-left: -3px;
+}
 /* a note or the ₱20 on its way into the cash box: drawn over everything, never in the way of a tap */
 .nfly {
   position: fixed;
@@ -2527,17 +2622,33 @@ body.land #app .cashbox {
   background-color: var(--coin);
   box-shadow: inset 0 0 0 3px var(--coin-ring);
 }
-/* ===== The till drawer (Q19) =====
+/* ===== The till drawer (Q19, still page and real money Q49) =====
    An Easter egg: nothing points to it. It opens from under the cash box, and the six buttons ride on its front.
-   .dws is the opening (0 to 106 pt, set by gestures.js); the tray inside is a rigid 300 pt drawer tilted 26° away from
-   you, so every row shrinks with distance together, its back tucked out of sight. Q20 fills it (below). */
+   .dws is a fixed 266 pt window that takes no room on the page (DRAWER.room in gestures.js); the tray in it is a rigid
+   300 pt drawer tilted 26° away from you, so every row shrinks with distance together, its back tucked out of sight.
+   Opening only ever changes transforms and opacity, so nothing on the page is laid out again. .out: it's open at all. */
 .dws {
   position: relative;
-  height: 0;
+  z-index: 1;
+  height: var(--dr-room);
+  margin-bottom: calc(-1 * var(--dr-room));
   overflow: hidden;
+  contain: layout paint;
+  visibility: hidden;
+  pointer-events: none;
   touch-action: none;
   perspective: 560px;
   perspective-origin: 50% -60px;
+}
+.dws.out {
+  visibility: visible;
+}
+/* Chrome draws a tilted layer soft: there it's drawn at the screen's own sharpness and scaled back (paper.js) */
+html.crisp .dws {
+  zoom: var(--z);
+  width: calc(100% * var(--z));
+  transform: scale(calc(1 / var(--z)));
+  transform-origin: 0 0;
 }
 .tray {
   position: absolute;
@@ -2545,37 +2656,81 @@ body.land #app .cashbox {
   right: 0;
   bottom: 0;
   height: 300px;
+  pointer-events: auto;
+  touch-action: none;
   transform-origin: 50% 100%;
-  transform: rotateX(26deg);
-  transform-style: preserve-3d;
+  transform: translateY(calc(-1 * var(--dr-room))) rotateX(26deg);
   border-radius: var(--r-till);
-  padding: 18px 10px 9px;
+  padding: 18px 10px 5px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 6px;
-  background: linear-gradient(to top, var(--dr-front), var(--dr-back) 120px, var(--dr-deep) 300px);
+  gap: 3px;
+  background: linear-gradient(to top, var(--dr-front), var(--dr-back) 120px, var(--dr-back) 300px);
   box-shadow:
     inset 5px 0 6px -5px var(--dr-wall),
     inset -5px 0 6px -5px var(--dr-wall),
     inset 0 -1px 0 var(--dr-lip);
+}
+.dws.out .tray,
+.dws.out ~ .denoms {
+  will-change: transform;
+}
+/* the cash box's shadow on the drawer, fading at both ends */
+.tshade {
+  position: absolute;
+  inset: 0 3% auto;
+  height: 22px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--dr-cast), transparent);
+  -webkit-mask: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+  mask: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+}
+/* the buttons ride over the change below them, on a piece of the card */
+.denoms {
+  position: relative;
+  z-index: 3;
+}
+.denoms::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -14px -2px -7px;
+  background: var(--surface);
+  opacity: 0;
+  pointer-events: none;
+}
+.dws.out ~ .denoms::before {
+  opacity: 1;
+}
+#tillFig {
+  transform-origin: 0 100%;
 }
 /* concentric corners: the tray's 12, its compartments' 5 */
 .tnotes {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
-  transform-style: preserve-3d;
 }
 .tslot {
   position: relative;
-  height: 50px;
+  height: 44px;
+  margin-bottom: 9px;
   border-radius: 5px;
-  background: var(--surface);
-  transform-style: preserve-3d;
+  background: linear-gradient(to bottom, var(--dr-well), var(--dr-well-front) 80%);
   box-shadow:
-    inset 0 3px 4px -3px var(--dr-wall),
-    0 0.5px 0 var(--dr-lip);
+    inset 0 6px 7px -3px rgba(0, 0, 0, 0.45),
+    inset 3px 0 4px -2px rgba(0, 0, 0, 0.28),
+    inset -3px 0 4px -2px rgba(0, 0, 0, 0.14),
+    0 1px 0 var(--dr-lip);
+}
+/* what's in a compartment is drawn here (paper.js), a little larger than it, so notes and coins can stand proud */
+.tslot canvas,
+.tcup canvas {
+  position: absolute;
+  display: block;
+  pointer-events: none;
 }
 /* the maker's mark (Q21), at the very back of the tray: plain Caption 2 in the faint grey, 224 pt from the front, so
    only the end of the two-finger haul brings it into the opening (it peeks on the ninth swipe, whole on the tenth) */
@@ -2595,79 +2750,35 @@ body.land #app .cashbox {
 .tcoins {
   display: flex;
   gap: 4px;
+  margin-bottom: 9px;
 }
 /* coin cups: square at the back like the note slots, scooped at the front so coins can be slid out */
 .tcup {
   position: relative;
   flex: 1;
-  height: 32px;
+  height: 28px;
   border-radius: 5px 5px 50% 50% / 5px 5px var(--r-cup) var(--r-cup);
-  background: radial-gradient(ellipse 72% 68% at 50% 34%, color-mix(in srgb, var(--fg) 8%, var(--surface)) 0, color-mix(in srgb, var(--fg) 3%, var(--surface)) 45%, var(--surface) 80%);
+  background: radial-gradient(ellipse 80% 95% at 50% 15%, var(--dr-well), var(--dr-well-front) 80%);
   box-shadow:
-    inset 0 3px 4px -3px var(--dr-wall),
-    inset 0 -4px 5px -3px var(--dr-lip),
-    0 0.5px 0 var(--dr-lip);
+    inset 0 5px 6px -3px rgba(0, 0, 0, 0.42),
+    0 1px 0 var(--dr-lip);
 }
-/* ----- The drawer's contents (Q20) -----
-   Labels stand on each compartment's front lip, in front of what's inside, so they're never covered */
+/* labels stand on each compartment's front lip, clear of what's inside */
 .tslot > span,
 .tcup > span {
   position: absolute;
   z-index: 2;
+  left: 50%;
+  bottom: -13px;
+  transform: translateX(-50%);
   font-size: var(--t-cap2);
-  font-weight: 600;
-  color: var(--fg2);
-  background: var(--surface);
-  border-radius: 4px;
-  padding: 0 3px;
+  font-weight: 700;
   line-height: 14px;
+  white-space: nowrap;
+  color: var(--dr-label);
   pointer-events: none;
 }
-.tslot > span {
-  bottom: -5px;
-  right: 50%;
-  transform: translateX(50%) rotateX(-26deg);
-  transform-origin: 50% 100%;
-}
-.tcup > span {
-  left: 50%;
-  bottom: -5px;
-  transform: translateX(-50%);
-  white-space: nowrap;
-}
-/* notes stand up out of the floor as a block of paper: a lit face, a shaded edge and a hairline between sheets.
-   Their upright turn (rotateX(-26deg), against the floor's tilt) is set inline with any tip, by sheetStyle() */
-.tslot i {
-  position: absolute;
-  bottom: 4px;
-  width: 5px;
-  height: 34px;
-  border-radius: 1px 1px 0 0;
-  transform-origin: 50% 100%;
-  background: linear-gradient(to right, color-mix(in srgb, var(--n) 88%, var(--white)), var(--n) 50%, color-mix(in srgb, var(--n) 88%, var(--ni)));
-  box-shadow:
-    0 0 0 0.5px color-mix(in srgb, var(--ni) 35%, transparent),
-    -0.5px 0 0 color-mix(in srgb, var(--ni) 30%, transparent);
-}
-/* coins lie in a loose heap: a hint of metal from the top left, and a thin edge so a heap has thickness */
-.tcup i {
-  position: absolute;
-  left: 50%;
-  width: 20px;
-  height: 11px;
-  margin-left: -10px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 34% 28%, var(--coin-hi) 0, var(--coin) 50%, var(--coin-lo) 100%);
-  box-shadow:
-    0 1.2px 0 var(--coin-edge),
-    inset 0 0 0 0.5px color-mix(in srgb, var(--coin-ink) 25%, transparent);
-}
-.tcup i.r {
-  box-shadow:
-    0 1.2px 0 var(--ring-edge),
-    inset 0 0 0 2px var(--coin-ring);
-}
-/* overloaded: notes poke out from under the cash box, even with the drawer shut. It sits under the box (which is
+/* overloaded: the ends of notes, caught under the cash box, even with the drawer shut. It sits under the box (which is
    z-index 2) in the handle's gap, so it never moves the layout and never takes a touch */
 .cwell {
   position: relative;
@@ -2676,24 +2787,30 @@ body.land #app .cashbox {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -7px;
-  height: 14px;
+  bottom: -13px;
+  height: 22px;
   z-index: 1;
   pointer-events: none;
+  clip-path: inset(9px 0 0 0);
   opacity: 0;
-  transition: opacity calc(var(--dur-appear) * var(--pk-speed));
 }
 .peek.on {
   opacity: 1;
 }
-.peek i {
+.peek canvas {
   position: absolute;
+  left: 0;
   top: 0;
-  width: 58px;
-  height: 13px;
-  border-radius: 2px;
-  background-color: var(--n);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ni) 40%, transparent);
+  width: 100%;
+  height: 100%;
+  transform: translateY(-14px);
+}
+.peek.on canvas {
+  transform: none;
+  transition: transform calc(var(--dur-squish) * var(--pk-speed)) var(--ease-back);
+}
+html.motion-reduced .peek canvas {
+  transition: none;
 }
 /* read by VoiceOver, not seen ("Till overloaded. Check the amount.") */
 .vh {
@@ -2708,7 +2825,7 @@ body.land #app .cashbox {
    and the keyboard. It fills the 14 pt gap above the buttons, so the Till looks exactly as before at rest */
 .hdl {
   position: relative;
-  z-index: 2;
+  z-index: 4;
   display: block;
   width: calc(100% - 128px);
   height: 14px;

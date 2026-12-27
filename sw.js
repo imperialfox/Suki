@@ -14,7 +14,7 @@
    - Images rarely change, so they come from the saved copy.
    With no signal, or a network too slow to answer within 4 seconds, the saved copy is used. */
 const CACHE = 'suki-v8'; // older Suki caches (suki-shell-v1 to v7) are removed when this one takes over; other apps on the same site keep theirs (Q47)
-const EXTRA = ['./manifest.json', './icon.svg', './icon-512.png', './apple-touch-icon.png'];
+const EXTRA = ['./manifest.json', './icon.svg', './icon-512.png', './apple-touch-icon.png', './img/till-notes.webp', './img/till-coins.webp', './img/till-change.webp'];
 const NET_TIMEOUT = 4000;
 const IMAGE = /\.(png|jpe?g|webp|gif|svg|ico)$/i;
 const APP_FILE = /\/(js|css)\/[^/]+$/;

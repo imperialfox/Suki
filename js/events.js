@@ -98,54 +98,13 @@ document.addEventListener('pointerdown', (e) => {
   if (e.target.closest('#cashClear')) e.preventDefault();
 });
 /* ===== The drawer's contents (Q20): how full it looks follows the cash handed over =====
-   Pieces that stay keep their place; new ones fade in and old ones fade out over 0.22 s, so nothing jumps (✕ empties it
-   the same calm way). Reduce Motion fades too; motion off (the tests' default), it changes at once. The counts and
-   places are screens.js's (drawerCounts, sheetStyle, coinStyle), so a redraw draws exactly what this leaves. */
-const FILL = { fade: 220 };
-function fillFade(el, show, done) {
-  const sp = MOTION.speed(),
-    a = sp > 0 ? el.animate([{ opacity: show ? 0 : 1 }, { opacity: show ? 1 : 0 }], { duration: FILL.fade * sp, easing: 'ease-out', fill: show ? 'none' : 'forwards' }) : null;
-  if (show) return;
-  if (a) a.onfinish = done;
-  else done();
-}
-function fillSync(box, k, make, place) {
-  const cur = [...box.querySelectorAll('i:not(.going)')];
-  cur.forEach((el, i) => {
-    if (i >= k) {
-      el.classList.add('going');
-      fillFade(el, false, () => el.remove());
-    } else place(el, i);
-  });
-  for (let i = cur.length; i < k; i++) {
-    const el = make();
-    place(el, i);
-    box.appendChild(el);
-    fillFade(el, true);
-  }
-}
-const placeAs = (el, s) => {
-  el.style.left = s.left || '';
-  el.style.top = s.top || '';
-  el.style.height = s.height || '';
-  el.style.marginLeft = s.marginLeft || '';
-  el.style.transform = s.transform || 'none';
-};
+   How many of each is screens.js's drawerCounts(); paper.js draws them (Q49). */
 function fillDrawer() {
-  const tray = $('tillTray');
-  if (!tray) return;
-  const k = drawerCounts(tillTotal());
-  tray.querySelectorAll('.tslot').forEach((s, si) => fillSync(s, k.slots[si], () => document.createElement('i'), (el, i) => placeAs(el, sheetStyle(i, k.over))));
-  tray.querySelectorAll('.tcup').forEach((c, ci) =>
-    fillSync(c, k.cups[ci], () => {
-      const el = document.createElement('i');
-      if (ci === 0) el.className = 'r';
-      return el;
-    }, (el, i) => placeAs(el, coinStyle(ci, i)))
-  );
+  if (!$('tillTray')) return;
+  paperFill();
   drawerPeek();
   const sr = $('tillOver'),
-    say = k.over ? TILL_OVER_SAYS : '';
+    say = tillOverloaded() ? TILL_OVER_SAYS : '';
   if (sr && sr.textContent !== say) sr.textContent = say;
 }
 // the notes under the cash box show only when overloaded and the drawer is (nearly) shut

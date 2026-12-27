@@ -348,11 +348,10 @@ KNOWN_SHADOWS = [
     'shadow · .cashrow .cn · box-shadow · inset 0 0 0 0.5px color-mix(in srgb, var(--coin-ink) 30%, transparent), 0 1.5px 0 var(--coin-edge), 0 0 0 1.5px var(--surface)',
     'shadow · .cashrow .cn.c20 · box-shadow · 0 1.5px 0 var(--ring-edge), 0 0 0 1.5px var(--surface)',
     'shadow · .tray · box-shadow · inset 5px 0 6px -5px var(--dr-wall), inset -5px 0 6px -5px var(--dr-wall), inset 0 -1px 0 var(--dr-lip)',
-    'shadow · .tslot · box-shadow · inset 0 3px 4px -3px var(--dr-wall), 0 0.5px 0 var(--dr-lip)',
-    'shadow · .tcup · box-shadow · inset 0 3px 4px -3px var(--dr-wall), inset 0 -4px 5px -3px var(--dr-lip), 0 0.5px 0 var(--dr-lip)',
-    'shadow · .tslot i · box-shadow · 0 0 0 0.5px color-mix(in srgb, var(--ni) 35%, transparent), -0.5px 0 0 color-mix(in srgb, var(--ni) 30%, transparent)',
-    'shadow · .tcup i · box-shadow · 0 1.2px 0 var(--coin-edge), inset 0 0 0 0.5px color-mix(in srgb, var(--coin-ink) 25%, transparent)',
-    'shadow · .tcup i.r · box-shadow · 0 1.2px 0 var(--ring-edge), inset 0 0 0 2px var(--coin-ring)',
+    # Q49's till: the change row's paper, and the wells sunk into the drawer's metal, each used once
+    'shadow · .till-art .cashrow .nt · box-shadow · inset 0 0 0 0.75px color-mix(in srgb, var(--ni) 45%, transparent), -1px 0 2px rgba(0, 0, 0, 0.14), 0 2px 4px rgba(0, 0, 0, 0.18)',
+    'shadow · .tslot · box-shadow · inset 0 6px 7px -3px rgba(0, 0, 0, 0.45), inset 3px 0 4px -2px rgba(0, 0, 0, 0.28), inset -3px 0 4px -2px rgba(0, 0, 0, 0.14), 0 1px 0 var(--dr-lip)',
+    'shadow · .tcup · box-shadow · inset 0 5px 6px -3px rgba(0, 0, 0, 0.42), 0 1px 0 var(--dr-lip)',
 ]
 
 # Q39: spacing and type. Every padding, margin, gap and font-size of 6 px or more that isn't one of the names, as it was
@@ -514,9 +513,8 @@ KNOWN_SPACE = [
     'space · .pile .cn + .cn · margin-left · -8px',
     'space · .tray · padding · 18px',
     'space · .tray · padding · 10px',
-    'space · .tray · padding · 9px',
-    'space · .tray · gap · 6px',
-    'space · .tcup i · margin-left · -10px',
+    'space · .tslot · margin-bottom · 9px',
+    'space · .tcoins · margin-bottom · 9px',
     'space · .hdl · margin · 64px',
     'space · .slotln · margin-left · -22px',
     'space · .cur .inp · padding-left · 36px',
@@ -658,7 +656,6 @@ KNOWN_JS = [
     # the Till's press, slot and pulse, the segmented squish (450, the kit's --dur-squish in CSS) and the period
     # total's fade; the drawer's fades (named in FILL and DRAWER) and the location flash. They go with Q27's motion
     # (D18, D20) or stay Suki's own (the Till)
-    'events.js · keyword · ease-out',
     'events.js · keyword · ease-out',
     'events.js · keyword · ease-out',
     'events.js · keyword · ease-out',

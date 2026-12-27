@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.49 · 27 Dec 2026
+*Paper that moves and real coins in the till (Q49)*
+
+**Quick Till**
+- The notes in the till drawer are worn paper under a steel clip. They shift and settle as the drawer moves, and new cash drops onto the pile.
+- The coins are worn, dull metal, in the drawer and in your change.
+- The note buttons have a slim woven edge. The 20 is still a shiny coin.
+- The drawer shuts with weight: it gathers speed and lands with a small knock, and you can catch it on the way.
+- Opening the drawer no longer pushes the page down. Log this bill stays where it is, and the change amount moves into the space under the buttons.
+- From ₱50,000 the till overflows: loose notes, heaped coins, and the ends of real notes showing under the cash box when it's shut.
+- Typing the cash changes only the notes and coins that are different, so it keeps up better.
+- On iPad the note buttons keep their pattern instead of stretching it.
+- With Reduce Motion on, the money stays still.
+
+Screens: SK-002
+
 ## 2.48 · 27 Dec 2026
 *Plainer wording (Q48)*
 

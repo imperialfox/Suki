@@ -3,7 +3,7 @@ pull to refresh (then works offline too). Runs on a copy of the app, so it can p
 import os, re, shutil, tempfile
 from harness import ROOT, SEED, sample, ready, url, offline, online, rate_route
 
-COPY = ['index.html', 'sw.js', 'manifest.json', 'icon.svg', 'icon-512.png', 'apple-touch-icon.png', 'js', 'css']
+COPY = ['index.html', 'sw.js', 'manifest.json', 'icon.svg', 'icon-512.png', 'apple-touch-icon.png', 'img', 'js', 'css']
 
 
 # the versions whose js files are in the saved copy, and what a page asking for an old address gets
@@ -86,6 +86,12 @@ def run(b, t):
     pg.evaluate("go('convert')"); pg.click('[data-a=openHistory]'); pg.wait_for_function("U.tab==='history'&&!!document.querySelector('#hsvg .hline')")
     ok(pg.locator('#hsvg .hline').count() == 1 and pg.evaluate("histSeries()[0].d") == '2016-01-04' and pg.locator('#hNews .evrow').count() >= 1,
        'Rate history works with no connection, from the snapshot and news notes the service worker saved')
+    pg.evaluate("go('home')")
+
+    # so do the till's pictures (Q49)
+    pg.evaluate("go('till')")
+    pg.wait_for_function("document.documentElement.classList.contains('till-art')", timeout=10000)
+    ok(pg.evaluate("ART.notes.naturalWidth>0&&ART.coins.naturalWidth>0"), 'the till’s notes and coins show with no connection')
     pg.evaluate("go('home')")
 
     # publish "a new version" and pull to refresh

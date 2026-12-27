@@ -55,16 +55,15 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 | Q46 | Docs: Archive Finished Handoffs | Shipped · no app version (commit `886708b`) | Light | none (wireframe skipped by default: nothing new on screen) | Speed recon (22 Dec 2026), finding 5. No app version. After Q45 |
 | Q47 | Fixes: Other Apps' Offline Copies | Shipped · 2.47.1 | Light | none (nothing new on screen) | Lastlayer fault hunt (25 Dec 2026), fault 18, Suki's half. Needs nothing |
 | Q48 | Interface: Plain Wording | Shipped · 2.48 | Light to medium | none (skipped by Ivan: he approved the before and after list) | Unslop pass on 2.47.1's wording (27 Dec 2026): 41 lines, four of them mistakes. List in the project doc `q48_interface_plain-wording_spec.md`. Needs nothing; can go before Q40 |
-| Q49 | Quick Till: Moving Paper and Real Coins | Approved — awaiting Build | Medium to heavy | [Till paper and coins](https://claude.ai/artifact/UVUkqMuTBi7Akgeii7H9y8) (version 1798378346-bf7a) | Graphical fidelity findings on 2.47.1 (27 Dec 2026), 1 and 3. Notes under a clip that move, worn coins, slim weave buttons, a weighted shut, a page that stays still, a new overflowing till and smoothness. iPhone prototype only: iPad's note buttons need fixing at Build. Needs nothing |
+| Q49 | Quick Till: Moving Paper and Real Coins | Shipped · 2.49 | Medium to heavy | [Till paper and coins](https://claude.ai/artifact/UVUkqMuTBi7Akgeii7H9y8) (version 1798378346-bf7a) | Graphical fidelity findings on 2.47.1 (27 Dec 2026), 1 and 3. Notes under a clip that move, worn coins, slim weave buttons, a weighted shut, a page that stays still, a new overflowing till and smoothness. iPad's note buttons fixed at Build. Needs nothing |
 
 ## Release order
 
 Build top to bottom; each still needs its own **build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above.
 
 1. Q40 — kit 1.3.0, zoom and contrast; needs Q39 (shipped as 2.43) and parts kit 1.3.0 (its own Render, not yet given); from 3 Dec (Ivan, 6 Nov 2026)
-2. Q49 — the till's moving paper, coins and still page; needs nothing (Ivan, 27 Dec 2026)
 
-**Render:** 27 Dec 2026, 13:35 · Ivan: "feels good, im happy with that, render it" · scope: Q49, the prototype [Till paper and coins](https://claude.ai/artifact/UVUkqMuTBi7Akgeii7H9y8), version 1798378346-bf7a, with paper movement on Subtle and closing with weight, exactly as written in HANDOFF.md. Builds only when Ivan says build for it.
+**Render:** 27 Dec 2026, 13:35 · Ivan: "feels good, im happy with that, render it" · scope: Q49, the prototype [Till paper and coins](https://claude.ai/artifact/UVUkqMuTBi7Akgeii7H9y8), version 1798378346-bf7a, with paper movement on Subtle and closing with weight, exactly as written in HANDOFF_ARCHIVE.md. **Build:** 27 Dec 2026, 13:38, Ivan: "build all thats rendered, dont wait for me" (after Q48) · shipped as 2.49.
 
 **Render:** 27 Dec 2026, 13:25 · Ivan: "im happy with the suggested on all of them, render it" · scope: Q48, all 41 lines of [Suki wording, before and after](https://claude.ai/artifact/2vATzaGMeW3DApbNLaGk18) as suggested, exactly as written in HANDOFF.md. No prototype, as he went straight from the list to render. **Build:** 27 Dec 2026, 13:38, Ivan: "build all thats rendered, dont wait for me" (Q48 first, then Q49; not Q40, which waits for its kit) · shipped as 2.48.
 

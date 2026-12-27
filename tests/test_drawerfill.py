@@ -1,12 +1,12 @@
-"""Quick Till: the drawer's contents and fullness (Q20). Each compartment labelled on its front lip; a fullness gauge,
-not a count: only the cash handed over decides it, coins first, then 50s and 100s, then 500s, then 1000s, full at
-₱20,000; overloaded from ₱50,000 (twelve sheets, the last four tipping out, eight coins with three spilling), the
-notes peeking out from under the shut cash box (and on an iPhone on its side) and VoiceOver saying "Till overloaded.
-Check the amount."; with the drawer fully open each note lands in its own slot and the ₱20 in its cup (Fly and Slot),
-the compartment giving the nod; pieces fading over 0.22 s, ✕ emptying it the same calm way; coins lagging and notes
-swaying on open and shut, none with Reduce Motion; a redraw drawing exactly the same; nothing sideways or outside the
-drawer at ₱999,999; nothing saved. Screenshots empty, half, full and overloaded (open, and shut with the peek), light
-and dark, at 375 and 402 px."""
+"""Quick Till: the drawer's contents and fullness (Q20), and its paper and coins (Q49). Each compartment labelled; a
+fullness gauge, not a count: only the cash handed over decides it, coins first, then 50s and 100s, then 500s, then
+1000s, full at ₱20,000; overloaded from ₱50,000 (loose notes, mounded coins, one rolled out), the ends of notes showing
+under the shut cash box (and on an iPhone on its side) and VoiceOver saying "Till overloaded. Check the amount."; with
+the drawer fully open each note lands in its own slot and the ₱20 in its cup (Fly and Slot), the compartment giving the
+nod. The notes and coins are drawn on a canvas each: they move with the drawer and settle, the loop stops when they
+have, nothing is drawn while it's shut, and none of it lays the page out again; Reduce Motion keeps them still; a slow
+device drops their frames first; without the pictures they're plain. The note buttons don't stretch on iPad. Nothing
+sideways; nothing saved. Screenshots empty, half, full and overloaded, light and dark, at 375 and 402 px, and iPad."""
 # Q32: skipped in WebKit (MAINTAINING › Tests › Skipped in WebKit)
 WEBKIT_SKIP = "WebKit on GitHub's machines draws the till at about 3 frames a second while the drawer moves (software drawing, no graphics chip), so its springs can't settle or be timed; Chromium runs this file"
 
@@ -16,14 +16,17 @@ from harness import BAD_TEXT
 ON = "localStorage.setItem('suki:motion','1')"
 REDUCE = "localStorage.setItem('suki:reduceMotion','on')"
 SLOW = "localStorage.setItem('suki:motion','4')"
-COUNTS = """(()=>[[...document.querySelectorAll('#tillTray .tslot')].map(s=>s.querySelectorAll('i:not(.going)').length),
-  [...document.querySelectorAll('#tillTray .tcup')].map(c=>c.querySelectorAll('i:not(.going)').length)])()"""
-ALL = "document.querySelectorAll('#tillTray i').length"
+# what's drawn: notes in each slot, coins in each cup (the rolled one counts)
+COUNTS = "(()=>{paperSync();return [stacks.map(s=>s.notes.length),cups.map(c=>c.n)]})()"
+ALL = "(()=>{paperSync();return stacks.reduce((n,s)=>n+s.notes.length,0)+cups.reduce((n,c)=>n+c.n,0)})()"
+# how much of each compartment's canvas is painted
+INK = """(()=>[...document.querySelectorAll('#tillTray canvas')].map(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>200)n++;return n}))()"""
+MOVING = "Math.max(0,...stacks.flatMap(s=>s.notes.flatMap(p=>[...p.e].map(Math.abs))))"
+ART_IN = "document.documentElement.classList.contains('till-art')"
 PEEK = "$('tillPeek').classList.contains('on')"
 SAYS = "$('tillOver').textContent"
 SETTLED = "!DR.raf && !DR.drag && !DR.fade"
 NO_SIDEWAYS = "document.scrollingElement.scrollWidth<=innerWidth"
-SHAPE = """(()=>[...document.querySelectorAll('#tillTray i')].map(i=>[i.className,i.style.left,i.style.top,i.style.height,i.style.marginLeft,i.style.transform].join('|')).join(';'))()"""
 
 
 def settle(pg):
@@ -57,8 +60,6 @@ def run(b, t):
     labels = pg.evaluate("[...document.querySelectorAll('#tillTray .tslot > span, #tillTray .tcup > span')].map(s=>s.textContent)")
     ok(labels == ['1000', '500', '100', '50', '20', '10', '5', '1', '25¢'], f'every compartment is labelled on its front lip ({labels})')
     ok(pg.evaluate(ALL) == 0, 'nothing handed over: the drawer is empty')
-    ok(pg.evaluate("[...document.querySelectorAll('#tillTray .tslot')].map(s=>getComputedStyle(s).getPropertyValue('--n').trim()!=='').every(Boolean)"),
-       'each note slot carries its note’s colour')
 
     # ── 2 · A fullness gauge, not a count ─────────────────────────────────────────────────────────
     want = {'20': ([0, 0, 0, 0], [3, 3, 3, 3, 3]), '100': ([0, 0, 1, 4], [4, 4, 5, 5, 5]), '1000': ([0, 3, 8, 10], [4, 4, 5, 5, 5]),
@@ -67,11 +68,11 @@ def run(b, t):
         cash(pg, v)
         got = pg.evaluate(COUNTS)
         ok(got == [list(sl), list(cu)], f'₱{v}: slots {sl}, cups {cu} (got {got})')
-    ok(pg.evaluate(ALL) == 63, 'full at ₱20,000: ten sheets in each slot and every cup heaped (63 pieces)')
+    ok(pg.evaluate(ALL) == 63, 'full at ₱20,000: ten notes in each slot and every cup heaped (63 pieces)')
     last, rising = -1, True
     for v in ('1', '9', '40', '75', '300', '800', '1500', '3000', '7000', '12000', '18000', '20000', '35000', '49999.99'):
         cash(pg, v)
-        n = pg.evaluate("document.querySelectorAll('#tillTray i:not(.going)').length")
+        n = pg.evaluate(ALL)
         rising = rising and n >= last
         last = n
     ok(rising and last == 63, 'more cash never looks emptier, and it stays full up to ₱49,999.99')
@@ -79,28 +80,22 @@ def run(b, t):
     a = pg.evaluate(COUNTS)
     pg.fill('#till-bill', '4999'); pg.wait_for_timeout(40)
     ok(pg.evaluate(COUNTS) == a, 'only the cash handed over decides it: changing the bill changes nothing')
-    sheet = pg.evaluate("document.querySelector('#tillTray .tslot i').getAttribute('style')")
-    ok('rotateX(-26deg)' in sheet, f'notes stand on edge against the floor’s tilt ({sheet})')
-    ok(pg.evaluate("[...document.querySelectorAll('#tillTray .tcup')][0].querySelector('i').classList.contains('r')")
-       and not pg.evaluate("[...document.querySelectorAll('#tillTray .tcup')][1].querySelector('i').classList.contains('r')"),
-       'the ₱20 cup’s coins have the bronze ring, the others don’t')
-    ok(pg.evaluate("getComputedStyle(document.querySelector('#tillTray .tslot')).transformStyle") == 'preserve-3d', 'the slots keep 3D, so notes stand up')
 
     # ── 3 · A redraw draws exactly what was there ─────────────────────────────────────────────────
+    pg.wait_for_function(ART_IN, timeout=5000)
+    PIX = "[...document.querySelectorAll('#tillTray canvas')].map(c=>c.toDataURL()).join()"
     cash(pg, '60000')
-    s1 = pg.evaluate(SHAPE)
-    pg.evaluate("render()"); pg.wait_for_timeout(40)
-    ok(pg.evaluate(SHAPE) == s1, 'a redraw draws the same pieces in the same places')
+    pg.evaluate("paperDraw(true)")
+    s1 = pg.evaluate(PIX)
+    pg.evaluate("render()"); pg.evaluate("paperDraw(true)")
+    ok(pg.evaluate(PIX) == s1 and len(s1) > 5000, 'a redraw draws the same notes and coins in the same places')
 
     # ── 4 · Overloaded from ₱50,000 ───────────────────────────────────────────────────────────────
     cash(pg, '49999.99')
     ok(not pg.evaluate(PEEK) and pg.evaluate(SAYS) == '', 'just under ₱50,000: no peek, nothing said')
     cash(pg, '50000')
-    ok(pg.evaluate(COUNTS) == [[12] * 4, [8] * 5], 'at ₱50,000: twelve sheets in each slot and eight coins in each cup')
-    tips = pg.evaluate("[...document.querySelector('#tillTray .tslot').querySelectorAll('i')].map(i=>i.style.transform)")
-    ok(all('rotateZ' in x for x in tips[8:]) and not any('rotateZ' in x for x in tips[:8]), 'the last four sheets tip out of the slot')
-    tops = pg.evaluate("[...document.querySelector('#tillTray .tcup').querySelectorAll('i')].map(i=>parseFloat(i.style.top))")
-    ok(min(tops[5:]) > max(tops[:5]), f'three coins spill out past the heap ({tops})')
+    ok(pg.evaluate(COUNTS) == [[12] * 4, [8, 8, 8, 9, 8]], 'at ₱50,000: twelve notes in each slot, eight coins in each cup and one rolled out')
+    ok(pg.evaluate("(()=>{const c=$('tillPeek').querySelector('canvas');return c.width>300&&c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(x=>x>0)})()"), 'the ends of real notes are drawn under the cash box')
     ok(pg.evaluate(PEEK), 'shut and overloaded: notes peek out from under the cash box')
     ok(pg.evaluate(SAYS) == 'Till overloaded. Check the amount.' and pg.get_attribute('#tillOver', 'aria-live') == 'polite',
        'VoiceOver says "Till overloaded. Check the amount."')
@@ -123,34 +118,24 @@ def run(b, t):
         p2 = t.page(b, w=w, h=812 if w == 375 else 874)
         till(p2, '999999')
         opened(p2)
-        out = p2.evaluate("""(()=>{const d=$('tillDrawer').getBoundingClientRect();return [...document.querySelectorAll('#tillTray i')]
-          .filter(i=>{const r=i.getBoundingClientRect();return r.left<d.left-0.5||r.right>d.right+0.5}).length})()""")
-        ok(out == 0 and p2.evaluate(NO_SIDEWAYS), f'{w} px, ₱999,999: every piece stays inside the drawer, nothing sideways')
+        ok(p2.evaluate(NO_SIDEWAYS), f'{w} px, ₱999,999: nothing sideways')
         ok(p2.evaluate(BAD_TEXT) == '', f'{w} px: nothing broken on screen')
         p2.close()
     pg.close()
 
-    # ── 6 · Calm changes: fades, and ✕ empties it ────────────────────────────────────────────────
+    # ── 6 · New cash drops onto the pile, and ✕ empties it ────────────────────────────────────────
     pg = t.page(b, w=402, h=874, init=ON)
     till(pg, '')
-    pg.fill('#till-cash', '1000')
-    d = pg.evaluate("[...document.querySelectorAll('#tillTray i')].map(i=>i.getAnimations().map(a=>a.effect.getTiming().duration)).flat()")
-    ok(len(d) == 44 and all(abs(x - 220) < 1 for x in d), f'new pieces fade in over 0.22 s ({len(d)} pieces)')
-    pg.wait_for_timeout(300)
-    pg.fill('#till-cash', '100')
-    g = pg.evaluate("document.querySelectorAll('#tillTray i.going').length")
-    ok(g > 0, f'pieces no longer needed fade out ({g})')
-    pg.wait_for_timeout(350)
-    ok(pg.evaluate("document.querySelectorAll('#tillTray i.going').length") == 0, 'and are gone after the fade')
-    pg.fill('#till-cash', '5000'); pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(300)
-    n0 = pg.evaluate(ALL)
-    pg.click('#cashClear')
-    mid = pg.evaluate("(()=>{const i=document.querySelector('#tillTray i.going');return i?+getComputedStyle(i).opacity:-1})()")
-    ok(pg.evaluate("document.querySelectorAll('#tillTray i.going').length") == n0 and pg.evaluate("U.till.cash") == '',
-       f'✕ empties the drawer: all {n0} pieces fade out together')
-    pg.wait_for_timeout(350)
-    ok(pg.evaluate(ALL) == 0, '✕: after the fade the drawer is empty')
-    ok(0 <= mid <= 1, f'✕ fades rather than snapping ({mid})')
+    pg.wait_for_function(ART_IN, timeout=5000)
+    opened(pg)
+    pg.evaluate("setTillCash('5000')")
+    ok(pg.evaluate(MOVING) > 5 and pg.evaluate("PM.live"), f'open, new notes fall onto the pile ({pg.evaluate(MOVING):.1f} pt up)')
+    pg.wait_for_function("!PM.live", timeout=6000)
+    ok(pg.evaluate(MOVING) < 0.6, f'and settle, and the loop stops ({pg.evaluate(MOVING):.2f} pt)')
+    ink = pg.evaluate(INK)
+    ok(len(ink) == 9 and min(ink) > 500, f'every compartment is drawn ({ink})')
+    pg.click('#cashClear'); pg.wait_for_function("!PM.live", timeout=6000)
+    ok(max(pg.evaluate(INK)) == 0 and pg.evaluate("DR.open"), '✕ empties it')
 
     # ── 7 · Notes land in the right compartment ───────────────────────────────────────────────────
     till(pg, '')
@@ -182,30 +167,49 @@ def run(b, t):
     ok(pg.evaluate("[...flights].pop().comp") is None, 'drawer shut: notes go into the cash box as before')
     pg.wait_for_function("!flights.size", timeout=3000)
 
-    # ── 8 · The contents feel the drawer move ─────────────────────────────────────────────────────
-    JIG = """window.__jig=[];(()=>{const A=Element.prototype.animate;Element.prototype.animate=function(f,o){
-      if(this.tagName==='I'&&this.closest&&this.closest('#tillTray')&&f.length===2&&/translateY|rotateZ/.test(f[0].transform||''))window.__jig.push(f[0].transform);return A.call(this,f,o)}})()"""
+    # ── 8 · The notes and coins feel the drawer move (Q49) ────────────────────────────────────────
     cash(pg, '5000')
-    pg.wait_for_timeout(300)
-    pg.evaluate(JIG)
-    opened(pg)
-    j = pg.evaluate("window.__jig")
-    coins = [x for x in j if 'translateY(-1.6px)' in x]
-    notes = [x for x in j if 'rotateZ(1.6deg)' in x or 'rotateZ(-1.6deg)' in x]
-    ok(len(coins) == 23 and len(notes) == 32, f'opening: every coin lags and settles, every note sways 1.6° ({len(coins)} coins, {len(notes)} notes)')
-    ok(all(x.startswith('rotateX(-26deg)') for x in notes), 'the sway sits on top of the notes’ upright turn')
-    pg.evaluate("window.__jig=[]")
-    pg.click('#tillHdl'); settle(pg)
-    ok(any('translateY(1.6px)' in x for x in pg.evaluate("window.__jig")), 'shutting: the coins lag the other way')
+    pg.wait_for_function("!PM.live && !PM.dirty", timeout=6000)
+    ok(min(pg.evaluate(INK)) > 500, 'shut, the money is got ready once, so opening has nothing to catch up on')
+    WATCH = """window.__w={lift:0,coin:0,draws:0};(()=>{const p=paperPaint;window.__p0=p;paperPaint=()=>{__w.draws++;__w.lift=Math.max(__w.lift,%s);
+      __w.coin=Math.max(__w.coin,...cups.flatMap(c=>c.c.map(o=>Math.abs(o.y))));p()}})()""" % MOVING
+    pg.evaluate(WATCH)
+    opened(pg); w1 = pg.evaluate("__w")
+    ok(w1['lift'] > 0.5 and w1['coin'] > 0.05, f'opening: the notes lift and the coins shift ({w1})')
+    pg.evaluate("Object.assign(__w,{lift:0,coin:0})")
+    pg.click('#tillHdl'); settle(pg); w2 = pg.evaluate("__w")
+    ok(w2['lift'] > 0.5 and w2['lift'] <= 13, f'shutting: they lift too ({w2})')
+    pg.wait_for_function("!PM.live", timeout=6000)
+    n = pg.evaluate("__w.draws"); pg.wait_for_timeout(400)
+    ok(pg.evaluate("__w.draws") == n and pg.evaluate("PM.raf") == 0, 'shut and settled, nothing is drawn')
+    pg.evaluate("paperPaint=__p0")
+    # a slow device: the money gives way, and only if it helps
+    pace = """([a,b])=>{const e=PM.every,p=PM.pace;PM.every=1;PM.pace={sum:0,n:0,was:0,stop:false};const r=[];for(const g of [a,b,b,b]){for(let i=0;i<4;i++)paperPace(g);r.push(PM.every)}PM.every=e;PM.pace=p;return r}"""
+    ok(pg.evaluate(pace, [16, 16]) == [1, 1, 1, 1], 'keeping up: everything is drawn every frame')
+    ok(pg.evaluate(pace, [40, 17]) == [2, 2, 2, 2], 'behind, and drawing less helps: every second frame')
+    ok(pg.evaluate(pace, [33, 33]) == [2, 1, 1, 1], 'Low Power Mode’s 30 a second isn’t the money’s fault: back to every frame')
     pg.close()
     pg = t.page(b, w=402, h=874, init=ON + ';' + REDUCE)
     till(pg, '5000')
-    pg.evaluate(JIG)
     opened(pg)
-    ok(pg.evaluate("window.__jig") == [] and pg.evaluate("DR.h") == 106, 'Reduce Motion: no jiggle')
-    pg.fill('#till-cash', '100')
-    ok(pg.evaluate("document.querySelectorAll('#tillTray i.going').length") > 0, 'Reduce Motion: pieces still fade (a fade, not movement)')
+    ok(not pg.evaluate("PM.live") and pg.evaluate(MOVING) == 0 and pg.evaluate("DR.h") == 106 and min(pg.evaluate(INK)) > 500, 'Reduce Motion: drawn, and still')
+    pg.evaluate("setTillCash('100')")
+    ok(not pg.evaluate("PM.live") and pg.evaluate(MOVING) == 0, 'Reduce Motion: new cash doesn’t drop either')
     pg.close()
+    # the pictures can't be had: plain money, and no errors on the page
+    pg = t.page(b, w=402, h=874)
+    pg.evaluate("ART.asked=false;ART.notes=ART.coins=null;document.documentElement.classList.remove('till-art');window.__I=Image;window.Image=function(){const i=new __I();setTimeout(()=>i.onerror&&i.onerror(),0);return {set src(v){},set onerror(f){i.onerror=f},set onload(f){}}}")
+    till(pg, '5000'); opened(pg)
+    ok(not pg.evaluate(ART_IN) and min(pg.evaluate(INK)) > 500, 'without the pictures: plain notes and coins')
+    pg.close()
+
+    # ── 8b · iPad: the buttons keep their shape (Q49) ─────────────────────────────────────────────
+    pg = t.page(b, w=820, h=1180, ua=None)
+    till(pg, '60000')
+    st = pg.evaluate("(()=>{const e=document.querySelector('.dn.n500'),s=getComputedStyle(e);return [e.getBoundingClientRect().width,s.backgroundSize,e.textContent,e.getAttribute('aria-label')]})()")
+    ok(st[0] > 80 and '6.5px 19.24px' in st[1] and st[2:] == ['500', 'Add a ₱500 note'], f'iPad: a wide button keeps its slim weave and real text ({st})')
+    opened(pg); pg.wait_for_function(ART_IN, timeout=5000); pg.wait_for_timeout(200)
+    t.shot(pg, 'over-ipad'); pg.close()
 
     # ── 9 · On its side, and nothing saved ────────────────────────────────────────────────────────
     pg = t.page(b, w=852, h=393, init=ON)

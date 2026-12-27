@@ -220,6 +220,7 @@ function render(keepScroll) {
   keepBars($('app'), () => ($('app').innerHTML = SCREENS[U.tab]()));
   if (U.tab === 'home') growSmart();
   if (U.tab === 'history') histAfter();
+  if (U.tab === 'till') paperTill(); // the drawer's notes and coins (Q49)
   $('app').className = 'tab-' + U.tab + (NARROW[U.tab] ? ' narrow' : '');
   renderBar();
   renderSide();

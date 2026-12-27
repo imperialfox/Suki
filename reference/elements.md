@@ -56,9 +56,9 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `earlier-month-button` | `[data-a="calStep"][data-v="-1"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  |  | In use |
 | `later-month-button` | `[data-a="calStep"][data-v="1"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  |  | In use |
 | `calendar-button` | `[data-a="calendar"]` |  | none | none | none | gap 6px · margin 4px 4px 2px; gap 6px | `--t-foot` · `--t-large` | Tools' date line and title (Home's until Q41), a door to the calendar (Q08); the kit's large title isn't used |  | In use |
-| `note-button` | `[data-a="cashAdd"]` |  | Own, shrinks | 12px | `--ease-pop` | none | `--t-callout` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |
+| `note-button` | `[data-a="cashAdd"]` |  | Own, shrinks | 12px | `--ease-pop` | none · padding 0 0 0 5.5px | `--t-callout` · `--t-sub` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21, Q49) |  | In use |
 | `clear-button` | `[data-a="cashClear"]` |  | — | — | — | — | — |  |  | In use |
-| `exact-button` | `[data-a="cashExact"]` |  | Own, shrinks | 12px | `--ease-pop` | none | `--t-sub` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |
+| `exact-button` | `[data-a="cashExact"]` |  | Own, shrinks | 12px | `--ease-pop` | none | `--t-sub` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21, Q49) |  | In use |
 | `category-chip` | `[data-a="cat"]` | 18 Chips | none | capsule | `--ease-out` | padding 0 14px; gap 6px | `--t-sub` |  |  | In use |
 | `clear-bar-button` | `[data-a="clearBar"]` |  | — | — | — | — | — |  |  | In use |
 | `clear-filter-button` | `[data-a="clearFilter"]` |  | — | — | — | — | — |  |  | In use |
@@ -216,9 +216,9 @@ Values Suki dropped. None may come back on a part: `test_screens.py` › `refere
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `bill-field` | `#till-bill` |  | none | 12px | none | padding 12px 14px | `--t-title2` | Suki's own form field, not kit part 27 |  | In use |  |
 | `cash-field` | `#till-cash` |  | none | 12px | none | padding 12px 52px 12px 14px | `--t-title2` | Suki's own form field, not kit part 27 |  | In use |  |
-| `change-card` | `#tillOut` |  | none | none | none | margin 18px 2px 4px | `--t-body` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |  |
-| `slot-line` | `#tillHdl` |  | none | none | none | margin 0 64px | `--t-body` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |  |
-| `drawer` | `#tillDrawer` |  | none | none | none | none | `--t-body` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21) |  | In use |  |
+| `change-card` | `#tillOut` |  | none | none | none | margin 18px 2px 4px | `--t-body` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21, Q49) |  | In use |  |
+| `slot-line` | `#tillHdl` |  | none | none | none | margin 0 64px | `--t-body` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21, Q49) |  | In use |  |
+| `drawer` | `#tillDrawer` |  | none | none | none | margin 0 0 -266px | `--t-body` | The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21, Q49) |  | In use |  |
 
 ### SK-004 · Spending
 

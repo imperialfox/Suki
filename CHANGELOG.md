@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.50.1 · 27 Dec 2026
+*Tool names always fit on iPad (Q50)*
+
+**Put right**
+- On an upright iPad or a narrow window, a tool's name that's too long for its widget, such as Rate history, moves to a second line instead of touching the edge.
+
+Screens: SK-001
+
 ## 2.50 · 27 Dec 2026
 *New pages and a plain sidebar on Mac and iPad (Q50)*
 

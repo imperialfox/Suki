@@ -3509,6 +3509,14 @@ body.reg .note {
     font-size: var(--t-sub);
   }
 }
+/* a name too long for a narrow widget takes a second line, not its edge */
+@media (max-width: 899px) {
+  .widget .tn {
+    white-space: normal;
+    text-align: left;
+    line-height: 1.15;
+  }
+}
 @media (max-height: 850px) {
   body.wide .six {
     margin: var(--sp-stack) 0 var(--sp-foot);

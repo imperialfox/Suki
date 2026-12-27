@@ -133,6 +133,13 @@ def run(b, t):
     pg.context.close()
 
     # ── 6 · Narrow and short windows, nothing logged, no rate ─────────────
+    for w in (700, 744, 820, 1100):
+        for css, font in (('', 'the usual font'), ('.widget{letter-spacing:.07em}', 'a wider font')):
+            pg = t.page(b, w, 1000, ua=None)
+            pg.add_style_tag(content=css or 'x{}')
+            bad = pg.evaluate("[...document.querySelectorAll('.widget .tn')].filter(e=>{const a=e.getBoundingClientRect(),r=e.parentElement.getBoundingClientRect();return e.scrollWidth>e.clientWidth||a.right>r.right-4||a.bottom>r.bottom}).map(e=>e.textContent)")
+            ok(not bad, f'{w} wide, {font}: every name fits its widget ({bad})')
+            pg.context.close()
     for (w, h), data, fail in (((700, 1000), 'sample', False), ((1100, 700), 'sample', False), ((1100, 520), many(), False), ((820, 1180), None, True), ((1440, 900), None, True)):
         pg = t.page(b, w, h, ua=None, data=data, rate_fail=fail)
         bad = []

@@ -160,11 +160,15 @@ def run(b, t):
             pg.context.close()
     ok(looks['light'] == looks['dark'], 'the card looks the same in light and dark, like a card in Wallet')
 
-    # ── 7 · iPhone on its side and iPad: it heads the totals in the left column, under the Log card (Q41) ──
+    # ── 7 · iPhone on its side: it heads the totals in the left column, under the Log card (Q41); iPad: it sits in Today, beside the top card (Q50) ──
     for w, h, name in ((852, 393, 'iPhone on its side'), (820, 1180, 'iPad'), (1180, 820, 'iPad on its side')):
         pg = t.page(b, w=w, h=h, init=GOTO_TILL)
-        first = pg.evaluate("(()=>{const c=document.querySelector('.dash > div:first-child .sums');return !!c&&c.firstElementChild&&c.firstElementChild.classList.contains('ratecard')&&!!c.querySelector('.sumcard')&&!!c.parentElement.querySelector('#logwrap')})()")
-        ok(first, f'{name}: the card is in the left column, under the Log card and above the summary card')
+        if name == 'iPhone on its side':
+            first = pg.evaluate("(()=>{const c=document.querySelector('.dash > div:first-child .sums');return !!c&&c.firstElementChild&&c.firstElementChild.classList.contains('ratecard')&&!!c.querySelector('.sumcard')&&!!c.parentElement.querySelector('#logwrap')})()")
+            ok(first, f'{name}: the card is in the left column, under the Log card and above the summary card')
+        else:
+            ok(pg.evaluate("(()=>{const c=document.querySelector('.dash .today #rateCard'),t=document.getElementById('topCard');return !!c&&c.querySelector('b').textContent.startsWith('£1 = ₱')&&c.getBoundingClientRect().left>t.getBoundingClientRect().right})()"),
+               f'{name}: the rate is in the Today card, beside the top card')
         ok(not pg.evaluate(WIDE), f'{name}: no sideways scroll')
         t.shot(pg, f'dash-{w}x{h}')
         pg.context.close()

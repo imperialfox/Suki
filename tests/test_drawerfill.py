@@ -203,11 +203,11 @@ def run(b, t):
     ok(not pg.evaluate(ART_IN) and min(pg.evaluate(INK)) > 500, 'without the pictures: plain notes and coins')
     pg.close()
 
-    # ── 8b · iPad: the buttons keep their shape (Q49) ─────────────────────────────────────────────
-    pg = t.page(b, w=820, h=1180, ua=None)
+    # ── 8b · Mac: the buttons keep their shape (Q49; an iPad's are narrower since Q50) ─────────────────────────────────────────────
+    pg = t.page(b, w=1440, h=900, ua=None)
     till(pg, '60000')
     st = pg.evaluate("(()=>{const e=document.querySelector('.dn.n500'),s=getComputedStyle(e);return [e.getBoundingClientRect().width,s.backgroundSize,e.textContent,e.getAttribute('aria-label')]})()")
-    ok(st[0] > 80 and '6.5px 19.24px' in st[1] and st[2:] == ['500', 'Add a ₱500 note'], f'iPad: a wide button keeps its slim weave and real text ({st})')
+    ok(st[0] > 80 and '6.5px 19.24px' in st[1] and st[2:] == ['500', 'Add a ₱500 note'], f'Mac: a wide button keeps its slim weave and real text ({st})')
     opened(pg); pg.wait_for_function(ART_IN, timeout=5000); pg.wait_for_timeout(200)
     t.shot(pg, 'over-ipad'); pg.close()
 

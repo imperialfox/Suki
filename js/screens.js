@@ -375,6 +375,7 @@ function mostUsed(top) {
 }
 // the totals (with Home's rate card above them) and Recent: drawn with the page, and on their own by landHome()
 function homeSums(top) {
+  if (split()) return todayCard(top);
   const total = sum(D.purchases),
     today = sum(D.purchases.filter((p) => p.date === localISO())),
     lb = total ? poundsOf(D.purchases) : null,
@@ -393,13 +394,37 @@ function homeSums(top) {
       : '<div class="card sumcard static none"><span class="stat"><span class="mid">Nothing spent yet</span><span class="cap">Your total and today’s spending show here once you log something.</span></span></div>')
   );
 }
+/* iPad and Mac (Q50): today, the total and the rate in one card beside the top card. The rate is left out while the top
+   card is Convert, which shows it */
+function todayCard(top) {
+  const total = sum(D.purchases),
+    today = sum(D.purchases.filter((p) => p.date === localISO())),
+    lb = total ? poundsOf(D.purchases) : null,
+    lbNote = poundsNote(lb),
+    r = D.rate,
+    cell = (attrs, b, small) => '<button ' + attrs + '><b>' + b + '</b><small' + small + '</small></button>';
+  const rate =
+    top.k === 'convert'
+      ? ''
+      : r
+        ? cell('id="rateCard" data-a="goConvert" aria-label="' + esc(rateLabel(r)) + '"', '£1 = ' + cash(r.value), ' id="rateAge">' + esc(rateAge(r)))
+        : cell('data-a="goConvert" aria-label="Exchange rate. Get today’s rate on Convert"', 'No rate yet', '>Get it on Convert');
+  const main = !READY
+    ? '<div class="tmain" role="status"><span class="mid">Loading your purchases…</span><small>This can take a moment after a restart.</small></div>'
+    : D.purchases.length
+      ? '<button class="tmain" data-a="toSpend" data-v="day" aria-label="Today ' + cash(today) + '. Open today’s spending"><b>' + cash(today) + '</b><small>Spent today' + (r && today ? ' · ≈ ' + gbp(today / r.value) : '') + '</small></button>'
+      : '<div class="tmain"><span class="mid">Nothing spent yet</span><small>Your total and today’s spending show here once you log something.</small></div>';
+  const tot = READY && D.purchases.length ? cell('data-a="toSpend" data-v="all" aria-label="Total spent ' + cash(total) + '. Open all spending"', cash(total), '>Total' + (lb ? ' · ≈ ' + gbp(lb.g) : '') + (lbNote ? '<br>' + lbNote : '')) : '';
+  return hdr('Today') + '<div class="card today">' + main + (tot || rate ? '<div class="tsub' + (tot && rate ? '' : ' one') + '">' + tot + rate + '</div>' : '') + '</div>';
+}
 function homeRecent() {
-  const recent = D.purchases.slice().sort(byNewest).slice(0, 4);
+  const recent = D.purchases.slice().sort(byNewest).slice(0, 4),
+    two = split(); // beside the Log card its rows share the card's height, and its last row is the only Show all (Q50)
   // both Show all doors open All, with every purchase, like Total spent (Q24)
   return (
-    hdr('Recent', D.purchases.length ? '<button class="tbtn" data-a="toSpend" data-v="all">Show all</button>' : '') +
+    hdr('Recent', D.purchases.length && !two ? '<button class="tbtn" data-a="toSpend" data-v="all">Show all</button>' : '') +
     (recent.length
-      ? '<div class="grp tiled">' + recent.map((p) => purchaseRow(p)).join('') +
+      ? '<div class="grp tiled' + (two && D.purchases.length > recent.length ? ' even' : '') + '">' + recent.map((p) => purchaseRow(p)).join('') +
         (D.purchases.length > recent.length ? '<button class="row more" data-a="toSpend" data-v="all"><span class="lbl">Show all ' + D.purchases.length + ' purchases</span>' + ICON.chev + '</button>' : '') + '</div>'
       : '<div class="grp"><div class="empty">' + (READY ? 'No purchases yet. Log your first one ' + (split() ? 'here.' : 'above.') : 'Loading your purchases…') + '</div></div>')
   );
@@ -422,18 +447,47 @@ function landHome() {
   tickRateAge();
   SCR.screen();
 }
+/* Tools on iPad and Mac (Q50): the six tools as widgets, each card its tool's colour (S10), then the top card beside
+   Today and the Log card beside Recent. The top card is never Log a purchase, as that card is just below it. */
+const DEEP = ['green', 'orange', 'teal']; // white words need these deeper to read
+const widget = (t) =>
+  '<button class="tool widget' + (DEEP.includes(t.colour) ? ' deep' : '') + '" style="--w:var(--sys-' + t.colour + ')" data-a="openTool" data-v="' + t.k + '" aria-label="' + t.name + '">' + ICON[t.icon] + '<span class="tn">' + (t.short || t.name) + '<small>' + t.sub + '</small></span></button>';
+function topBeside() {
+  const top = topTool();
+  if (top.k !== 'log') return top;
+  const k = rankedTools().find((x) => x !== 'log');
+  return k ? { k, mode: 'goto' } : { k: 'convert', mode: 'start' };
+}
+function homeWide(title, warns) {
+  const top = topBeside();
+  return (
+    title + (warns ? '<div class="warns">' + warns + '</div>' : '') +
+    '<div class="six">' + TOOLS.map(widget).join('') + '</div>' +
+    '<div class="g2 dash"><section>' + topCard(top) + '</section><section class="sums">' + homeSums(top) + '</section><section>' + logCard() + '</section><section>' + homeRecent() + '</section></div>' +
+    (backupDue()
+      ? '<button class="quietline" data-a="exportBackup">' + ICON.upload + '<span>' + (lastBackup() ? 'Last backup ' + relDay(localISO(lastBackup())).toLowerCase() + '.' : 'Your records aren’t backed up yet.') + ' <em>Back up</em></span></button>'
+      : '')
+  );
+}
 function scrHome() {
-  const top = topTool(),
-    sums = homeSums(top),
-    rec = homeRecent();
+  // the date and the title both open the calendar (Apple Books style)
+  const title =
+    '<button class="dateline hometitle" data-a="calendar" tabindex="-1" aria-hidden="true">' + longDate(localISO()) + '</button>' +
+    '<h1><button class="hometitle" data-a="calendar" aria-label="Tools. Open the calendar, ' + esc(longDate(localISO())) + '">Tools' + ICON.chev + '</button></h1>';
   // data safety first, above the tools: storage that wouldn't open, or records that couldn't be read (Q05)
-  const nudges =
+  const warns =
     (STORE_WARN
       ? '<button class="nudge warn" data-a="exportBackup">' + ICON.upload + '<span>Suki’s main storage won’t open, so it’s using a smaller one. Back up soon.</span></button>'
       : '') +
     (rescueDue()
       ? '<button class="nudge warn" data-a="openRescue">' + ICON.tag + '<span>Suki couldn’t read some saved data, so it kept a copy. Tap to save it.</span></button>'
-      : '') +
+      : '');
+  if (split()) return homeWide(title, warns);
+  const top = topTool(),
+    sums = homeSums(top),
+    rec = homeRecent();
+  const nudges =
+    warns +
     (backupDue()
       ? '<button class="nudge" data-a="exportBackup">' + ICON.upload + '<span>' + (lastBackup() ? 'Your last backup was ' + relDay(localISO(lastBackup())).toLowerCase() + '. Save a new one.' : 'You haven’t backed up yet. If your browser data is cleared, you’ll need a backup to get it back.') + '</span></button>'
       : '');
@@ -441,11 +495,9 @@ function scrHome() {
   // two sides: the form, and Smart add (Q14, smart.js), switched by the pill on the heading
   const log = logCard();
   return (
-    // the date and the title both open the calendar (Apple Books style)
-    '<button class="dateline hometitle" data-a="calendar" tabindex="-1" aria-hidden="true">' + longDate(localISO()) + '</button>' +
-    '<h1><button class="hometitle" data-a="calendar" aria-label="Tools. Open the calendar, ' + esc(longDate(localISO())) + '">Tools' + ICON.chev + '</button></h1>' +
+    title +
     tools +
-    (split() || MQ.land.matches
+    (MQ.land.matches
       ? '<div class="dash"><div>' + log + '<div class="sums">' + sums + '</div></div><div>' + rec + '</div></div>'
       : log + '<div class="sums">' + sums + '</div>' + rec)
   );
@@ -555,9 +607,7 @@ const TILL_KEYS = [
   [1000, 'n1000', 'Add a ₱1,000 note'],
 ];
 function scrTill() {
-  return (
-    '<h1>Quick Till</h1><p class="note">Check your change before you walk away. Works offline.</p>' +
-    '<div class="card form">' +
+  const pay =
     field('till-bill', 'Total bill · ₱', '<input class="inp big" id="till-bill" data-till="bill" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 789.50" value="' + esc(U.till.bill) + '">') +
     field(
       'till-cash',
@@ -569,10 +619,17 @@ function scrTill() {
     tillDrawer() +
     '<div class="denoms" role="group" aria-label="Notes you hand over"><button type="button" class="dn ex" data-a="cashExact" aria-label="Cash is exactly the bill">Exact</button>' +
     TILL_KEYS.map((k) => '<button type="button" class="dn ' + k[1] + '" data-a="cashAdd" data-v="' + k[0] + '" aria-label="' + k[2] + '">' + k[0] + '</button>').join('') +
-    '</div>' +
+    '</div>';
+  const change =
     '<div class="tillout" id="tillOut" aria-live="polite">' + tillOut() + '</div>' +
-    '<button class="cta pk-press-solid ink" id="tillLog" data-a="tillLog"' + (tillState().bill > 0 ? '' : ' disabled') + '>Log this bill</button></div>' +
-    '<p class="foot">Tap each note or ₱20 coin you hand over. Tapping 20 twice makes ₱40.</p>'
+    '<button class="cta pk-press-solid ink" id="tillLog" data-a="tillLog"' + (tillState().bill > 0 ? '' : ' disabled') + '>Log this bill</button>';
+  const foot = '<p class="foot">Tap each note or ₱20 coin you hand over. Tapping 20 twice makes ₱40.</p>';
+  return (
+    '<h1>Quick Till</h1><p class="note">Check your change before you walk away. Works offline.</p>' +
+    // iPad and Mac (Q50): what you hand over on the left, with room for the drawer to open into; the change on the right
+    (split()
+      ? '<div class="g2 till2"><div class="card form">' + pay + '<div class="droom">' + foot + '</div></div><div class="card form tright">' + change + '</div></div>'
+      : '<div class="card form">' + pay + change + '</div>' + foot)
   );
 }
 /* The till drawer (Q19): hidden under the cash box. Four note slots at the back (₱1,000, ₱500, ₱100, ₱50) and five coin
@@ -914,19 +971,27 @@ function searchResults() {
 const browseChips = () =>
   '<div class="chips pk-static scroller" id="browse" data-own-gesture="1" role="group" aria-label="Browse by category">' +
   BROWSE.map((b) => '<button class="chip pk-chip' + (U.scat === b[0] ? ' on' : '') + '" data-a="scat" data-v="' + b[0] + '" aria-pressed="' + (U.scat === b[0]) + '">' + b[1] + '</button>').join('') + '</div>';
+// Search's right side with nothing looked up yet (Q50): his price notes, or how to start
+const notesPane = () =>
+  D.observations.length
+    ? hdr('Your price notes') + '<div class="grp tiled">' + D.observations.slice().sort((a, b) => b.date.localeCompare(a.date)).map(noteRow).join('') + '</div>'
+    : '<div class="pane-empty">' + ICON.search + '<p>Pick an item to see its prices and your notes.</p></div>';
 function scrSearch() {
-  const list =
+  const find =
     '<label class="searchbox">' + ICON.search +
     '<input id="q" type="search" placeholder="Prices, your purchases, your notes" aria-label="Search prices, your purchases and your notes" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="' + esc(U.q) + '">' +
     '<button type="button" class="clr" data-a="clearQ" aria-label="Clear search"' + (U.q ? '' : ' hidden') + '>' + ICON.x + '</button>' + '</label>' +
-    browseChips() +
-    '<div id="results">' + searchResults() + '</div>';
+    browseChips();
   const head = '<h1>Search</h1>';
-  if (!split()) return head + list;
+  // iPad and Mac (Q50): it opens on the last item looked up. Set before the results, so its row is lit
+  if (split() && !(U.item && itemById(U.item))) U.item = RECENTS.last;
+  const results = '<div id="results">' + searchResults() + '</div>';
+  if (!split()) return head + find + results;
+  // the box and chips go across the top; the list and the item scroll by themselves
   return (
-    '<div class="split"><div class="sl">' + head + list + '</div><aside class="pane" aria-label="Item details">' +
-    (U.item && itemById(U.item) ? itemDetail(U.item, true) : '<div class="pane-empty">' + ICON.search + '<p>Pick an item to see its prices and your notes.</p></div>') +
-    '</aside></div>'
+    '<div class="pfill">' + head + find + '<div class="split"><div class="sl">' + results + '</div><aside class="pane" aria-label="Item details">' +
+    (U.item ? itemDetail(U.item, true) : notesPane()) +
+    '</aside></div></div>'
   );
 }
 
@@ -1164,24 +1229,29 @@ function scrSpending() {
           .map((c) => '<button class="chip pk-chip' + (U.cat === c[0] ? ' on' : '') + '" data-a="cat" data-v="' + esc(c[0]) + '" aria-pressed="' + (U.cat === c[0]) + '">' + (c[0] === 'all' ? '' : tileDot(c[0])) + esc(c[1]) + '<span class="n">' + c[2] + '</span></button>')
           .join('') + '</div>'
       : '';
-  const main =
-    '<h1>Spending</h1>' +
-    (D.purchases.length ? rangeSeg() : '') +
-    '<div class="card stats" id="spendSum">' + spendSummary(list) + '</div>' +
-    '<div id="spendBrk">' + spendBreakdown() + '</div>' +
-    (D.purchases.length ? hdr('Purchases') : '') + chips +
-    (D.purchases.length
-      ? '<label class="searchbox">' + ICON.search + '<input id="filter" type="search" placeholder="Filter by item, place or note" aria-label="Filter purchases" autocomplete="off" value="' + esc(U.filter) + '">' +
-        '<button type="button" class="clr" data-a="clearFilter" aria-label="Clear filter"' + (U.filter ? '' : ' hidden') + '>' + ICON.x + '</button>' + '</label>'
-      : '') +
+  const filter =
+    '<label class="searchbox">' + ICON.search + '<input id="filter" type="search" placeholder="Filter by item, place or note" aria-label="Filter purchases" autocomplete="off" value="' + esc(U.filter) + '">' +
+    '<button type="button" class="clr" data-a="clearFilter" aria-label="Clear filter"' + (U.filter ? '' : ' hidden') + '>' + ICON.x + '</button>' + '</label>';
+  const rows =
     '<div id="spendList">' + spendRows(list) + '</div>' +
     (list.length ? '<button class="btn glass pk-press wide csv" data-a="csv">' + ICON.upload + 'Export as CSV</button><p class="foot">Exports the purchases shown above, for Numbers or Excel.</p>' : '');
-  if (!split()) return main;
-  const p = D.purchases.find((x) => x.id === U.sel);
+  if (!split())
+    return (
+      '<h1>Spending</h1>' + rangeSeg() +
+      '<div class="card stats" id="spendSum">' + spendSummary(list) + '</div>' +
+      '<div id="spendBrk">' + spendBreakdown() + '</div>' +
+      hdr('Purchases') + chips + filter + rows
+    );
+  // iPad and Mac (Q50): the total and the period across the top, purchases on the left, the chart and categories on the
+  // right. A picked purchase takes the right side; the chart waits behind it, so a new period still redraws it
+  const p = D.purchases.find((x) => x.id === U.sel),
+    bs = buckets(list, period());
   return (
-    '<div class="split"><div class="sl">' + main + '</div><aside class="pane" aria-label="Purchase details">' +
-    (p ? purchaseDetail(p, true) : '<div class="pane-empty">' + ICON.spending + '<p>Pick a purchase to see its details.</p></div>') +
-    '</aside></div>'
+    '<div class="pfill"><h1>Spending</h1><div class="card stop"><div id="spendTop" class="stats">' + spendHead(list, bs) + '</div>' + rangeSeg() + '</div>' +
+    '<div class="split"><div class="sl">' + chips + filter + rows + '</div><aside class="pane" aria-label="' + (p ? 'Purchase details' : 'Chart and categories') + '">' +
+    (p ? '<button class="pback" data-a="unpick">' + ICON.back + 'Chart and categories</button>' + purchaseDetail(p, true) : '') +
+    '<div id="spendOver"' + (p ? ' hidden' : '') + '><div class="card stats" id="spendSum">' + spendChart(bs) + '</div><div id="spendBrk">' + spendBreakdown() + '</div></div>' +
+    '</aside></div></div>'
   );
 }
 const tileDot = (cat) => '<i class="dot seg-' + kindOf(cat) + '" aria-hidden="true"></i>';
@@ -1209,24 +1279,74 @@ function scrConvert() {
     top = U.conv.top === 'php' ? 'php' : 'gbp',
     bottom = top === 'gbp' ? 'php' : 'gbp',
     money = (c, n) => (c === 'gbp' ? gbp(n) : cash(n)).replace(/\.00$/, '');
-  return (
-    '<h1>Convert</h1><p class="note">This is a reference rate. Your card or Revolut may use a different one or add fees.</p>' +
+  const head = '<h1>Convert</h1><p class="note">This is a reference rate. Your card or Revolut may use a different one or add fees.</p>';
+  const card =
     '<div class="card form conv" id="convCard">' + '<div class="cbox" data-c="' + top + '">' + convBox(top, r) + '</div>' +
     '<div class="swapline"><button type="button" class="circ swap pk-press" data-a="swapConv" aria-label="Swap currencies"' + (r ? '' : ' disabled') + '>' + ICON.swap + '</button></div>' +
     '<div class="cbox" data-c="' + bottom + '">' + convBox(bottom, r) + '</div>' +
-    '</div>' +
+    '</div>';
+  const badge = '<b id="rateBadge">' + (r ? '£1 = ' + cash(r.value) : 'No rate yet') + '</b>',
+    line = '<span id="rateLine">' + esc(rateLine()) + '</span>',
+    refresh = '<button class="btn glass pk-press" id="refreshRate" data-a="refreshRate">' + ICON.refresh + 'Refresh</button>';
+  const more = r
+    ? '<button class="btn glass pk-press wide" data-a="copyConv">' + ICON.copy + 'Copy conversion</button>' +
+      hdr('Handy amounts') +
+      '<div class="grp quick">' +
+      QUICK[top].map((n) => '<button class="row" data-a="quickConv" data-c="' + top + '" data-v="' + n + '"><span class="lbl">' + money(top, n) + '</span><span class="amt">' + (top === 'gbp' ? cash(n * r.value) : gbp(n / r.value)) + '</span></button>').join('') +
+      '</div>'
+    : '';
+  // iPad and Mac (Q50): the converter on the left; the rate, a month of it and the door to Rate history on the right
+  if (split())
+    return (
+      head + '<div class="g2 conv2"><div>' + card + more + '</div>' +
+      '<div class="card ratebox"><div class="rbh"><span>' + badge + '<small>' + line + '</small></span>' + refresh + '</div>' +
+      '<button class="rbd" data-a="openHistory" aria-label="The rate over a month. Open Rate history"><svg id="rateMini" aria-hidden="true"></svg><span class="rfoot">Rate history' + ICON.chev + '</span></button></div></div>'
+    );
+  return (
+    head + card +
     // the rate is the door to Rate history (Q23); Refresh stays beside it
-    '<div class="raterow"><button class="rdoor" data-a="openHistory" aria-label="' + esc((r ? '£1 = ' + cash(r.value) + '. ' : '') + 'Rate history') + '"><span class="rtx"><b id="rateBadge">' + (r ? '£1 = ' + cash(r.value) : 'No rate yet') + '</b><small><span id="rateLine">' + esc(rateLine()) + '</span> · <em>Rate history</em></small></span>' + ICON.chev + '</button>' +
-    '<button class="btn glass pk-press" id="refreshRate" data-a="refreshRate">' + ICON.refresh + 'Refresh</button></div>' +
-    (r
-      ? '<button class="btn glass pk-press wide" data-a="copyConv">' + ICON.copy + 'Copy conversion</button>' +
-        hdr('Handy amounts') +
-        '<div class="grp quick">' +
-        QUICK[top].map((n) => '<button class="row" data-a="quickConv" data-c="' + top + '" data-v="' + n + '"><span class="lbl">' + money(top, n) + '</span><span class="amt">' + (top === 'gbp' ? cash(n * r.value) : gbp(n / r.value)) + '</span></button>').join('') +
-        '</div>'
-      : '')
+    '<div class="raterow"><button class="rdoor" data-a="openHistory" aria-label="' + esc((r ? '£1 = ' + cash(r.value) + '. ' : '') + 'Rate history') + '"><span class="rtx">' + badge + '<small>' + line + ' · <em>Rate history</em></small></span>' + ICON.chev + '</button>' +
+    refresh + '</div>' + more
   );
 }
+/* Convert's small chart on iPad and Mac (Q50): the newest month of ECB rates Suki has, drawn to the card's width once
+   the page is drawn. The days since the shipped history are asked for once, as on Rate history. */
+function rateChart() {
+  if (!$('rateMini')) return;
+  drawRateMini();
+  histInit()
+    .then(() => {
+      drawRateMini();
+      return histTopUp();
+    })
+    .then(drawRateMini);
+}
+function drawRateMini() {
+  const s = $('rateMini'),
+    all = s ? histSeries() : [],
+    last = all[all.length - 1];
+  if (!s || !last) return;
+  const W = s.clientWidth,
+    pts = all.filter((x) => x.d >= hStart('M', last.d)),
+    a = pts[0];
+  if (!W || pts.length < 2) return;
+  const H = 190,
+    R = W - 46, // the plot's right edge: the axis labels sit after it
+    B = 160, // and its foot: the dates sit under it
+    v = pts.map((x) => x.php),
+    lo = Math.min(...v),
+    hi = Math.max(...v),
+    t = (d) => +atNoon(d),
+    X = (d) => ((t(d) - t(a.d)) / (t(last.d) - t(a.d))) * R,
+    Y = (y) => 12 + ((hi - y) / (hi - lo || 1)) * (B - 24),
+    line = pts.map((x) => X(x.d).toFixed(1) + ',' + Y(x.php).toFixed(1)).join(' ');
+  s.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  s.innerHTML =
+    [hi, (hi + lo) / 2, lo].map((y) => '<line class="mg" x1="0" x2="' + R + '" y1="' + Y(y) + '" y2="' + Y(y) + '"/><text x="' + W + '" y="' + (Y(y) + 4) + '" text-anchor="end">' + y.toFixed(1) + '</text>').join('') +
+    '<polygon class="mfill" points="0,' + B + ' ' + line + ' ' + R + ',' + B + '"/><polyline class="mline" points="' + line + '"/><circle cx="' + R + '" cy="' + Y(last.php) + '" r="4.5"/>' +
+    '<text x="0" y="' + (H - 6) + '">' + shortDate(a.d) + '</text><text x="' + R + '" y="' + (H - 6) + '" text-anchor="end">' + shortDate(last.d) + '</text>';
+}
+addEventListener('resize', () => requestAnimationFrame(drawRateMini));
 
 /* ===== Settings ===== */
 // what happened the last time the rate was checked this session, so a failure can be explained

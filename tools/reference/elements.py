@@ -80,7 +80,9 @@ REASONS = [
     ('.locbtn', "The form's own arrow inside the Location field (Q16)"),
     ('.rdoor', "Convert's own rate row, with its own highlight (Q23)"),
     ('input, select, textarea', "Suki's own form field, not kit part 27"),
-    ('.sbi', "The Mac sidebar, Suki's own (it highlights like a row)"),
+    ('.sbi, .sbs', "The Mac sidebar and the rows under its names, Suki's own (they highlight like a row)"),
+    ('.widget, .today, .today *, .quietline', "Tools on iPad and Mac: its widgets, Today card and backup line (Q50)"),
+    ('.pback', "Spending on iPad and Mac: back from a purchase to the chart (Q50)"),
     ('.dn, #tillDrawer, #tillHdl, #tillOut, .cashbox', "The Till's notes, drawer and change, Suki's own (Q13, Q18 to Q21, Q49)"),
     ('.cday, .calhead *', "The calendar's own days and arrows, drawn with the calendar (Q03, Q12)"),
     ('#chart, #chart *', "Spending's own chart, drawn with its bars (Q03, Q10)"),
@@ -101,6 +103,8 @@ DECISIONS_BY_SEL = [  # (an ancestor or the part itself matches, IDs)
     ('#own', ['S01']),
     ('.toast.sticky', ['S04']),
     ('.cta:not(.red)', ['S08']),
+    ('#side', ['S09']),
+    ('.widget', ['S10']),
 ]
 DECISIONS_BY_SCREEN = {'SK-013': ['D23']}  # Erase all data? stays a sheet until kit 1.3.0's three-button alert (S03)
 

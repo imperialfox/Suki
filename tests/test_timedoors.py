@@ -196,7 +196,7 @@ def run(b, t):
     ok(pi.evaluate("U.bar") == m - 2 and pi.locator('#pickLine').count() == 1, 'on iPad, picking a purchase in the narrowed list keeps the pick')
     pi.click('#app .pane .dprice')
     ok(pi.evaluate("U.bar") == m - 2, 'and tapping in its details beside the list keeps it too')
-    pi.click('#spendBrk .hdr h2')
+    pi.click('#spendList .hdr h2')
     pi.wait_for_function("U.bar===null&&!document.getElementById('pickLine')")
     ok(pi.locator('#pickLine').count() == 0, 'tapping elsewhere in the list’s column clears it')
     pi.context.close()

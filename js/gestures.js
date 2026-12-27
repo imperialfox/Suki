@@ -137,6 +137,9 @@ window.addEventListener(
   { passive: true }
 );
 
+// Search and Spending on iPad and Mac scroll in their two columns, not the window (Q50)
+document.addEventListener('scroll', (e) => swOpen && e.target.classList && e.target.classList.contains('sl') && closeSwipes(), { capture: true, passive: true });
+
 /* ===== Rotating and resizing ===== */
 Object.values(MQ).forEach((m) => {
   const f = () => {
@@ -315,10 +318,13 @@ function drawerSet(v) {
   put($('tillShade'), 'opacity', out ? Math.min(1, out / 24).toFixed(2) : '');
   put($('tillHdl'), 'transform', slide);
   put(document.querySelector('#app .denoms'), 'transform', slide);
-  put($('tillEb'), 'transform', out ? 'translateY(' + (p * DRAWER.ebDown).toFixed(2) + 'px)' : '');
-  put($('tillFig'), 'transform', out ? 'translateY(' + (p * DRAWER.figDown).toFixed(2) + 'px) scale(' + (1 - p * 0.18).toFixed(4) + ')' : '');
-  put($('cashRow'), 'opacity', gone);
-  put($('tillSmall'), 'opacity', gone);
+  // on iPad and Mac the change has its own card beside the drawer, so it stays put (Q50)
+  if (!split()) {
+    put($('tillEb'), 'transform', out ? 'translateY(' + (p * DRAWER.ebDown).toFixed(2) + 'px)' : '');
+    put($('tillFig'), 'transform', out ? 'translateY(' + (p * DRAWER.figDown).toFixed(2) + 'px) scale(' + (1 - p * 0.18).toFixed(4) + ')' : '');
+    put($('cashRow'), 'opacity', gone);
+    put($('tillSmall'), 'opacity', gone);
+  }
   if (d.classList.contains('out') !== out > 0) d.classList.toggle('out', out > 0);
   if (c && c.shade !== p.toFixed(2)) c.style.setProperty('--open', (c.shade = p.toFixed(2)));
   drawerPeek();

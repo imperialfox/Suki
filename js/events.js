@@ -262,13 +262,15 @@ function dropNotes() {
 }
 function updateSearch() {
   $('results').innerHTML = searchResults();
+  const col = document.querySelector('.pfill .sl');
+  if (col) col.scrollTop = 0;
   const c = document.querySelector('#app .searchbox .clr');
   if (c) c.hidden = !U.q;
 }
 function updateSpending() {
   const list = spendingList();
   U.shown = SHOW_STEP;
-  $('spendSum').innerHTML = spendSummary(list);
+  drawSummary(list);
   $('spendBrk').innerHTML = spendBreakdown();
   $('spendList').innerHTML = spendRows(list);
   const c = document.querySelector('#app .searchbox .clr');
@@ -282,8 +284,8 @@ function spendingChanged(step) {
   const keep = $('spendSum');
   if (!keep) return rerender();
   rerender();
-  const st = $('spendSum');
-  if (step && st) MOTION.animate(st.querySelector('.tot'), [{ transform: 'translateX(' + (step > 0 ? 24 : -24) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { fade: true });
+  const tot = document.querySelector('#spendTop .tot, #spendSum .tot');
+  if (step && tot) MOTION.animate(tot, [{ transform: 'translateX(' + (step > 0 ? 24 : -24) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { fade: true });
   // the bars arrive in a small staggered ripple, Suki's one signature movement on this page
   document.querySelectorAll('#chart .bfill').forEach((b, i) =>
     MOTION.animate(b, [{ transform: 'scaleY(.55)', opacity: 0.4 }, { transform: 'none', opacity: 1 }], { spring: 'ripple', delay: MOTION.stagger(i, 'bar') / Math.max(1, document.querySelectorAll('#chart .bfill').length / 10) })
@@ -304,13 +306,27 @@ function chartPick(e) {
   barChanged();
 }
 // the headline and the lit bar follow U.bar; the chart itself stays, so it keeps up with the finger (Q45)
+// the figures and the chart: one card on iPhone; on iPad and Mac the figures head the page and the chart is beside the
+// list (Q50)
+function drawSummary(list) {
+  const top = $('spendTop'),
+    s = $('spendSum');
+  if (!top) return void (s.innerHTML = spendSummary(list));
+  const bs = buckets(list, period());
+  top.innerHTML = spendHead(list, bs);
+  s.innerHTML = spendChart(bs);
+}
 function headChanged(list) {
   const s = $('spendSum'),
-    ch = $('chart');
+    ch = $('chart'),
+    top = $('spendTop');
   if (!s) return;
-  if (!ch || ch.parentElement !== s) return void (s.innerHTML = spendSummary(list));
-  while (s.firstChild !== ch) s.firstChild.remove();
-  ch.insertAdjacentHTML('beforebegin', spendHead(list, buckets(list, period())));
+  if (!ch || ch.parentElement !== s) return drawSummary(list);
+  if (top) top.innerHTML = spendHead(list, buckets(list, period()));
+  else {
+    while (s.firstChild !== ch) s.firstChild.remove();
+    ch.insertAdjacentHTML('beforebegin', spendHead(list, buckets(list, period())));
+  }
   // it answers at once: bars still arriving from a change of period stop there
   ch.getAnimations({ subtree: true }).forEach((x) => x.cancel());
   ch.classList.toggle('picking', U.bar != null);
@@ -327,7 +343,7 @@ function barChanged() {
 }
 // tapping anywhere else clears the picked bar, except the headline, a sheet, a purchase in the narrowed list
 // (or Show more under it) and the purchase's details beside the list on iPad and Mac (Q10)
-const KEEPS_BAR = '#spendSum, #layer, .sheet, #spendList .tiled, #spendList .morerows, .split .pane';
+const KEEPS_BAR = '#spendTop, #spendSum, #layer, .sheet, #spendList .tiled, #spendList .morerows, .split .pane';
 // the headline goes back at once; the list widens only once the tap has landed, so whatever was tapped
 // (the filter's ✕, Export as CSV under the list) doesn't jump away from under the finger
 let widenT = null;
@@ -581,7 +597,11 @@ $('importIn').addEventListener('change', (e) => {
 /* ===== Buttons ===== */
 const ACT = {
   tab: (el) => {
-    if (U.tab === el.dataset.v && el.closest('.tabbar,.toptabs,.side-nav')) return window.scrollTo({ top: 0, behavior: MOTION.on() ? 'smooth' : 'auto' });
+    if (U.tab === el.dataset.v && el.closest('.tabbar,.toptabs,.side-nav')) {
+      const o = { top: 0, behavior: MOTION.on() ? 'smooth' : 'auto' };
+      document.querySelectorAll('.pfill .sl, .pfill .pane').forEach((c) => c.scrollTo(o));
+      return window.scrollTo(o);
+    }
     go(el.dataset.v);
   },
   close: () => !document.querySelector('#layer .sheet.locked') && closeSheet(),
@@ -627,6 +647,11 @@ const ACT = {
       return rerender();
     }
     openSheet('purchase', { id: el.dataset.k }, el.dataset.v === 'push');
+  },
+  // iPad and Mac (Q50): back from a picked purchase to the chart and categories
+  unpick: () => {
+    U.sel = null;
+    rerender();
   },
   editPurchase: (el) => {
     const p = D.purchases.find((x) => x.id === el.dataset.k);
@@ -677,6 +702,7 @@ const ACT = {
   openItem: (el) => {
     const id = el.dataset.k;
     U.dot = null;
+    if (split()) lookedUp(id); // the sidebar's Recent (Q50)
     if (split() && U.tab === 'search' && !U.sheet) {
       if (U.item !== id) U.obsFor = null;
       U.item = id;
@@ -684,8 +710,22 @@ const ACT = {
     }
     U.obsFor = null;
     showDot(); // the pane's strip behind the sheet lets go of its dot too
+    renderSide();
     openSheet('item', { id }, el.dataset.v === 'push');
   },
+  // the sidebar's Recent and Rate history (Q50)
+  openRecent: (el) => {
+    lookedUp(el.dataset.k);
+    Object.assign(U, { q: '', scat: 'all', obsFor: null, dot: null, item: el.dataset.k });
+    if (U.tab === 'search') rerender();
+    else go('search');
+  },
+  foldRecent: () => {
+    RECENTS.fold = !RECENTS.fold;
+    saveRecents();
+    renderSide();
+  },
+  sideHistory: () => U.tab !== 'history' && openHistoryFrom('convert'),
   obsForm: (el) => {
     U.obsFor = el.dataset.k;
     F.obs = { date: localISO() };
@@ -1010,6 +1050,7 @@ document.addEventListener('keydown', (e) => {
       e.preventDefault();
       closeSheet();
     } else if (swOpen) closeSwipes();
+    else if (split() && U.tab === 'spending' && U.sel) ACT.unpick();
     return;
   }
   if ((APPLE ? e.metaKey : e.ctrlKey) && /^[1-5]$/.test(e.key) && !U.sheet) {

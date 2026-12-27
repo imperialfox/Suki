@@ -178,9 +178,9 @@ def converter_first(b, t):
         ok(abs(after - before) < 1, f'{size}, {box}: and hasn’t moved ({rest:.1f} px down at rest, {before:.1f} typed in, {after:.1f} with the data in)')
         pg.keyboard.type('3')
         ok(pg.input_value(box) == val[:caret] + '3' + val[caret:], f'{size}, {box}: typing carries on')
-        ok(pg.locator('.nudge').count() == 0, f'{size}, {box}: the backup reminder, above the box, waits')
+        ok(pg.locator('.nudge, .quietline').count() == 0, f'{size}, {box}: the backup reminder waits')
         pg.evaluate("document.activeElement.blur()")
-        pg.wait_for_selector('.nudge', timeout=5000)
+        pg.wait_for_selector('.nudge, .quietline', timeout=5000)
         ok(pg.evaluate("s=>!document.querySelector(s).__mine", box), f'{size}, {box}: and comes with the full redraw once the box is left')
         ok(pg.locator('#app .sums').count() == 1 and pg.locator('#app .grp.tiled').count() == 1 and pg.locator('#app [data-name="undefined"]').count() == 0, f'{size}, {box}: with one of everything')
 

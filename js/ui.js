@@ -21,12 +21,12 @@ function renderBar() {
       ? '<button class="circ glass pk-press" data-a="tab" data-v="home" aria-label="Back to Tools">' + ICON.back + '</button>'
       : U.tab === 'help'
         ? '<button class="circ glass pk-press" data-a="tab" data-v="settings" aria-label="Back to Settings">' + ICON.back + '</button>'
-        : U.tab === 'history'
+        : U.tab === 'history' && !MQ.wide.matches // it's in the sidebar there (Q50)
           ? '<button class="circ glass pk-press" data-a="tab" data-v="' + HIST_FROM + '" aria-label="Back to ' + TAB_TITLE[HIST_FROM] + '">' + ICON.back + '</button>'
           : '';
   $('barR').innerHTML =
     (navigator.onLine ? '' : '<span class="pill glass" role="status">Offline</span>') +
-    (U.tab === 'home' ? '<button class="circ glass pk-press" data-a="tab" data-v="settings" aria-label="Settings">' + ICON.gear + '</button>' : '') +
+    (U.tab === 'home' && !MQ.wide.matches ? '<button class="circ glass pk-press" data-a="tab" data-v="settings" aria-label="Settings">' + ICON.gear + '</button>' : '') +
     // Spending's own door to the Log sheet (Q08); with nothing logged, the page's own button does it
     (U.tab === 'spending' && D.purchases.length ? '<button class="circ glass pk-press" data-a="newPurchase" aria-label="Log a purchase">' + ICON.plus + '</button>' : '');
 }
@@ -50,11 +50,35 @@ function renderSide() {
     return;
   }
   el.hidden = false;
+  /* the plain sidebar (Q50, S09): Recent, the items looked up lately, sits under Search and folds; Rate history sits
+     under Convert. The row of what's on screen is lit, and Search's own row isn't while one of Recent's is */
+  const ae = document.activeElement,
+    on = ae && el.contains(ae) ? ['a', 'v', 'k'].map((d) => (ae.dataset[d] ? '[data-' + d + '="' + ae.dataset[d] + '"]' : '')).join('') : '',
+    hist = U.tab === 'history',
+    lit = hist ? null : litTab(),
+    recent = RECENTS.items,
+    inRecent = lit === 'search' && !RECENTS.fold && recent.includes(U.item);
+  const row = (t, i) =>
+    '<button class="sbi' + (lit === t[0] && !(t[0] === 'search' && inRecent) ? ' on' : '') + '" data-a="tab" data-v="' + t[0] + '" aria-current="' + (lit === t[0] && !(t[0] === 'search' && inRecent) ? 'page' : 'false') + '" title="' + t[1] + ' (' + (APPLE ? '⌘' : 'Ctrl+') + (i + 1) + ')">' + t[2] + '<span>' + t[1] + '</span></button>';
+  const sub = (attrs, name, lit) => '<button class="sbs' + (lit ? ' on' : '') + '" ' + attrs + ' aria-current="' + (lit ? 'page' : 'false') + '"><span>' + esc(name) + '</span></button>';
+  const under = {
+    search: recent.length
+      ? '<button class="sbs head" data-a="foldRecent" aria-expanded="' + !RECENTS.fold + '"><span>Recent</span>' + ICON.chev + '</button>' +
+        (RECENTS.fold ? '' : recent.map((id) => sub('data-a="openRecent" data-k="' + id + '"', itemById(id).name, inRecent && U.item === id)).join(''))
+      : '',
+    convert: sub('data-a="sideHistory"', 'Rate history', hist),
+  };
+  const set = U.tab === 'settings' || U.tab === 'help';
   drawTabs(
     el,
-    '<div class="sbt">Suki</div>' + tabButtons('sbi', true) +
-    '<div class="sbgap"></div><button class="sbi' + (U.tab === 'settings' || U.tab === 'help' ? ' on' : '') + '" data-a="tab" data-v="settings" aria-current="' + (U.tab === 'settings' ? 'page' : 'false') + '">' + ICON.gear + '<span>Settings</span></button>'
+    TABS.map((t, i) => row(t, i) + (under[t[0]] || '')).join('') +
+      '<div class="sbgap"></div><button class="sbi' + (set ? ' on' : '') + '" data-a="tab" data-v="settings" aria-current="' + (U.tab === 'settings' ? 'page' : 'false') + '">' + ICON.gear + '<span>Settings</span></button>'
   );
+  // the keyboard stays on the row it pressed
+  if (on && !el.contains(document.activeElement)) {
+    const b = el.querySelector(on);
+    if (b) b.focus({ preventScroll: true });
+  }
 }
 function renderDock() {
   // the tab bar stays under a sheet's dim (Q27, shared default 6); iPad and Mac have none
@@ -206,7 +230,7 @@ const switchUI = (on) => '<span class="pk-switch' + (on ? ' on' : '') + '" role=
 
 /* ===== Drawing ===== */
 const SCREENS = { home: scrHome, till: scrTill, search: scrSearch, spending: scrSpending, convert: scrConvert, settings: scrSettings };
-const NARROW = { till: 1, convert: 1, settings: 1 };
+const NARROW = { settings: 1 };
 function render(keepScroll) {
   // a redraw waits while a finger is on Rate history's chart, so the chart never snaps away (Q23)
   if (typeof histHold === 'function' && histHold(keepScroll)) return;
@@ -214,6 +238,7 @@ function render(keepScroll) {
     ae = document.activeElement,
     focusId = ae && ae.id && $('app').contains(ae) ? ae.id : null,
     caret = focusId && ae.selectionStart != null ? [ae.selectionStart, ae.selectionEnd] : null;
+  const cols = colsAt();
   closeSwipes();
   landNotes(true); // a Till note still in the air lands now, so a redraw leaves nothing behind (Q18)
   drawerReset(); // the till drawer always comes back shut, with nothing left running (Q19)
@@ -222,6 +247,8 @@ function render(keepScroll) {
   if (U.tab === 'history') histAfter();
   if (U.tab === 'till') paperTill(); // the drawer's notes and coins (Q49)
   $('app').className = 'tab-' + U.tab + (NARROW[U.tab] ? ' narrow' : '');
+  colsBack(cols);
+  if (U.tab === 'convert') rateChart();
   renderBar();
   renderSide();
   renderDock();
@@ -242,6 +269,21 @@ function render(keepScroll) {
   }
 }
 const rerender = () => render(true);
+/* Search and Spending on iPad and Mac scroll in two columns (Q50), and a redraw keeps each where it was: the list while
+   it's the same list (the tab, category and period), the other side while it also shows the same thing. */
+let drawnCols = null;
+const colsKey = () => [U.tab, U.scat, U.range, U.roff, U.cat].join('|');
+const colEls = () => ['.sl', '.pane'].map((c) => document.querySelector('.pfill ' + c));
+const colsAt = () => colEls().map((e) => (e ? e.scrollTop : 0));
+function colsBack(at) {
+  const now = { list: colsKey(), pane: U.item + '|' + U.sel },
+    was = drawnCols;
+  drawnCols = now;
+  if (!was || was.list !== now.list) return;
+  const [list, pane] = colEls();
+  if (list) list.scrollTop = at[0];
+  if (pane && was.pane === now.pane) pane.scrollTop = at[1];
+}
 /* ===== Only the sheet (Q45) =====
    Opening or closing a sheet draws the sheet and leaves the page behind it alone. Whatever changes what the page shows
    (a save, an edit, a delete) still redraws it: rerender(), or closeSheet(true). The page is also redrawn when it

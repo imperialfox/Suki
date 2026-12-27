@@ -4,7 +4,7 @@
    - IndexedDB database 'suki-db', store 'kv', keys 'purchases', 'observations', 'rate' and 'learned' (Q14)
    - localStorage 'suki:<key>' as the fallback when IndexedDB isn't available
    - localStorage 'suki:lastBackup' (when a backup was last saved), 'suki:draft' (a half-typed purchase),
-     'suki:motion' (motion speed, see motion.js), 'suki:logSide' (which side of the Log card on Tools shows), 'suki:tools' (the Tools page's memory, Q41) and
+     'suki:motion' (motion speed, see motion.js), 'suki:logSide' (which side of the Log card on Tools shows), 'suki:tools' (the Tools page's memory, Q41), 'suki:recents' (items looked up lately, Q50) and
      'suki:smart' (a half-typed Smart add line), 'suki:noteAnim' (Quick Till's note animation, Q18) and
      'suki:rateSeen' (a copy of the last rate, so the converter works before IndexedDB answers, Q44).
      None of these go into backups.
@@ -629,5 +629,32 @@ function toolCounts() {
   TOOL_KEYS.forEach((k) => (n[k] = 0));
   for (const d in TOOLS_USE.days) if (d >= from) for (const k in TOOLS_USE.days[d]) n[k] += TOOLS_USE.days[d][k];
   return n;
+}
+/* ===== Items looked up lately (Q50): localStorage 'suki:recents', this device only, not in backups =====
+   { v: 1, items: [catalogue ids], last, fold }. The sidebar lists items under Search (iPad on its side and Mac): new ones
+   go on top, one already listed stays where it is, RECENT_MAX at most. last is the newest one looked up, wherever it
+   sits in the list: Search opens on it. fold: the list is folded away. Erase all data clears it. */
+const RECENT_MAX = 5;
+function cleanRecents(o) {
+  const r = { v: 1, items: [], last: null, fold: false };
+  if (!o || typeof o !== 'object') return r;
+  if (Array.isArray(o.items)) r.items = [...new Set(o.items)].filter((id) => typeof id === 'string' && itemById(id)).slice(0, RECENT_MAX);
+  r.last = r.items.includes(o.last) ? o.last : r.items[0] || null;
+  r.fold = o.fold === true;
+  return r;
+}
+let RECENTS = cleanRecents(lsGet('recents'));
+const saveRecents = () => lsSet('recents', RECENTS);
+function lookedUp(id) {
+  if (!itemById(id) || RECENTS.last === id) return;
+  if (!RECENTS.items.includes(id)) RECENTS.items = [id, ...RECENTS.items].slice(0, RECENT_MAX);
+  RECENTS.last = id;
+  saveRecents();
+}
+function forgetRecents() {
+  RECENTS = cleanRecents(null);
+  try {
+    localStorage.removeItem('suki:recents');
+  } catch (e) {}
 }
 const carryOn = () => !!TOOLS_USE.last && Date.now() - TOOLS_USE.at < CARRY_MS && Date.now() - TOOLS_USE.at > -60e3;

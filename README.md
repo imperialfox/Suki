@@ -1,8 +1,8 @@
 # Suki
 
-![Version 2.49](https://img.shields.io/badge/version-2.49-blue)
+![Version 2.50](https://img.shields.io/badge/version-2.50-blue)
 
-**Current version: 2.49 · 27 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
+**Current version: 2.50 · 27 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
 
 Suki is a personal travel companion for the Philippines. It checks your change, converts pounds and pesos, looks up prices and keeps track of what you spend. It's a Home Screen web app for iPhone, iPad and Mac, and works offline.
 
@@ -28,8 +28,9 @@ The official prices are a snapshot for 26 October – 1 November 2026, bundled w
 
 - **iPhone upright**: a floating tab bar at the bottom that stays full size, with the end of every page clear of it.
 - **iPhone on its side**: a compact tab bar with icons beside their labels, All tools three across, and two columns under it on Tools.
-- **iPad, or a Mac window**: tabs at the top, All tools three across with two columns under it on Tools, and Search and Spending show details beside the list. Sheets open in the middle of the screen.
-- **Mac, or iPad on its side**: a sidebar with every section and Settings.
+- **iPad and Mac**: Tools, Till, Search, Spending and Convert are two equal columns, with what you do on the left and what you check on the right. On Tools the six tools are coloured widgets across the top. Search and Spending show details beside the list, and each column scrolls by itself. Sheets open in the middle of the screen.
+- **iPad upright, or a narrower Mac window**: tabs at the top.
+- **Mac, or iPad on its side**: a plain sidebar with every section and Settings. Under Search it lists the last five items you looked up (this device only), and under Convert it has Rate history.
 - On a keyboard, Cmd (or Ctrl) + 1–5 switches sections and Esc closes a sheet.
 - Light and dark appearance follow your device. Reduce Motion is respected: things fade instead of moving.
 

@@ -59,6 +59,9 @@ NAMED = {
     'sp-foot': '8px', 'sp-title': '10px', 'sp-title-sheet': '12px', 'sp-sheet': '24px', 'sp-buttons': '10px',
     't-large': '34px', 't-title1': '28px', 't-title2': '22px', 't-title3': '20px', 't-body': '17px', 't-callout': '16px',
     't-sub': '15px', 't-foot': '13px', 't-cap1': '12px', 't-cap2': '11px', 't-till': '44px',
+    # the Mac and iPad pages (Q50); --sp-grid is 20 on an upright iPad
+    'sp-grid': '24px', 'sp-page': '32px', 'sp-tile': '12px', 'sp-side': '10px', 'sp-side-sub': '40px', 'sp-rise': '30px',
+    't-change': '56px',
 }
 # the parts kit's springs, published by the kit already at the speed (Q27)
 SPRINGS = ('gentle', 'nav', 'ripple', 'press', 'release', 'snap', 'bloom', 'settle', 'pill', 'sheet', 'menu-open', 'menu-close')
@@ -289,7 +292,6 @@ KNOWN = [
     'corner · .inp · border-radius · 12px',
     'corner · .locbtn · border-radius · 12px',
     'corner · .searchbox · border-radius · 12px',
-    'corner · .sbi · border-radius · 12px',
     'corner · .wrow .stile · border-radius · 12px',
     'corner · .appico · border-radius · 8px',
     'corner · #tip · border-radius · 18px',
@@ -544,20 +546,8 @@ KNOWN_SPACE = [
     'space · body.land .dash · gap · 24px',
     'space · body.reg main · padding-bottom · 48px',
     'space · .toptabs button · padding · 12px',
-    'space · body.reg .dash · gap · 28px',
-    'space · .split · gap · 28px',
-    'space · .pane · padding · 52px',
-    'space · .pane · padding · 32px',
     'space · .pane-empty · margin-top · 40px',
     'space · body.reg .shead · padding-top · 14px',
-    'space · body.wide · padding-left · calc(278px + var(--sal))',
-    'space · body.wide · padding-right · max(28px, var(--sar))',
-    'space · body.wide .side-nav · padding · 16px',
-    'space · body.wide .side-nav · padding · 10px',
-    'space · .sbt · padding · 12px',
-    'space · .sbt · padding · 12px',
-    'space · .sbi · gap · 10px',
-    'space · .sbi · padding · 12px',
     'space · .wel · padding · 34px',
     'space · .wel · padding · 14px',
     'space · .wel · padding · 6px',

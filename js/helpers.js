@@ -325,12 +325,13 @@ const TAB_TITLE = { home: 'Tools', till: 'Quick Till', search: 'Search', spendin
 // Rate history is pushed from Convert (Q23), or from its tile on Tools (Q41): it belongs to the one it came from
 let HIST_FROM = 'convert';
 const tabOf = (t) => (t === 'settings' || t === 'help' ? 'home' : t === 'history' ? HIST_FROM : t);
-// the six tools on the Tools page (Q41), in All tools' fixed order, which never changes
+// the six tools on the Tools page (Q41), in All tools' fixed order, which never changes. short: its name on the
+// iPad's and Mac's widgets (Q50)
 const TOOLS = [
   { k: 'convert', name: 'Convert', sub: 'Pesos and pounds', icon: 'convert', colour: 'blue' },
-  { k: 'till', name: 'Quick Till', sub: 'Change to expect', icon: 'till', colour: 'green' },
-  { k: 'log', name: 'Log a purchase', sub: 'Add what you paid', icon: 'plus', colour: 'indigo' },
-  { k: 'search', name: 'Search prices', sub: 'What things cost', icon: 'search', colour: 'orange' },
+  { k: 'till', name: 'Quick Till', short: 'Till', sub: 'Change to expect', icon: 'till', colour: 'green' },
+  { k: 'log', name: 'Log a purchase', short: 'Log', sub: 'Add what you paid', icon: 'plus', colour: 'indigo' },
+  { k: 'search', name: 'Search prices', short: 'Search', sub: 'What things cost', icon: 'search', colour: 'orange' },
   { k: 'spending', name: 'Spending', sub: 'Totals and history', icon: 'spending', colour: 'pink' },
   { k: 'history', name: 'Rate history', sub: 'How the rate moved', icon: 'rate', colour: 'teal' },
 ];

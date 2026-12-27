@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.50 · 27 Dec 2026
+*New pages and a plain sidebar on Mac and iPad (Q50)*
+
+**On Mac and iPad**
+- Tools, Quick Till, Search, Spending and Convert each use the width: two equal columns, with what you do on the left and what you check on the right.
+- **Tools:** the six tools are widgets, each filled with its own colour. Under them are your top tool beside today's spending, and Log a purchase beside your recent purchases. The backup reminder is one quiet line at the bottom.
+- **Quick Till:** the bill, cash and drawer are on the left. The change, in larger figures, and Log this bill are on the right, and opening the drawer doesn't move them.
+- **Search:** the box and chips go across the top, with the list on the left and the item on the right. It opens on the last item you looked up.
+- **Spending:** the total and period go across the top, with purchases on the left and the chart and categories on the right. Click a purchase to see it on the right; Chart and categories, or Esc, goes back.
+- **Convert:** the converter and handy amounts are on the left. The rate, a chart of the latest month and Rate history are on the right.
+- In Search and Spending the two columns scroll separately and keep their place.
+
+**The sidebar (Mac, and iPad on its side)**
+- It's flat and full height, with one line at its edge.
+- **Recent** sits under Search with the last five items you looked up. Click the heading to fold it away. It's kept on this device only, isn't in backups, and Erase all data clears it.
+- Rate history sits under Convert.
+
+iPhone hasn't changed.
+
+Screens: SK-001, SK-002, SK-003, SK-004, SK-005, SK-006, SK-025, SK-029
+
 ## 2.49 · 27 Dec 2026
 *Paper that moves and real coins in the till (Q49)*
 

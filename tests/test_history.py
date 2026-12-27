@@ -302,7 +302,7 @@ def run(b, t):
     sy = h1['y'] + h1['height'] / 2
     pg.mouse.move(20, sy); pg.mouse.down(); pg.mouse.move(60, sy, steps=4)
     under = "(()=>{const m=document.querySelector('#under main');return m?[m.className,m.querySelector('h1').textContent]:null})()"
-    ok(pg.locator('#under').count() == 1 and 'translateX' in pg.evaluate("document.querySelector('body > .wrap').style.transform") and pg.evaluate(under) == ['tab-convert narrow', 'Convert'],
+    ok(pg.locator('#under').count() == 1 and 'translateX' in pg.evaluate("document.querySelector('body > .wrap').style.transform") and pg.evaluate(under) == ['tab-convert', 'Convert'],
        'swiping right: the page follows the finger, with Convert underneath')
     pg.mouse.move(50, sy, steps=2); pg.mouse.up(); pg.wait_for_timeout(80)
     ok(pg.evaluate("U.tab") == 'history' and pg.locator('#under').count() == 0, 'a short swipe springs back')

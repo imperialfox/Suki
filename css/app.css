@@ -76,6 +76,13 @@
   --sp-title-sheet: 12px; /* a sheet's title to its content (the centred sheet's head) */
   --sp-sheet: 24px; /* a centred sheet (iPad and Mac) to the screen's edges */
   --sp-buttons: 10px; /* buttons side by side or stacked, as a pair */
+  /* iPad and Mac pages (Q50) */
+  --sp-grid: 24px; /* the two columns and the rows of cards; 20 on an upright iPad */
+  --sp-page: 32px; /* the sidebar to the page, and the page to the window's edge */
+  --sp-tile: 12px; /* the tool widgets: between them and inside them */
+  --sp-side: 10px; /* the sidebar: its edge to a row, a row's edge to its text, icon to name */
+  --sp-side-sub: 40px; /* the sidebar's rows under Search and Convert, in line with the names above them */
+  --sp-rise: 30px; /* beside the sidebar, how far a page moves up into the empty bar */
   /* type: Apple's text styles at the default size, and the Till's big number */
   --t-large: 34px; /* Large Title: page titles */
   --t-title1: 28px;
@@ -88,6 +95,8 @@
   --t-cap1: 12px; /* Caption 1 */
   --t-cap2: 11px; /* Caption 2 */
   --t-till: 44px; /* the Till's bill and change */
+  --t-change: 56px; /* the change on iPad and Mac, where it has its own card (Q50) */
+  --side-w: 232px; /* the sidebar */
 
   --bg: #f2f2f7;
   --surface: #ffffff;
@@ -121,6 +130,8 @@
   --band: rgba(0, 122, 255, 0.22);
   --glass-shadow: rgba(20, 20, 40, 0.15);
   --scrim: rgba(0, 0, 0, 0.22);
+  --side-bg: #e9e9ee; /* the plain sidebar and the line at its edge (Q50, S09) */
+  --side-line: rgba(60, 60, 67, 0.2);
   --push-dim: #000; /* the page under a push, at 10% (Q24); the same in dark mode */
   --warnbg: #fff4e5;
   --warnfg: #9a5b00;
@@ -238,6 +249,8 @@
     --dr-lip: rgba(255, 255, 255, 0.26);
     --dr-occlude: rgba(0, 0, 0, 0.55);
     --scrim: rgba(0, 0, 0, 0.5);
+    --side-bg: #161618;
+    --side-line: rgba(84, 84, 88, 0.6);
     --warnbg: #3a2a12;
     --warnfg: #ffcf86;
     --sys-red: #ff453a;
@@ -1164,7 +1177,8 @@ h1 {
   font-size: var(--t-foot);
   color: var(--fg2);
 }
-/* Most used (big tiles) and All tools (compact), two across; three across for All tools on iPad, Mac and on its side */
+/* Most used (big tiles) and All tools (compact), two across; three across for All tools on an iPhone on its side.
+   iPad and Mac have the widgets instead (Q50, .six) */
 .tgrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1201,7 +1215,6 @@ h1 {
   font-weight: 400;
   color: var(--fg2);
 }
-body.reg .tgrid.all,
 body.land .tgrid.all {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -1825,10 +1838,14 @@ a.row:hover:active {
   transition: none;
 }
 /* the Mac sidebar (Suki's own): a row's highlight */
-.sbi {
+.sbi,
+.sbs {
   transition: background-color calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
 }
 .sbi:active,
+.sbs:active,
+.sbs.on:active,
+.sbs:not(.on):hover:active,
 .sbi.on:active,
 .sbi:not(.on):hover:active {
   background-color: var(--pk-row-press);
@@ -3338,9 +3355,12 @@ body.land.sheet-open .wrap {
   transform: none;
   border-radius: 0;
 }
-/* iPad and Mac: tabs in the top bar, a two-column Home, lists with details beside them, sheets in the middle */
+/* iPad and Mac: tabs in the top bar, every page in two equal columns (Q50, below), sheets in the middle */
 body.reg .wrap {
   max-width: 1040px;
+}
+body.reg:not(.wide) {
+  --sp-grid: 20px;
 }
 body.reg main {
   padding-bottom: 48px;
@@ -3390,29 +3410,6 @@ body.reg .bar.tabsmode::after {
 body.reg #ptr {
   top: calc(var(--sat) + 60px);
 }
-body.reg .dash {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0 28px;
-  align-items: start;
-}
-.split {
-  display: grid;
-  grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
-}
-.sl {
-  min-width: 0;
-}
-.pane {
-  position: sticky;
-  top: calc(64px + var(--sat));
-  max-height: calc(100vh - 80px - var(--sat));
-  overflow-y: auto;
-  padding: 52px 2px 32px;
-  overscroll-behavior: contain;
-}
 .pane-empty {
   margin-top: 40px;
   text-align: center;
@@ -3437,61 +3434,544 @@ body.reg.sheet-open .wrap {
   transform: none;
   border-radius: 0;
 }
-/* Mac and iPad on its side: a glass sidebar instead of tabs */
+/* ===== iPad and Mac pages (Q50): one grid of two equal columns, --sp-grid apart. What you do is on the left, what you
+   check is on the right ===== */
+body.reg .g2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-grid);
+  align-items: start;
+}
+body.reg .g2 .hdr {
+  min-height: 36px;
+  margin: 0 var(--sp-inset) 4px;
+  align-items: center;
+}
+body.reg .g2 .card,
+body.reg .g2 .grp,
+body.reg .g2 .sums {
+  margin-top: 0;
+}
+body.reg .note {
+  max-width: none;
+}
+/* Tools: the six tools as widgets, each card filled with its tool's colour (S10), deeper towards the name at the bottom
+   so white reads on it */
+.six {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--sp-tile);
+  margin: var(--sp-tile) 0 var(--sp-inset);
+}
+.widget {
+  --hi: color-mix(in srgb, var(--w) 94%, var(--white));
+  --lo: color-mix(in srgb, var(--w) 82%, #000);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 104px;
+  padding: var(--sp-tile);
+  color: var(--white);
+  font-size: var(--t-callout);
+  background: linear-gradient(165deg, var(--hi), var(--lo));
+  transition: filter calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+}
+.widget:active {
+  filter: brightness(0.86);
+}
+.widget svg.i {
+  width: 28px;
+  height: 28px;
+}
+.widget .tn {
+  white-space: nowrap;
+}
+.widget small {
+  color: var(--white);
+}
+/* green, orange and teal are light colours: deeper, so the white words keep at least 3 to 1 on them */
+.widget.deep {
+  --hi: color-mix(in srgb, var(--w) 90%, #000);
+  --lo: color-mix(in srgb, var(--w) 76%, #000);
+}
+/* the second line only where every tile has room for it */
+@media (max-width: 1319px) {
+  .widget small {
+    display: none;
+  }
+}
+@media (max-width: 779px) {
+  .six {
+    gap: var(--sp-foot);
+  }
+  .widget {
+    padding: var(--sp-tile) var(--sp-foot);
+    font-size: var(--t-sub);
+  }
+}
+@media (max-height: 850px) {
+  body.wide .six {
+    margin: var(--sp-stack) 0 var(--sp-foot);
+  }
+  body.wide .widget {
+    min-height: 80px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .widget {
+    --hi: color-mix(in srgb, var(--w) 90%, #000);
+    --lo: color-mix(in srgb, var(--w) 72%, #000);
+  }
+  .widget.deep {
+    --hi: color-mix(in srgb, var(--w) 84%, #000);
+    --lo: color-mix(in srgb, var(--w) 68%, #000);
+  }
+}
+/* cards side by side share their height */
+body.reg .g2.dash,
+body.reg .g2.till2 {
+  align-items: stretch;
+}
+.dash > section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dash > section > .topcard,
+.dash .today,
+.dash .grp.even {
+  flex: 1;
+}
+.grp.even {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.grp.even .row {
+  flex: 1 1 auto;
+  max-height: 66px;
+}
+.warns {
+  margin-top: var(--sp-tile);
+}
+/* today, the total and the rate in one card */
+.card.today {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+.today button {
+  color: var(--fg);
+  transition: background-color calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+}
+.today button:active {
+  background-color: var(--pk-row-press);
+  transition: none;
+}
+.today button:focus-visible {
+  outline-offset: -2px;
+}
+.today small {
+  font-size: var(--t-foot);
+  color: var(--fg2);
+}
+.tmain {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--sp-tile) var(--sp-inset);
+}
+.tmain b {
+  font-size: var(--t-large);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.tmain .mid {
+  font-weight: 600;
+}
+.tsub {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 0.5px solid var(--sep);
+}
+.tsub.one {
+  grid-template-columns: minmax(0, 1fr);
+}
+.tsub button {
+  min-width: 0;
+  padding: var(--sp-stack) var(--sp-inset);
+}
+.tsub button + button {
+  border-left: 0.5px solid var(--sep);
+}
+.tsub b {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+/* the backup reminder: one quiet line under everything */
+body.wide main.tab-home {
+  padding-bottom: var(--sp-inset);
+}
+.quietline {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-foot);
+  min-height: 44px;
+  margin: var(--sp-foot) auto 0;
+  padding: 0 var(--sp-inset);
+  border-radius: 999px;
+  font-size: var(--t-foot);
+  color: var(--fg2);
+}
+.quietline:active {
+  opacity: var(--press-fade);
+}
+.quietline svg.i {
+  width: 16px;
+  height: 16px;
+}
+.quietline em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--accent);
+}
+/* Quick Till: the drawer opens over the room under the notes, so nothing moves; the change has its own card */
+.droom {
+  position: relative;
+  z-index: 0;
+  min-height: 118px;
+  padding-top: var(--sp-inset);
+}
+.droom .foot {
+  margin: 0 2px;
+}
+.tright {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--sp-inset);
+}
+.tright .tillout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0 2px var(--sp-inset);
+}
+.tright #tillFig {
+  font-size: var(--t-change);
+  line-height: 1.1;
+}
+.tright .cashrow {
+  margin-top: var(--sp-inset);
+}
+.tright #tillSmall {
+  margin-top: auto;
+  padding-top: var(--sp-inset);
+}
+/* Search and Spending: the head stays, and the two columns scroll by themselves. The columns reach a little past the
+   page's edges, so a card's shadow and a button's press aren't cut off */
+body.reg main:has(> .pfill) {
+  padding-bottom: 0;
+}
+.pfill {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 56px - var(--sat));
+  height: calc(100dvh - 56px - var(--sat)); /* the top bar's 56 */
+}
+body.wide .pfill {
+  height: calc(100vh - 26px - var(--sat));
+  height: calc(100dvh - 26px - var(--sat)); /* the page sits 30 higher beside the sidebar */
+}
+.pfill > :not(.split) {
+  flex: none;
+}
+.split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--sp-grid);
+}
+/* an upright iPad's prices need the room */
+body.reg:not(.wide) .tab-search .split {
+  grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+}
+.sl,
+.pane {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0 calc(-1 * var(--sp-tile));
+  padding: var(--sp-tile) var(--sp-tile) var(--sp-page);
+  scrollbar-width: thin;
+  scrollbar-color: var(--fg3) transparent;
+  -webkit-mask: linear-gradient(transparent, black 12px);
+  mask: linear-gradient(transparent, black 12px);
+}
+.pfill > .chips {
+  margin-top: var(--sp-stack);
+}
+.sl > .chips,
+.sl #notesDoor,
+.pane > .dhead,
+.pane > .hdr:first-child,
+.pane .stats .chart,
+.sl #results > .hdr:first-child,
+.sl #spendList > .hdr:first-child {
+  margin-top: 0;
+}
+.sl > .searchbox {
+  margin: var(--sp-stack) 0 var(--sp-inset);
+}
+.pane #spendSum:empty {
+  display: none;
+}
+.pane #spendSum:empty + #spendBrk > .hdr:first-child {
+  margin-top: 0;
+}
+/* the way back from a picked purchase to the chart and categories */
+.pback {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: -5px 0 5px;
+  color: var(--accent);
+  font-size: var(--t-sub);
+}
+.pback:active {
+  opacity: var(--press-fade);
+}
+.pback svg.i {
+  width: 16px;
+  height: 16px;
+}
+/* Spending's head: the total leads, the period beside it */
+.card.stop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-foot) var(--sp-section);
+  margin-top: var(--sp-foot);
+  padding: var(--sp-tile) var(--sp-inset);
+}
+.stop .stats {
+  flex: 1 1 300px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--sp-section);
+  padding: 0;
+}
+.stop .eyebrow {
+  flex-basis: 100%;
+}
+.stop .tot {
+  margin: 0;
+}
+.stop .perline {
+  flex: 1 1 220px;
+  gap: var(--sp-stack);
+  margin: 0;
+}
+.stop .segc {
+  flex: 0 1 280px;
+  min-width: 220px;
+  margin: 0;
+}
+/* Convert: the rate card, its small chart and the door to Rate history */
+.conv2 .btn.wide {
+  margin-top: var(--sp-tile);
+}
+body.reg .conv2 .hdr {
+  margin: var(--sp-section) var(--sp-inset) var(--sp-header);
+  min-height: 20px;
+}
+.card.ratebox {
+  overflow: hidden;
+  padding: 0;
+}
+.rbh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-tile);
+  padding: var(--sp-inset) var(--sp-inset) 5px;
+}
+.rbh b {
+  display: block;
+  font-size: var(--t-title1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.rbh small {
+  font-size: var(--t-foot);
+  color: var(--fg2);
+}
+.rbd {
+  display: block;
+  width: 100%;
+  color: var(--fg);
+}
+.rbd:focus-visible {
+  outline-offset: -2px;
+}
+#rateMini {
+  display: block;
+  width: calc(100% - 2 * var(--sp-inset));
+  height: 190px;
+  margin: 5px var(--sp-inset) var(--sp-stack);
+  overflow: visible;
+}
+#rateMini text {
+  font-size: var(--t-cap1);
+  fill: var(--fg2);
+  font-variant-numeric: tabular-nums;
+}
+#rateMini .mg {
+  stroke: var(--sep);
+}
+#rateMini .mfill {
+  fill: var(--accent);
+  opacity: 0.1;
+}
+#rateMini .mline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#rateMini circle {
+  fill: var(--accent);
+}
+.rfoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 50px;
+  padding: 0 var(--sp-inset);
+  border-top: 0.5px solid var(--sep);
+  color: var(--accent);
+  transition: background-color calc(var(--dur-fade) * var(--pk-speed)) var(--ease-out);
+}
+.rbd:active .rfoot {
+  background-color: var(--pk-row-press);
+  transition: none;
+}
+.rfoot .chev {
+  color: var(--fg3);
+}
+/* ===== The sidebar (Mac, and iPad on its side), instead of tabs: flat and full height, with one line at its edge and no
+   glass (Q50, S09) ===== */
 body.wide {
-  padding-left: calc(278px + var(--sal));
-  padding-right: max(28px, var(--sar));
+  padding-left: calc(var(--side-w) + var(--sp-page) + var(--sal));
+  padding-right: max(var(--sp-page), var(--sar));
 }
 body.wide .wrap {
-  max-width: 1080px;
+  max-width: 1120px;
 }
 body.wide #ptr {
-  left: 268px;
+  left: var(--side-w);
+}
+/* nothing is in the bar beside the sidebar but Spending's + and Offline, so the title sits level with them */
+body.wide #app:not(.tab-help) {
+  margin-top: calc(-1 * var(--sp-rise));
+}
+body.wide .bar {
+  pointer-events: none;
+}
+body.wide .bar > .side {
+  pointer-events: auto;
+}
+body.wide .bar .mt {
+  visibility: hidden;
 }
 body.wide .side-nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   position: fixed;
   z-index: 25;
-  left: calc(10px + var(--sal));
-  top: calc(10px + var(--sat));
-  bottom: 10px;
-  width: 250px;
-  padding: 16px 10px;
-  border-radius: var(--r-large);
-}
-.sbt {
-  font-size: var(--t-foot);
-  font-weight: 600;
-  color: var(--fg2);
-  padding: 4px 12px 12px;
-  letter-spacing: 0.01em;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--side-w) + var(--sal));
+  padding: calc(var(--sp-inset) + var(--sat)) var(--sp-side) var(--sp-side) calc(var(--sp-side) + var(--sal));
+  background: var(--side-bg);
+  border-right: 1px solid var(--side-line);
+  overflow-y: auto;
 }
 .sbgap {
   flex: 1;
 }
-.sbi {
+.sbi,
+.sbs {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  height: 40px;
-  padding: 0 12px;
-  border-radius: 12px;
+  width: 100%;
+  border-radius: var(--r-small);
+  color: var(--fg);
+  text-align: left;
+}
+.sbi {
+  gap: var(--sp-side);
+  min-height: 36px;
+  padding: 0 var(--sp-side);
   font-size: var(--t-sub);
   font-weight: 500;
-  color: var(--fg);
-  width: 100%;
-  text-align: left;
 }
 .sbi svg.i {
   width: 20px;
   height: 20px;
   color: var(--accent);
 }
-.sbi.on {
+/* the rows under Search and Convert */
+.sbs {
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 var(--sp-side) 0 var(--sp-side-sub);
+  font-size: var(--t-foot);
+}
+.sbs span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sbs.head {
+  color: var(--fg2);
+}
+.sbs .chev {
+  font-size: var(--t-sub);
+  line-height: 1;
+}
+.sbs[aria-expanded='true'] .chev {
+  transform: rotate(90deg);
+}
+.sbi.on,
+.sbs.on {
   background: var(--fill);
   font-weight: 600;
+}
+.sbi:focus-visible,
+.sbs:focus-visible {
+  outline-offset: -2px;
+}
+/* a finger needs 44 (iPad on its side); a mouse doesn't */
+@media (pointer: coarse) {
+  .sbi,
+  .sbs {
+    min-height: 44px;
+  }
 }
 /* small phones (iPhone SE and narrower) */
 @media (max-width: 360px) {
@@ -3524,9 +4004,14 @@ body.wide .side-nav {
     background: var(--hl);
   }
   .sbi:not(.on):hover,
+  .sbs:not(.on):hover,
+  .today button:hover,
   .toptabs button:not(.on):hover,
   .chip:not(.on):hover {
     background: color-mix(in srgb, transparent 90%, var(--fg));
+  }
+  .widget:hover {
+    filter: brightness(1.06);
   }
   .tbtn:hover,
   .link:hover,

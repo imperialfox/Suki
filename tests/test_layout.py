@@ -67,7 +67,8 @@ def run(b, t):
                 pg.evaluate("go('search')"); pg.click('[data-a=openItem][data-k=itlog]'); pg.wait_for_timeout(150)
                 ok(pg.evaluate("U.sheet") is None and '₱8.23' in pg.inner_text('.pane'), f'{name}: an item opens beside the results')
                 pg.evaluate("go('home')"); pg.wait_for_timeout(100)
-                ok(pg.locator('.dash > div').count() == 2, f'{name}: Home is two columns')
+                ok(pg.locator('.dash > section').count() == 4 and len(set(pg.evaluate("[...document.querySelectorAll('.dash > section')].map(e=>Math.round(e.getBoundingClientRect().left))"))) == 2,
+                   f'{name}: Home is two columns')
                 if name != 'mac':
                     ok(pg.locator('.toptabs').count() == (1 if name == 'ipad' else 0) and pg.locator('#dock .tabbar').count() == 0,
                        f'{name}: tabs move to the top (or the sidebar)')

@@ -142,6 +142,7 @@ async function eraseYes() {
   F.smart = { text: '', over: {} };
   saveDraft({});
   saveSmart();
+  forgetRecents(); // the sidebar's Recent (Q50)
   U.sel = U.item = null;
   U.stack = [];
   U.sheet = null;

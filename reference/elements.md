@@ -6,7 +6,7 @@ A note points at a part as `SK-001 › log-card`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses ([Presses](#presses)). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out`, `--dur-fade` …), `none` when it doesn't move at rest; a press's own motion is in Presses. Decision: the IDs in `js/parts.settings.js` ([Decisions](#decisions)). Spacing (Q39): the part's own padding, margin and gap, each side by its name (`--sp-inset` …) or in pixels, written as CSS writes them (one to four sides); none when all are 0. Type: its text size by name (`--t-body` …). MAINTAINING › Spacing and type names. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)). Statuses: In use · Phasing out · Retired.
 
-**28 shared parts, 86 names by action, 33 parts named on their screens. 110 of 147 in use read from the app.**
+**28 shared parts, 90 names by action, 33 parts named on their screens. 111 of 151 in use read from the app.**
 
 ## Shared
 
@@ -19,7 +19,7 @@ Named wherever they show: the tab bar, Back, Close, the standard roles, fields a
 | `search-tab` | `[data-a="tab"][data-v="search"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
 | `spending-tab` | `[data-a="tab"][data-v="spending"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
 | `convert-tab` | `#dock [data-a="tab"][data-v="convert"], #barT [data-a="tab"][data-v="convert"], #side [data-a="tab"][data-v="convert"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
-| `settings-tab` | `#side [data-a="tab"][data-v="settings"]` | 35 List row | Row, highlights | 12px | `--ease-out` | padding 0 12px; gap 10px | `--t-sub` |  | D06 | In use |
+| `settings-tab` | `#side [data-a="tab"][data-v="settings"]` | 35 List row | Row, highlights | 10px | `--ease-out` | padding 0 `--sp-side`; gap `--sp-side` | `--t-sub` |  | D06, S09 | In use |
 | `settings-button` | `#barR [data-a="tab"][data-v="settings"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  | D19 | In use |
 | `back-button` | `#barL [data-a="tab"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  | D19 | In use |
 | `close-button` | `.circ[data-a="close"], [data-a="tipX"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  |  | In use |
@@ -133,6 +133,10 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `log-bill-button` | `[data-a="tillLog"]` | 14 Solid press | Solid, shrinks | capsule | `release` | margin 16px 0 0 | `--t-body` |  | S08 | In use |
 | `tips-switch` | `[data-a="tipsToggle"]` |  | none | none | none | margin 3px 3px 3px 4px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
 | `show-all-button` | `[data-a="toSpend"][data-v="all"]` |  | Text, fades | 8px | `--ease-out` | padding 0 4px; margin -6px -4px -6px 0; gap 5px | `--t-sub` | A text button or word link; the kit has no text button with a press yet (S06) | S06 | In use |
+| `recent-row` | `[data-a="openRecent"]` |  | — | — | — | — | — |  |  | In use |
+| `recent-button` | `[data-a="foldRecent"]` |  | — | — | — | — | — |  |  | In use |
+| `rate-history-row` | `[data-a="sideHistory"]` | 35 List row | Row, highlights | 10px | `--ease-out` | padding 0 `--sp-side` 0 `--sp-side-sub`; gap 5px | `--t-foot` |  | D06, S09 | In use |
+| `show-chart-button` | `[data-a="unpick"]` |  | — | — | — | — | — |  |  | In use |
 | `today-card` | `[data-a="toSpend"][data-v="day"]` | 35 List row | Row, highlights | 14px | `--ease-out` | padding 8px 8px 8px 16.5px; margin -8px -8px -8px 0; gap 4px | `--t-body` |  | D06 | In use |
 | `continue-button` | `[data-a="welcomeGo"]` | 14 Solid press | Solid, shrinks | capsule | `release` | none | `--t-body` |  | S08 | In use |
 
@@ -144,7 +148,7 @@ How each kind of part presses. A kit press is a class in the markup (Q28); the r
 |---|---|---|---|---|---|
 | Glass button | 12 · `.pk-press` | Grows 17 pt on its longest side and lights up, on the kit's `press` and `release` springs (Q28) | 13 |  | In use |
 | Solid capsule | 14 · `.pk-press-solid` | Shrinks to `--press` (0.93) over `--dur-quick`, back on `release` (Q28) | 6 |  | In use |
-| Row and card door | 35 · the kit's `--pk-row-press` | Highlights at once, fades out over `--dur-fade`; no shrink | 32 | D06 | In use |
+| Row and card door | 35 · the kit's `--pk-row-press` | Highlights at once, fades out over `--dur-fade`; no shrink | 33 | D06 | In use |
 | Text button and word link | Suki's own | Fades to `--press-fade` (0.35) at once, back over `--dur-fade` | 11 | S06 | In use |
 | The Till's notes | Suki's own | Shrinks to `--press`, back over 0.5 s on `--ease-pop`, with its own tilt (Q18) | 2 |  | In use |
 | Own highlight | Suki's own | Its own fill while pressed | 1 |  | In use |
@@ -175,6 +179,8 @@ Every decision in `js/parts.settings.js`, in its order. A row above names the on
 | S04 | `stickyToast` | "Couldn't save" warnings stay Suki's own sticky toast, with OK |
 | S05 | `details` | details open as sheets on iPhone and panes on iPad and Mac (Q24) |
 | S06 | `pressFade` | text buttons, Cancel and word links fade to 35% while pressed (--press-fade, Q29) |
+| S09 | `sidebar` | the sidebar (Mac, iPad on its side) is flat and full height with one line at its edge, no glass (Q50) |
+| S10 | `toolWidgets` | on iPad and Mac each tool's card is filled with its colour, like a widget; iPhone keeps its tiles (Q50) |
 | S08 | `mainButton` | a page's main button is ink (black, white in dark), a sheet's is blue; a red one stays red (Q39) |
 
 ## Retired values
@@ -203,10 +209,10 @@ Values Suki dropped. None may come back on a part: `test_screens.py` › `refere
 | `featured-button` | `.thead[data-a="openTool"]` | 35 List row | Row, highlights | none | none | gap 10px | `--t-body` |  | D06 | In use |  |
 | `converter-field` | `#tconv-in` |  | none | none | none | none | `--t-body` | The Tools page's own featured card, converter and tiles, drawn with the page (Q41); they highlight like a row (D06) |  | In use |  |
 | `most-used-tile` | `.tgrid.most [data-a="openTool"]` | 35 List row | Row, highlights | 20px | `--ease-out` | padding 12px; gap 10px | `--t-callout` |  | D06 | In use |  |
-| `tool-tile` | `.tgrid.all [data-a="openTool"]` | 35 List row | Row, highlights | 20px | `--ease-out` | padding 10px 12px; gap 10px | `--t-sub` |  | D06 | In use |  |
-| `total-card` | `.stat.door[data-v="all"]` | 35 List row | Row, highlights | 14px | `--ease-out` | padding 8px; margin -8px; gap 4px | `--t-body` |  | D06 | In use |  |
+| `tool-tile` | `.tgrid.all [data-a="openTool"], .six [data-a="openTool"]` | 35 List row | Row, highlights | 20px | `--ease-out` | padding 10px 12px; gap 10px | `--t-sub` |  | D06 | In use |  |
+| `total-card` | `.stat.door[data-v="all"], .today [data-v="all"]` | 35 List row | Row, highlights | 14px | `--ease-out` | padding 8px; margin -8px; gap 4px | `--t-body` |  | D06 | In use |  |
 | `show-all-row` | `.row.more[data-a="toSpend"]` |  | — | — | — | — | — |  |  | In use |  |
-| `backup-banner` | `.nudge[data-a="exportBackup"]` |  | none | 16px | none | padding 12px 14px; margin 12px 0 0; gap 10px | `--t-sub` | The Tools page's own notices (Home's until Q41, Q05) |  | In use |  |
+| `backup-banner` | `.nudge[data-a="exportBackup"], .quietline` |  | none | 16px | none | padding 12px 14px; margin 12px 0 0; gap 10px | `--t-sub` | The Tools page's own notices (Home's until Q41, Q05) |  | In use |  |
 | `recovered-banner` | `.nudge[data-a="openRescue"]` |  | — | — | — | — | — |  |  | In use |  |
 | `log-card` | `#logwrap` |  | none | none | none | none | `--t-body` | The Tools page's own cards (Home's until Q41, Q03, Q17) |  | In use |  |
 
@@ -287,7 +293,7 @@ Values Suki dropped. None may come back on a part: `test_screens.py` › `refere
 
 Parts in use that the sample data doesn't show (a state such as a full drawer, an empty list or a tip), so their values are a dash. Their kit part, if any, is read from how they're found. Reaching more of them is a change to `collect()` in `tools/reference/elements.py`.
 
-<details><summary>Not reached (37)</summary>
+<details><summary>Not reached (40)</summary>
 
 - `dim-layer`
 - `note-field`
@@ -323,6 +329,9 @@ Parts in use that the sample data doesn't show (a state such as a full drawer, a
 - `save-button` (by action: `[data-a="smartSave"]`)
 - `suggestion-row` (by action: `[data-a="smartSugg"]`)
 - `edit-in-form-link` (by action: `[data-a="smartToForm"]`)
+- `recent-row` (by action: `[data-a="openRecent"]`)
+- `recent-button` (by action: `[data-a="foldRecent"]`)
+- `show-chart-button` (by action: `[data-a="unpick"]`)
 - `SK-001 › show-all-row`
 - `SK-001 › recovered-banner`
 - `SK-004 › show-all-button`

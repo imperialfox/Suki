@@ -54,12 +54,16 @@ Items are `Q## · Subsystem: Feature`. IDs are never reused. Each item takes the
 | Q45 | Motion: Lighter Sheets and Charts | Shipped · 2.47 | Medium | none (wireframe skipped by default: nothing new on screen) | Speed recon (22 Dec 2026), findings 2 and 3; takes the Gemini audit check's P1 (cheap half), P2, P3 (chart) and P4. After Q44 |
 | Q46 | Docs: Archive Finished Handoffs | Shipped · no app version (commit `886708b`) | Light | none (wireframe skipped by default: nothing new on screen) | Speed recon (22 Dec 2026), finding 5. No app version. After Q45 |
 | Q47 | Fixes: Other Apps' Offline Copies | Shipped · 2.47.1 | Light | none (nothing new on screen) | Lastlayer fault hunt (25 Dec 2026), fault 18, Suki's half. Needs nothing |
+| Q48 | Interface: Plain Wording | Approved — awaiting Build | Light to medium | none (skipped by Ivan: he approved the before and after list) | Unslop pass on 2.47.1's wording (27 Dec 2026): 41 lines, four of them mistakes. List in the project doc `q48_interface_plain-wording_spec.md`. Needs nothing; can go before Q40 |
 
 ## Release order
 
 Build top to bottom; each still needs its own **build**. One line per item: `N. Q## — reason`, with "needs Q##" for anything that must ship first. Names live in the table above.
 
 1. Q40 — kit 1.3.0, zoom and contrast; needs Q39 (shipped as 2.43) and parts kit 1.3.0 (its own Render, not yet given); from 3 Dec (Ivan, 6 Nov 2026)
+2. Q48 — plain wording, 41 lines; needs nothing, so it can go before Q40 while that waits for its kit (Ivan, 27 Dec 2026)
+
+**Render:** 27 Dec 2026, 13:25 · Ivan: "im happy with the suggested on all of them, render it" · scope: Q48, all 41 lines of [Suki wording, before and after](https://claude.ai/artifact/2vATzaGMeW3DApbNLaGk18) as suggested, exactly as written in HANDOFF.md. No prototype, as he went straight from the list to render. Builds only when Ivan says build for it.
 
 **Render:** 25 Dec 2026, 18:28 · Ivan: "yes", asked whether to do the small fix in Suki's repo next, so that Suki stops deleting Lastlayer's offline copy when it updates · scope: Q47 as written in HANDOFF_ARCHIVE.md, nothing else. **Build:** the same answer · shipped as 2.47.1.
 

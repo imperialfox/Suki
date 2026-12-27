@@ -1,15 +1,15 @@
-"""2.31 The parts kit (Q27): Suki loads imperialfox/parts-kit 1.2.0, the kit runs the motion (D18), and every sheet,
+"""2.31 The parts kit (Q27): Suki loads imperialfox/parts-kit 1.6.0, the kit runs the motion (D18), and every sheet,
 alert and toast is the kit's (parts 41, 48 and 49), as Vocal Sessions' Q41. From the UI consistency audit of 2.27,
 findings 3, 6, 10, 11, 12, 14 and 21; decisions in the project note suki_parts_decisions.md.
 
-pin      the copy in css/ and js/ is the kit unchanged (SHA256SUMS.txt), version 1.2.0, with its README, changelog and
+pin      the copy in css/ and js/ is the kit unchanged (SHA256SUMS.txt), version 1.6.0, with its README, changelog and
          licence in tools/parts-kit/; it loads before app.css and motion.js; the offline cache keeps it;
 settings js/parts.settings.js loads with no problems, and every decision has its line with its ID;
 motion   the kit runs the motion: Suki's speed and Reduce Motion reach Parts.motion, survive a reload, and slow, stop or
          fade the kit's parts; MOTION reads the kit's springs; land (S02); Reduce Motion fades are 100 ms (D20);
 diff     Parts.differences() on each screen and sheet lists only Suki's decisions (none today);
 alerts   every yes or no question is the kit's alert and still does what it did (delete a purchase or a price note,
-         clear recovered data, put back, restore); Erase all data stays a sheet on kit 1.2.0 (S03);
+         clear recovered data, put back, restore), Erase all data with three buttons (D23, Q40);
 toasts   toasts are the kit's: 3 s, with or without Undo (D16), Undo works; the sticky warning stays Suki's own (S04);
 sheets   iPhone sheets are the kit's: 46 corners (D17), strong glass (D15), a flick or a pull from the content closes
          them, a sheet opened from a sheet stacks over it, a locked sheet stays; iPad and Mac keep Suki's own centred
@@ -29,13 +29,13 @@ from harness import ROOT, READ, BROWSER
 
 _only = [x for x in os.environ.get('SUKI_PARTS', '').split(',') if x]
 wanted = lambda k: not _only or k in _only
-VERSION = '1.2.0'
-# every difference from the kit Suki has decided on: Parts.differences() key → decision ID. None today: Suki's
-# timings are the kit's, it has no springs of its own, and its settings are the kit's defaults
-DIFFERENCES = {}
+VERSION = '1.6.0'
+# every difference from the kit Suki has decided on: Parts.differences() key → decision ID. Its timings are the kit's and
+# it has no springs of its own
+DIFFERENCES = {'setting tabBar.bubble.on': 'S11'}
 # every decision in Suki's register (suki_parts_decisions.md) has its line in js/parts.settings.js
 DECISIONS = ['D01', 'D04', 'D06', 'D08', 'D14', 'D15', 'D16', 'D17', 'D18', 'D19', 'D20', 'D21', 'D22', 'D23',
-             'S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S08', 'S09', 'S10']
+             'S01', 'S02', 'S04', 'S05', 'S06', 'S07', 'S08', 'S09', 'S10', 'S11']
 ALERT = '#layer .pk-alert:not(.pk-leaving)'
 
 
@@ -71,11 +71,11 @@ def settings(b, t):
     ok(pg.evaluate("Parts.problems.length") == 0, f'the settings load with no problems ({pg.evaluate("Parts.problems")})')
     cur = pg.evaluate("Parts.current")
     ok(cur['motion'] == 'kit' and cur['confirm'] == 'alert' and cur['sheet']['dragShrink'] is False and cur['sheet']['glass'] == 'strong'
-       and cur['timing']['toast'] == 3000 and cur['tabBar']['fold'] is False and cur['segmented']['style'] == 'gallery' and cur['row']['press'] == 'highlight',
-       'D18 the kit runs the motion, D08 alerts, D14 no shrink, D15 strong glass, D16 3 s toasts, D01, D04, D06')
+       and cur['timing']['toast'] == 3000 and cur['tabBar']['fold'] is False and cur['tabBar']['bubble']['on'] is False and cur['segmented']['style'] == 'gallery' and cur['row']['press'] == 'highlight',
+       'D18 the kit runs the motion, D08 alerts, D14 no shrink, D15 strong glass, D16 3 s toasts, D01, D04, D06, S11 no bubble')
     own = pg.evaluate("Parts.own()")
-    ok(own.get('formSheet') == 'centre' and own.get('erase') == 'sheet' and own.get('stickyToast') == 'own' and own.get('sheetCorners') == 46,
-       'Suki’s own decisions are kept in own (S01, S03 and D23, S04, D17)')
+    ok(own.get('formSheet') == 'centre' and own.get('erase') == 'alert' and own.get('stickyToast') == 'own' and own.get('sheetCorners') == 46,
+       'Suki’s own decisions are kept in own (S01, D23, S04, D17)')
     ok(pg.evaluate("document.querySelector('#layer > .pk-layer')!==null||(Parts.toast('x').close(),!!document.querySelector('#layer > .pk-layer'))"), 'the kit’s overlays go in #layer (root)')
     pg.context.close()
 
@@ -206,10 +206,10 @@ def alerts(b, t):
     pg.evaluate("openSheet('restore',{data:{purchases:[{id:'r1',item:'x',price:5,date:'2026-11-01'}],observations:[],rate:null,learned:[]},when:''})"); pg.wait_for_timeout(60)
     pg.click(f'{ALERT} [data-a=yes]'); pg.wait_for_timeout(200)
     ok(pg.evaluate("U.sheet") is None and pg.evaluate("D.purchases.length") == 4 and pg.locator('.toast.sticky').count() == 1, 'if the safety copy can’t be kept, it says so and nothing changes')
-    # Erase all data stays a sheet on kit 1.2.0 (S03)
-    pg.evaluate("toast.length;document.querySelectorAll('.toast.sticky').forEach(e=>e.remove());openSheet('erase')"); pg.wait_for_timeout(60)
-    ok(pg.locator(ALERT).count() == 0 and pg.locator('#layer .pk-sheet.sheet [data-a=eraseYes]').count() == 1 and pg.locator('#layer .sheet [data-a=exportBackup]').count() == 1,
-       'Erase all data stays a sheet, with Export a backup first (S03, until kit 1.3.0)')
+    # Erase all data: the alert with three buttons, stacked, Cancel last (D23; test_access.py presses each)
+    pg.evaluate("document.querySelectorAll('.toast.sticky').forEach(e=>e.remove());openSheet('erase')"); pg.wait_for_timeout(60)
+    btns = pg.evaluate(f"[...document.querySelectorAll('{ALERT} .pk-stack .pk-alert-btn')].map(b=>b.textContent)")
+    ok(btns == ['Export a backup first', 'Erase everything', 'Cancel'] and pg.locator('#layer .sheet').count() == 0, f'Erase all data is an alert with Export a backup first (D23) ({btns})')
     pg.context.close()
 
 
@@ -272,7 +272,7 @@ def sheets(b, t):
     pg.evaluate("openSheet('welcome')"); pg.wait_for_timeout(700)
     lk = pg.evaluate("(e=>[e.classList.contains('locked'),getComputedStyle(e.querySelector('.pk-grabber')).display,e.getBoundingClientRect().height])(document.querySelector('#layer .sheet'))")
     ok(lk[0] and lk[1] == 'none' and lk[2] > 600, f'the welcome card is the kit’s sheet, locked, with no grabber, filling the screen ({lk})')
-    ok(pg.evaluate("getComputedStyle(document.querySelector('#layer .sheet .pk-sheet-body')).touchAction") == 'pan-y', 'its content scrolls the usual way, even at the top')
+    ok(pg.evaluate("getComputedStyle(document.querySelector('#layer .sheet .pk-sheet-body')).touchAction") == 'pan-y pinch-zoom', 'its content scrolls the usual way, even at the top')
     pg.mouse.click(200, 20); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
     bb = pg.locator('#layer .sheet .wel').first.bounding_box()
     pg.mouse.move(bb['x'] + 40, bb['y'] + 10); pg.mouse.down()

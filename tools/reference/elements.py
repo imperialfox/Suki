@@ -31,7 +31,7 @@ OUT = os.path.join(ROOT, 'reference', 'elements.md')
 # ---------------------------------------------------------------- the kit's parts, by gallery number
 # Each pk- class (or a class starting with it and a hyphen) and the gallery part it belongs to, from
 # tools/parts-kit/README.md › Parts. State classes (pk-on, pk-pressed …) and base classes aren't parts.
-# The same list as Vocal Sessions' (kit 1.2.0 has every part Suki uses).
+# The same list as Vocal Sessions' (kit 1.6.0 has every part Suki uses).
 KIT_PARTS = [
     ('pk-glass', 1, 'Glass'), ('pk-strong', 1, 'Glass'), ('pk-clear', 1, 'Glass'),
     ('pk-topbar', 2, 'Top bar'), ('pk-bar-slot', 2, 'Top bar'), ('pk-edge', 51, 'Soft edge'),
@@ -96,7 +96,7 @@ REASONS = [
 # ---------------------------------------------------------------- decisions: which parts each one covers
 # The IDs are js/parts.settings.js's (one line each there). A part takes every ID whose rule it meets. Decisions for
 # the whole app (D18 the kit runs the motion, D20, D21, D22, S02, S05) are in the Decisions section, on no row.
-DECISIONS_BY_KIT = {4: ['D01'], 23: ['D04'], 41: ['D14', 'D15', 'D17'], 48: ['D08'], 49: ['D16']}
+DECISIONS_BY_KIT = {4: ['D01', 'S11'], 23: ['D04'], 41: ['D14', 'D15', 'D17'], 48: ['D08'], 49: ['D16']}
 DECISIONS_BY_PRESS = {'row': ['D06'], 'fade': ['S06']}
 DECISIONS_BY_SEL = [  # (an ancestor or the part itself matches, IDs)
     ('#barL, #barR', ['D19']),
@@ -106,7 +106,7 @@ DECISIONS_BY_SEL = [  # (an ancestor or the part itself matches, IDs)
     ('#side', ['S09']),
     ('.widget', ['S10']),
 ]
-DECISIONS_BY_SCREEN = {'SK-013': ['D23']}  # Erase all data? stays a sheet until kit 1.3.0's three-button alert (S03)
+DECISIONS_BY_SCREEN = {'SK-013': ['D23']}  # Erase all data? is the kit's three-button alert
 
 # ---------------------------------------------------------------- retired values: none may come back
 # Each is a value Suki dropped (tools/parts-kit/REPLACED.md, MAINTAINING › Value set › Retired at Q26). A reached part

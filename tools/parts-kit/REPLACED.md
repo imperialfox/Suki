@@ -1,6 +1,14 @@
 # What the parts kit replaced in Suki
 
-One row per old value or part that Suki dropped when it moved onto Parts kit 1.2.0, so the reference sheets and the element sheet (Q30) can see where each came from. Newest first.
+One row per old value or part that Suki dropped when it moved onto Parts kit 1.2.0, so the reference sheets and the element sheet (Q30) can see where each came from. Newest first. The kit is 1.6.0 since 2.51.
+
+## Q40 · 2.51 · Kit 1.6.0 (27 Dec 2026)
+
+| Was (Suki 2.50.2) | Where | Now (kit) | Decision |
+|---|---|---|---|
+| Erase all data as a sheet | `js/ui.js` | Part 48: the alert with three stacked buttons | D23 (S03 retired) |
+| `HOST.rise()`, starting a sheet that fits its content again from below | `js/ui.js` | the kit's sheets rise on their own (1.6.0) | Q40 |
+| No focus handling in sheets and alerts | `js/ui.js` | the kit's focus, and `Parts.focus.hold` for the centred sheets (S01) | Q40 |
 
 ## Q28 · 2.32 · Controls and presses (5 Nov 2026)
 
@@ -38,6 +46,6 @@ One row per old value or part that Suki dropped when it moved onto Parts kit 1.2
 | The tab bar hidden while a sheet is open | `js/ui.js` `renderDock()` | stays, under the dim | shared default 6 |
 | iPad and Mac's sheet pop over 0.42 s, leaving over 220 ms | `css/app.css`, `js/ui.js` | Suki's own, now `--dur-appear` (250 ms) and `--dur-close` (170 ms), `--r-form` 28 | S01 |
 | Confirmation sheets: Delete this purchase?, Delete this price note?, Clear recovered data?, Put back what was here?, Restore this backup? (with a comparison table) | `js/ui.js` `confirmBody()`, `sheetHTML()` | Part 48: alerts (Restore says what's here and in the backup in words) | D08 |
-| Erase all data as a sheet | `js/ui.js` | stays a sheet until kit 1.3.0's three-button alert | S03 (D23 waits) |
+| Erase all data as a sheet | `js/ui.js` | stayed a sheet until 2.51 (Q40, above) | S03, now D23 |
 | Toasts: a glass capsule dropping 18 px on `gentle`, 2.2 s (4.5 s with Undo), fading out over 0.22 s | `js/ui.js` `toast()`, `css/app.css` `.toast` | Part 49: 500 ms in on `--ease-decel`, 350 ms out, 3 s with or without Undo | D16 |
 | The sticky "Couldn't save" warning | `js/ui.js`, `css/app.css` | stays Suki's own | S04 |

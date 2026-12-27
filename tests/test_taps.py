@@ -132,7 +132,7 @@ FADES = [
     ('word link (Search)', "openSheet('notes')", '#layer .tlink'),
     ('text link (the DA report)', "openSheet('item',{id:'bigas'})", '#layer .link'),
     ('bin', "openSheet('item',{id:'bigas'})", '#layer .ibtn'),
-    ('Cancel', "openSheet('erase')", '#layer .ghost'),
+    ('Not now', "openSheet('ahs',{safari:true})", '#layer .ghost'),
 ]
 ROW_PRESS = 'rgb(209, 209, 214)'
 

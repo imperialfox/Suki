@@ -1,5 +1,5 @@
 /* Suki · events.js
-   Taps and typing: every button action, the forms, swipe to delete (from Vocal Sessions), blocking zoom,
+   Taps and typing: every button action, the forms, swipe to delete (from Vocal Sessions), pinch zoom,
    and keyboard shortcuts.
    Plain script (not a module): files share one global scope and load in the order listed in index.html. */
 
@@ -21,7 +21,7 @@ document.addEventListener(
   (e) => {
     const s = e.target.closest('.sw');
     if (swOpen && swOpen !== s) closeSwipes();
-    if (!s || e.touches.length !== 1) return (swT = null);
+    if (!s || e.touches.length !== 1 || zoomed()) return swEnd();
     const t = e.touches[0];
     swT = { s, x: t.clientX, y: t.clientY, dx: 0, base: s.classList.contains('open') ? -88 : 0, lock: null };
   },
@@ -63,16 +63,22 @@ function swEnd() {
 document.addEventListener('touchend', swEnd);
 document.addEventListener('touchcancel', swEnd);
 
-/* ===== No zooming (iOS ignores user-scalable=no, so pinches are blocked here) ===== */
-['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
-document.addEventListener(
-  'touchmove',
-  (e) => {
-    if (e.touches.length > 1) e.preventDefault();
-  },
-  { passive: false }
+/* ===== Pinch to zoom (Q40; it was blocked until 2.51) =====
+   The page zooms like any other. While it's zoomed in, one finger moves around it, so what one finger does at normal
+   size waits: the back swipe, pull to refresh, swiping a row, dragging a sheet. Double-tap zoom is turned off by
+   touch-action:manipulation in the CSS, which keeps quick taps working. */
+const zoomed = () => !!window.visualViewport && window.visualViewport.scale > 1.01;
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => document.documentElement.classList.toggle('zoomed', zoomed()));
+// two fingers on the Till's drawer are the haul (Q21), not a pinch
+['gesturestart', 'gesturechange', 'touchmove'].forEach((t) =>
+  document.addEventListener(
+    t,
+    (e) => {
+      if ((e.touches ? e.touches.length > 1 : true) && e.cancelable && e.target.closest && e.target.closest('#app .cashbox, #tillHdl, #tillDrawer') && drawerOK()) e.preventDefault();
+    },
+    { passive: false }
+  )
 );
-// double-tap zoom is turned off by touch-action:manipulation in the CSS, which keeps quick taps working
 
 /* ===== Small screen updates (so typing is never interrupted by a full redraw) ===== */
 // Quick Till changes its words in place and redraws only the cash pieces that changed (Q13); the figure never animates
@@ -954,7 +960,7 @@ const ACT = {
     if (f) f.focus({ preventScroll: true });
     keepConv();
   },
-  exportBackup: (el) => exportBackup(el.dataset.v === 'push'),
+  exportBackup: () => exportBackup(),
   saveBackup: () => saveBackup(),
   importPick: () => $('importIn').click(),
   restoreYes: () => restoreYes(),

@@ -1,7 +1,7 @@
 """2.30 Value set (Q26): one named set of look and motion values, and a guard against new strays, as Vocal Sessions has
 since its Q40 (the app look skill, 6b). From the UI consistency audit of 2.27, findings 18, 19, 22 and part of 21.
 
-named    the set at the top of css/app.css has the parts kit's names and numbers (kit 1.2.0) and Suki's own; every name
+named    the set at the top of css/app.css has the parts kit's names and numbers (kit 1.6.0) and Suki's own; every name
          used is defined (in the set or as a kit spring); MOTION.EASE holds the same three curves for code; the names
          resolve in the page;
 css      in css/app.css every corner above 6 px (not 999px or 50%), every :active press scale(), every transition and
@@ -15,7 +15,7 @@ guard    the guard itself works, on copies (a new corner, press, curve, duration
          the speed are caught; named, exempt and removed values handled; new curves, keywords and times in code caught);
 spacing  (Q39, in css and guard) every padding, margin, gap and font-size of 6 px or more is a --sp- or --t- name or on
          KNOWN_SPACE, which only shrinks; the names are in the set (named);
-rhythm   (Q39) S08: a page's main button is ink, a sheet's is blue, light and dark; the three DRIFTED gaps still measure
+rhythm   (Q39) S08: a page's main button is ink, a sheet's is blue, light and dark; the two DRIFTED gaps still measure
          as drifted (each check says to take it off when the screen round fixes it);
 retired  the tab bar's padding transition and the tab buttons' max-width and height transitions are gone (Suki never
          had a folding tab bar), and nothing in app.css transitions a size of something blurred.
@@ -35,7 +35,7 @@ JSDIR = os.path.join(ROOT, 'js')
 # data files, with no motion in them
 JS_SKIP = ('parts-kit.js', 'parts.settings.js', 'towns.js', 'ratesnap.js', 'prices.js', 'typical.js', 'news.js', 'catalog.js', 'register.js')
 
-# the agreed set (Render 5 Nov 2026, 09:17): the parts kit 1.2.0's numbers, and Suki's own. Change a number here and in
+# the agreed set (Render 5 Nov 2026, 09:17): the parts kit's numbers (1.2.0, unchanged in 1.6.0), and Suki's own. Change a number here and in
 # app.css together, on purpose
 NAMED = {
     'r-small': '10px', 'r-medium': '14px', 'r-card': '20px', 'r-large': '26px', 'r-sheet': '46px', 'r-alert': '34px',
@@ -633,7 +633,6 @@ KNOWN_SPACE = [
 # Q39: three gaps that drifted from the rhythm, with no stylesheet value of their own to list (they come from what's
 # missing). Each is measured on screen; when the screen round fixes one, its check fails and says to take it off.
 DRIFTED = {
-    'erase': 'Erase all data: Export a backup first and Erase everything touch (0 pt), not --sp-buttons 10 apart (UX-06)',
     'notes': 'Search: Your price notes card sits right under the chips, not a --sp-section 24 below them (UX-08)',
     'sheet-titles': 'sheet titles: the gap to the first content runs from about 16 to over 40 pt, not one --sp-title-sheet (UX-16)',
 }
@@ -877,7 +876,7 @@ CTAS = """root=>[...document.querySelectorAll(root+' .cta')].filter(e=>e.getBoun
 
 
 def rhythm(b, t):
-    """Q39: S08, the main button rule (shared default 6), and the three drifted gaps still as listed."""
+    """Q39: S08, the main button rule (shared default 6), and the drifted gaps still as listed."""
     from test_screens import SHEETS, CLEAR
     ok = t.ok
     for sc in ('light', 'dark'):
@@ -899,11 +898,8 @@ def rhythm(b, t):
         bad = [p for p in page if not p[2] or p[3] != ink] + [p for p in sheet if p[2] or p[3] != accent]
         ok(len(page) >= 3 and len(sheet) >= 4 and not bad,
            f'S08 ({sc}): a page’s main button is ink ({len(page)} on pages), a sheet’s is blue ({len(sheet)} in sheets); red stays red ({bad[:4]})')
-    # the three drifted gaps (DRIFTED): each still measures as listed, until the screen round fixes it
+    # the drifted gaps (DRIFTED): each still measures as listed, until the screen round fixes it
     pg = t.page(b)
-    pg.evaluate("openSheet('erase')"); pg.wait_for_timeout(30)
-    gap = pg.evaluate("(()=>{const s=SCR.top(),a=s.querySelector('[data-a=exportBackup]'),c=s.querySelector('[data-a=eraseYes]');return c.getBoundingClientRect().top-a.getBoundingClientRect().bottom})()")
-    ok(gap < 10, f"DRIFTED › erase still drifted ({gap:.0f} pt): if it's now fixed, take it off DRIFTED in tests/test_values.py")
     pg.evaluate(CLEAR); pg.evaluate("go('search')")
     gap = pg.evaluate("(()=>{const c=document.querySelector('#app .chips'),n=document.getElementById('notesDoor');return n.getBoundingClientRect().top-c.getBoundingClientRect().bottom})()")
     ok(gap < 24, f"DRIFTED › notes still drifted ({gap:.0f} pt): if it's now fixed, take it off DRIFTED")
@@ -912,7 +908,7 @@ def rhythm(b, t):
         pg.evaluate(CLEAR); pg.evaluate(SHEETS[k]); pg.wait_for_timeout(30)
         gaps.append(pg.evaluate(TITLE_GAP))
     ok(max(gaps) - min(gaps) > 4, f"DRIFTED › sheet-titles still drifted ({gaps}): if they're now one gap, take it off DRIFTED")
-    ok(set(DRIFTED) == {'erase', 'notes', 'sheet-titles'}, f'DRIFTED lists the three, and only shrinks ({sorted(DRIFTED)})')
+    ok(set(DRIFTED) == {'notes', 'sheet-titles'}, f'DRIFTED lists the two, and only shrinks ({sorted(DRIFTED)})')
     pg.context.close()
 
 

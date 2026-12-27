@@ -6,7 +6,7 @@ A note points at a part as `SK-001 › log-card`; a shared or by-action part is 
 
 **How to read the values.** Kit part: the gallery number in `tools/parts-kit/README.md` › Parts. Press: how it presses ([Presses](#presses)). Corner: a named corner (`--r-card` …), `capsule`, `circle` or `none`. Motion: the springs and named timings its own transitions use (`gentle`, `--ease-out`, `--dur-fade` …), `none` when it doesn't move at rest; a press's own motion is in Presses. Decision: the IDs in `js/parts.settings.js` ([Decisions](#decisions)). Spacing (Q39): the part's own padding, margin and gap, each side by its name (`--sp-inset` …) or in pixels, written as CSS writes them (one to four sides); none when all are 0. Type: its text size by name (`--t-body` …). MAINTAINING › Spacing and type names. A part that shows in more than one place lists each value it has (`a · b`). A dash: the sample data doesn't reach it ([Not reached](#not-reached)). Statuses: In use · Phasing out · Retired.
 
-**28 shared parts, 90 names by action, 33 parts named on their screens. 111 of 151 in use read from the app.**
+**28 shared parts, 89 names by action, 35 parts named on their screens. 112 of 152 in use read from the app.**
 
 ## Shared
 
@@ -14,20 +14,20 @@ Named wherever they show: the tab bar, Back, Close, the standard roles, fields a
 
 | Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `tools-tab` | `#dock [data-a="tab"][data-v="home"], #barT [data-a="tab"][data-v="home"], #side [data-a="tab"][data-v="home"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
-| `till-tab` | `[data-a="tab"][data-v="till"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
-| `search-tab` | `[data-a="tab"][data-v="search"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
-| `spending-tab` | `[data-a="tab"][data-v="spending"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
-| `convert-tab` | `#dock [data-a="tab"][data-v="convert"], #barT [data-a="tab"][data-v="convert"], #side [data-a="tab"][data-v="convert"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01 | In use |
+| `tools-tab` | `#dock [data-a="tab"][data-v="home"], #barT [data-a="tab"][data-v="home"], #side [data-a="tab"][data-v="home"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01, S11 | In use |
+| `till-tab` | `[data-a="tab"][data-v="till"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01, S11 | In use |
+| `search-tab` | `[data-a="tab"][data-v="search"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01, S11 | In use |
+| `spending-tab` | `[data-a="tab"][data-v="spending"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01, S11 | In use |
+| `convert-tab` | `#dock [data-a="tab"][data-v="convert"], #barT [data-a="tab"][data-v="convert"], #side [data-a="tab"][data-v="convert"]` | 4 Tab bar | none | capsule | none | gap 3px | `--t-cap2` |  | D01, S11 | In use |
 | `settings-tab` | `#side [data-a="tab"][data-v="settings"]` | 35 List row | Row, highlights | 10px | `--ease-out` | padding 0 `--sp-side`; gap `--sp-side` | `--t-sub` |  | D06, S09 | In use |
 | `settings-button` | `#barR [data-a="tab"][data-v="settings"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  | D19 | In use |
 | `back-button` | `#barL [data-a="tab"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  | D19 | In use |
 | `close-button` | `.circ[data-a="close"], [data-a="tipX"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  |  | In use |
-| `cancel-button` | `.ghost[data-a="close"], [data-a="obsCancel"], .pk-alert [data-a="no"]` | 1 Glass, 48 Alert | Text, fades · none | capsule · none | `--ease-out` · none | margin 6px 0 0 · none | 17px · `--t-body` |  | D08, S06 | In use |
+| `cancel-button` | `.ghost[data-a="close"], [data-a="obsCancel"], .pk-alert [data-a="no"]` | 1 Glass, 48 Alert | none | capsule | none | none | 17px |  | D08 | In use |
 | `dim-layer` | `.scrim[data-a="close"], .pk-dim` | 41 Sheet | — | — | — | — | — |  |  | In use |
 | `grabber` | `.grab, .pk-grabber` | 41 Sheet | none | capsule | none | margin 0 0 0 -18px | `--t-body` |  | D14, D15, D17 | In use |
 | `save-button` | `button[type="submit"], #homeSave` | 14 Solid press | Solid, shrinks | capsule | `release` | margin 16px 0 0 | `--t-body` |  | S08 | In use |
-| `confirm-button` | `.cta.red[data-a$="Yes"], .pk-alert [data-a="yes"]` | 1 Glass, 14 Solid press, 48 Alert | Solid, shrinks · none | capsule | `release` · none | none | 17px · `--t-body` |  | D08 | In use |
+| `confirm-button` | `.cta.red[data-a$="Yes"], .pk-alert [data-a="yes"]` | 1 Glass, 48 Alert | none | capsule | none | none | 17px |  | D08 | In use |
 | `item-field` | `[data-f="item"], #smartItem` |  | none | 10px · 12px | none | padding 12px 14px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
 | `amount-field` | `[data-f="price"], #smartPrice` |  | none | 12px | none | padding 12px 14px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
 | `category-picker` | `[data-f="category"], [data-smart-cat]` |  | none | 12px | none | padding 12px 34px 12px 14px | `--t-body` | Suki's own form field, not kit part 27 |  | In use |
@@ -78,7 +78,6 @@ Wherever the action shows, its button gets this name. A screen's own parts and t
 | `edit-button` | `[data-a="editPurchase"]` | 12 Glass button | Glass, grows | circle | `release` | none | `--t-body` |  |  | In use |
 | `erase-row` | `[data-a="erase"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
 | `export-backup-row` | `[data-a="exportBackup"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |
-| `export-backup-button` | `[data-a="exportBackup"][data-v="push"]` | 12 Glass button | Glass, grows | capsule | `release` | padding 0 16px; margin 12px 0 0; gap 7px | `--t-sub` |  |  | In use |
 | `forget-button` | `[data-a="forgetWord"]` |  | — | — | — | — | — |  |  | In use |
 | `rate-card` | `[data-a="goConvert"]` | 35 List row | Row, highlights | 20px | none | padding 12px 14px 12px 18px; margin `--sp-stack` 0 0; gap 12px | `--t-body` |  | D06 | In use |
 | `tool-tile` | `[data-a="openTool"]` |  | — | — | — | — | — |  |  | In use |
@@ -146,10 +145,10 @@ How each kind of part presses. A kit press is a class in the markup (Q28); the r
 
 | Kind | Kit part | Press | Parts | Decision | Status |
 |---|---|---|---|---|---|
-| Glass button | 12 · `.pk-press` | Grows 17 pt on its longest side and lights up, on the kit's `press` and `release` springs (Q28) | 13 |  | In use |
-| Solid capsule | 14 · `.pk-press-solid` | Shrinks to `--press` (0.93) over `--dur-quick`, back on `release` (Q28) | 6 |  | In use |
+| Glass button | 12 · `.pk-press` | Grows 17 pt on its longest side and lights up, on the kit's `press` and `release` springs (Q28) | 12 |  | In use |
+| Solid capsule | 14 · `.pk-press-solid` | Shrinks to `--press` (0.93) over `--dur-quick`, back on `release` (Q28) | 5 |  | In use |
 | Row and card door | 35 · the kit's `--pk-row-press` | Highlights at once, fades out over `--dur-fade`; no shrink | 33 | D06 | In use |
-| Text button and word link | Suki's own | Fades to `--press-fade` (0.35) at once, back over `--dur-fade` | 11 | S06 | In use |
+| Text button and word link | Suki's own | Fades to `--press-fade` (0.35) at once, back over `--dur-fade` | 10 | S06 | In use |
 | The Till's notes | Suki's own | Shrinks to `--press`, back over 0.5 s on `--ease-pop`, with its own tilt (Q18) | 2 |  | In use |
 | Own highlight | Suki's own | Its own fill while pressed | 1 |  | In use |
 
@@ -161,7 +160,8 @@ Every decision in `js/parts.settings.js`, in its order. A row above names the on
 |---|---|---|
 | D18 | `motion` | the kit runs the motion: its springs, speed and Reduce Motion |
 | D18 | `springs` | Suki's own springs, one line each with its ID (none today) |
-| D01 | `tabBar` | the tab bar never folds (31 Oct 2026); its search circle isn't used |
+| D01 | `fold` | the tab bar never folds (31 Oct 2026) |
+| S11 | `bubble` | no Liquid Glass bubble (the kit's default since 1.4.0): its highlight stays as it was (Q40) |
 | D04 | `segmented` | the gallery's knob: 350 ms spring, swells to glass, draggable (from Q28) |
 | D06 | `row` | rows and card doors highlight while pressed, no shrink (from Q28) |
 | D08 | `confirm` | a yes or no question is an alert with Cancel and a red action; a delete then shows Undo |
@@ -173,12 +173,13 @@ Every decision in `js/parts.settings.js`, in its order. A row above names the on
 | D20 | `reducedFade` | Reduce Motion fades are the kit's 100 ms (--dur-reduced): nothing in Suki changes it |
 | D21 | `pageBehind` | the page behind a sheet shrinks on the sheet spring and comes back on its leave |
 | D22 | `push` | a pushed page moves the one underneath 33% and dims it 10% (Q24, history.js) |
-| D23 | `erase` | waits for kit 1.3.0's three-button alert; on 1.2.0 Erase all data stays a sheet (S03) |
+| D23 | `erase` | Erase all data is the kit's three-button alert, on every device (Q40; S03, the sheet, is retired) |
 | S01 | `formSheet` | iPad and Mac sheets stay Suki's own, centred, with --r-form 28 corners |
 | S02 | `land` | Suki's settle is called land, so --ease-settle means only the kit's spring |
 | S04 | `stickyToast` | "Couldn't save" warnings stay Suki's own sticky toast, with OK |
 | S05 | `details` | details open as sheets on iPhone and panes on iPad and Mac (Q24) |
 | S06 | `pressFade` | text buttons, Cancel and word links fade to 35% while pressed (--press-fade, Q29) |
+| S07 | `contrast` | the default blue and red stay Apple's own, under 4.5:1 as text; Increase Contrast brings the darker ones (Q40) |
 | S09 | `sidebar` | the sidebar (Mac, iPad on its side) is flat and full height with one line at its edge, no glass (Q50) |
 | S10 | `toolWidgets` | on iPad and Mac each tool's card is filled with its colour, like a widget; iPhone keeps its tiles (Q50) |
 | S08 | `mainButton` | a page's main button is ink (black, white in dark), a sheet's is blue; a red one stays red (Q39) |
@@ -255,6 +256,13 @@ Values Suki dropped. None may come back on a part: `test_screens.py` › `refere
 | Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `prices-row` | `[data-a="openItem"]` | 35 List row | Row, highlights | none | `--ease-out` | padding 8px `--sp-inset`; gap 12px | `--t-body` |  | D06 | In use |  |
+
+### SK-013 · Erase all data?
+
+| Name | Found by | Kit part | Press | Corner | Motion | Spacing | Type | Reason | Decision | Status | Was |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `export-backup-button` | `.pk-alert [data-a="0"]` | 1 Glass, 48 Alert | none | capsule | none | none | 17px |  | D08, D23 | In use |  |
+| `confirm-button` | `.pk-alert [data-a="1"]` | 1 Glass, 48 Alert | none | capsule | none | none | 17px |  | D08, D23 | In use |  |
 
 ### SK-016 · Toast
 

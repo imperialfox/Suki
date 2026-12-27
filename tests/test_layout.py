@@ -32,7 +32,7 @@ def run(b, t):
                 pg.wait_for_timeout(120)
                 if not pg.evaluate(FITS): bad.append(screen + ' scrolls sideways')
                 if pg.evaluate("!!U.sheet"):
-                    if not pg.evaluate(INSIDE, '.sheet'): bad.append(screen + ' sheet off screen')
+                    if not pg.evaluate(INSIDE, '#layer .pk-alert, .sheet'): bad.append(screen + ' sheet off screen')
                 else:
                     m = pg.evaluate(TABS_IN)
                     if m: bad.append(screen + ' ' + m)

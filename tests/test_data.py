@@ -60,12 +60,12 @@ def run(b, t):
 
     # ── erase ─────────────────────────────────────────────────────
     pg.click('#barR [data-v=settings]'); pg.click('[data-a=erase]'); pg.wait_for_timeout(100)
-    ok('4 purchases' in pg.inner_text('.sheet') and pg.locator('.sheet [data-a=exportBackup]').count() == 1, 'Erase says what goes and offers a backup first')
-    pg.click('.sheet [data-a=exportBackup]'); pg.wait_for_timeout(400)
+    ok('4 purchases' in pg.inner_text('#layer .pk-alert') and pg.locator('#layer .pk-alert [data-name=export-backup-button]').count() == 1, 'Erase says what goes and offers a backup first')
+    pg.click('#layer .pk-alert [data-name=export-backup-button]'); pg.wait_for_timeout(400)
     ok(pg.evaluate("U.sheet") == 'backup', 'Export a backup first opens the backup')
     pg.click('.sheet [data-a=close]'); pg.wait_for_timeout(100)
-    ok(pg.evaluate("U.sheet") == 'erase', 'closing it goes back to Erase')
-    pg.click('.sheet [data-a=eraseYes]'); pg.wait_for_timeout(200)
+    ok(pg.evaluate("[U.sheet,U.tab]") == [None, 'settings'], 'closing it goes back to Settings (D23)')
+    pg.click('[data-a=erase]'); pg.wait_for_timeout(100); pg.click('#layer .pk-alert [data-name=confirm-button]'); pg.wait_for_timeout(200)
     ok(pg.evaluate(READ, 'purchases') == [] and pg.evaluate(READ, 'observations') == [] and pg.evaluate(READ, 'rate') is None, 'Erase empties everything')
 
     # ── restore ───────────────────────────────────────────────────
@@ -115,7 +115,7 @@ def run(b, t):
     pg.click('[data-a=putBack]'); pg.wait_for_timeout(150); pg.click('#layer .pk-alert [data-a=yes]'); pg.wait_for_timeout(300)
     ok(len(pg.evaluate(READ, 'purchases')) == 1, 'and it swaps back and forth')
     pg.evaluate("go('settings')"); pg.click('[data-a=putBack]'); pg.wait_for_timeout(150); pg.click('#layer .pk-alert [data-a=yes]'); pg.wait_for_timeout(300)
-    pg.evaluate("go('settings')"); pg.click('[data-a=erase]'); pg.wait_for_timeout(150); pg.click('.sheet [data-a=eraseYes]'); pg.wait_for_timeout(300)
+    pg.evaluate("go('settings')"); pg.click('[data-a=erase]'); pg.wait_for_timeout(150); pg.click('#layer .pk-alert [data-name=confirm-button]'); pg.wait_for_timeout(300)
     ok(pg.evaluate(READ, 'purchases') == [] and pg.locator('.toast button').inner_text() == 'Undo', 'Erase offers Undo too')
     pg.click('.toast button'); pg.wait_for_timeout(300)
     ok(len(pg.evaluate(READ, 'purchases')) == 4, 'and Undo after Erase brings everything back')

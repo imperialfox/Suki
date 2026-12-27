@@ -79,7 +79,6 @@ const REGISTER = {
     { name: 'edit-button', sel: '[data-a="editPurchase"]' },
     { name: 'erase-row', sel: '[data-a="erase"]' },
     { name: 'export-backup-row', sel: '[data-a="exportBackup"]' },
-    { name: 'export-backup-button', sel: '[data-a="exportBackup"][data-v="push"]' },
     { name: 'forget-button', sel: '[data-a="forgetWord"]' },
     { name: 'rate-card', sel: '[data-a="goConvert"]' },
     { name: 'tool-tile', sel: '[data-a="openTool"]' },
@@ -228,8 +227,12 @@ const REGISTER = {
       docs: 'MAINTAINING.md#door-rules-q24-228', status: 'Live', parts: [],
     },
     {
-      id: 'SK-013', name: 'Erase all data?', area: 'Settings', kind: 'Sheet', key: 'sheet:erase', aliases: ['erase'],
-      docs: 'MAINTAINING.md#keeping-data-safe-q05', status: 'Live', parts: [],
+      id: 'SK-013', name: 'Erase all data?', area: 'Settings', kind: 'Alert', key: 'sheet:erase', aliases: ['erase'],
+      docs: 'MAINTAINING.md#keeping-data-safe-q05', status: 'Live',
+      parts: [
+        { name: 'export-backup-button', sel: '.pk-alert [data-a="0"]' },
+        { name: 'confirm-button', sel: '.pk-alert [data-a="1"]' },
+      ],
     },
     {
       id: 'SK-014', name: 'Export a backup', area: 'Settings', kind: 'Sheet', key: 'sheet:backup', aliases: ['backup'],

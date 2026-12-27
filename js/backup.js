@@ -62,8 +62,8 @@ function backupJSON(now) {
   );
 }
 // two steps, so the share sheet opens straight from a tap (iOS needs that): Preparing, then Save backup
-function exportBackup(push) {
-  openSheet('backup', {}, push);
+function exportBackup() {
+  openSheet('backup');
   const sd = U.sd;
   setTimeout(function prepare() {
     if (U.sheet !== 'backup' || U.sd !== sd) return;
@@ -136,7 +136,7 @@ function safetyFailed() {
 
 /* ===== Erase everything ===== */
 async function eraseYes() {
-  if (!(await keepSafetyCopy('erase'))) return toast('Couldn’t keep a safety copy of what’s here, so nothing has changed.', null, true);
+  if (!(await keepSafetyCopy('erase'))) return safetyFailed();
   D = { purchases: [], observations: [], rate: null, learned: [] };
   F.home = {};
   F.smart = { text: '', over: {} };

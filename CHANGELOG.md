@@ -1,5 +1,25 @@
 # Changelog
 
+## 2.51 · 27 Dec 2026
+*Zoom, stronger contrast and VoiceOver (Q40)*
+
+**Easier to see**
+- You can pinch to zoom in on any page. While you're zoomed in, one finger moves around the page, so swiping back and pulling to refresh wait. The cash box and drawer in Quick Till don't zoom, as two fingers move the notes there.
+- With **Increase Contrast** on (iPhone Settings › Accessibility › Display & Text Size), blue, red and grey text is easier to read, glass is more solid and the change shows plain coins with their numbers. With it off, the colours haven't changed.
+
+**VoiceOver and keyboards**
+- When a sheet or alert opens, VoiceOver and the Tab key stay inside it. When it closes, you're back on the button that opened it.
+
+**Settings**
+- **Erase all data** is now an alert with three buttons: Export a backup first, Erase everything and Cancel.
+
+**Put right**
+- If Suki can't keep a safety copy before erasing, the alert now closes and the warning shows.
+
+Behind the scenes, Suki is on version 1.6.0 of its parts kit.
+
+Screens: SK-013
+
 ## 2.50.2 · 27 Dec 2026
 *Tool names fit beside the sidebar too (Q50)*
 

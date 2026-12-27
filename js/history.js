@@ -788,8 +788,9 @@ function sbClear() {
   document.body.classList.remove('swiping');
 }
 document.addEventListener('pointerdown', (e) => {
+  if (SB && SB.on) sbEnd({ pointerId: SB.id }, true); // a second finger mid-swipe (a pinch, Q40): the page goes back
   SB = null;
-  if (U.tab !== 'history' || U.sheet || split() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  if (U.tab !== 'history' || U.sheet || zoomed() || split() || (e.pointerType === 'mouse' && e.button !== 0)) return;
   // the range control and anything else that owns its gesture gets the finger first (the kit's rule, Q28)
   if (!e.target.closest || !e.target.closest('main') || e.target.closest('#hchart, input, textarea, .pk-seg, [data-own-gesture]')) return;
   SB = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, vx: 0, lx: e.clientX, lt: performance.now(), dx: 0 };

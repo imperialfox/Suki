@@ -140,7 +140,7 @@ def run(b, t):
     stamped = [p for p in data['purchases'] if p.get('saidAt')]
     ok(len(stamped) == 7, f'a backup holds every stamp ({len(stamped)})')
     pg.click('[data-a=erase]'); pg.wait_for_timeout(80)
-    pg.click('.sheet [data-a=eraseYes]'); pg.wait_for_timeout(150)
+    pg.click('#layer .pk-alert [data-name=confirm-button]'); pg.wait_for_timeout(150)
     tmp = tempfile.mkdtemp(); f = os.path.join(tmp, 'b.json'); json.dump(data, open(f, 'w'))
     pg.set_input_files('#importIn', f); pg.wait_for_timeout(300)
     pg.click('#layer .pk-alert [data-a=yes]'); pg.wait_for_timeout(200)

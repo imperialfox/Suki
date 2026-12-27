@@ -18,7 +18,7 @@ const PTR = { y: null, x: 0, on: false, d: 0, busy: false, lock: null },
     sp.appendChild(e);
   }
 })();
-const ptrOK = () => !U.sheet && (U.tab === 'home' || U.tab === 'spending') && window.scrollY <= 0 && !PTR.busy;
+const ptrOK = () => !U.sheet && !zoomed() && (U.tab === 'home' || U.tab === 'spending') && window.scrollY <= 0 && !PTR.busy;
 function ptrPaint(d, armed) {
   $('app').style.transform = d ? 'translateY(' + d + 'px)' : '';
   const sp = $('spin');
@@ -32,6 +32,11 @@ document.addEventListener(
   'touchstart',
   (e) => {
     PTR.y = null;
+    // a second finger mid-pull (a pinch, Q40) lets the page go back up
+    if (PTR.on) {
+      PTR.on = false;
+      ptrPaint(0);
+    }
     if (e.touches.length !== 1 || !ptrOK() || e.target.closest('[data-own-gesture],input,textarea,select,.pk-seg,.pk-switch')) return;
     for (let n = e.target; n && n !== document.body; n = n.parentElement) if (n.scrollTop > 0) return;
     PTR.y = e.touches[0].clientY;
@@ -183,7 +188,7 @@ let OT = null;
 document.addEventListener(
   'touchstart',
   (e) => {
-    OT = overlayOpen() && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    OT = overlayOpen() && e.touches.length === 1 && !zoomed() ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
   },
   { passive: true }
 );
@@ -216,8 +221,12 @@ document.addEventListener(
   'touchstart',
   (e) => {
     const h = e.target.closest('.scrim .shead');
-    SD = null;
-    if (!h || e.touches.length !== 1 || e.target.closest('button') || h.closest('.sheet.locked')) return;
+    if (SD) {
+      SD.dy = 0; // a second finger (a pinch, Q40): the sheet goes back
+      SD.sh.style.transform = '';
+      sheetDragEnd();
+    }
+    if (!h || zoomed() || e.touches.length !== 1 || e.target.closest('button') || h.closest('.sheet.locked')) return;
     SD = { sh: h.closest('.sheet'), y: e.touches[0].clientY, dy: 0 };
   },
   { passive: true }

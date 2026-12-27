@@ -4,7 +4,7 @@
 
 :root {
   /* ===== The value set (Q26): every corner, press, curve, duration and shadow has a name =====
-     The parts kit's names and numbers (kit 1.2.0's defaults block), plus Suki's own below them. Use a name, never a raw
+     The parts kit's names and numbers (kit 1.6.0's defaults block), plus Suki's own below them. Use a name, never a raw
      value: tests/test_values.py stops new ones (MAINTAINING.md › Value set says how to add a name on purpose).
      Durations here are fixed; where they're used they're multiplied by the motion speed: calc(var(--dur-fade) *
      var(--pk-speed)), so Slow motion slows them and motion off stops them. The springs (--ease-gentle, --dur-gentle,
@@ -109,6 +109,7 @@
   --accent: #007aff;
   --on-accent: #ffffff;
   --danger: #ff3b30;
+  --on-danger: #ffffff;
   --good: #34c759;
   --glass: rgba(255, 255, 255, 0.44);
   --glass-strong: rgba(250, 250, 252, 0.86);
@@ -278,6 +279,45 @@
   }
 }
 
+/* ===== Increase Contrast (Q40, S07) =====
+   Apple's own accessible blue and red, and what sits on them, only when the iPhone, iPad or Mac asks (Settings ›
+   Accessibility › Display & Text Size › Increase Contrast). Every line of text is then at least 4.5:1
+   (tests/test_access.py measures it). The colours above stay Apple's defaults. */
+@media (prefers-contrast: more) {
+  :root {
+    --accent: #0040dd;
+    --danger: #d70015;
+    --fg2: #545459;
+    --fg3: #6a6a70;
+    --tint: var(--accent);
+    --hl: rgba(0, 64, 221, 0.12);
+    --sys-blue: #0040dd;
+    --sys-red: #d70015;
+    --tint-3: #001f78;
+    --glass: rgba(255, 255, 255, 0.94); /* the bars nearly solid, as iOS draws them */
+    --glass-strong: rgba(250, 250, 252, 0.97);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --accent: #409cff;
+    --danger: #ff6961;
+    --on-accent: #000000; /* white on this blue is only 2.8:1 */
+    --on-danger: #000000;
+    --fg2: #b4b4bb;
+    --fg3: #98989f;
+    --hl: rgba(64, 156, 255, 0.14);
+    --sys-blue: #409cff;
+    --sys-red: #ff6961;
+    --tint-1-ink: var(--fg);
+    --tint-3: #a6d3ff;
+    --glass: rgba(28, 28, 30, 0.97);
+    --spec: rgba(255, 255, 255, 0.05);
+    --pk-rest: rgba(255, 255, 255, 0.07); /* the picked tab's highlight, so its blue reads on it */
+    --glass-strong: rgba(36, 36, 40, 0.97);
+  }
+}
+
 /* ===== Base ===== */
 * {
   box-sizing: border-box;
@@ -400,7 +440,7 @@ body.sheet-open .wrap {
 }
 .glass.tinted {
   background: var(--tint);
-  color: var(--white);
+  color: var(--on-accent);
 }
 /* Q28 (part 12) a glass button grows 17 pt and lights up while pressed (the kit's .pk-press, on its press and release
    springs). The light is the kit's ::after, so on these buttons the soft highlight above moves into the background
@@ -1665,7 +1705,7 @@ html.motion-reduced .locbtn.busy svg.i {
 }
 .cta.red {
   background: var(--danger);
-  color: var(--white);
+  color: var(--on-danger);
 }
 .cta:disabled {
   opacity: 0.35;
@@ -1971,7 +2011,7 @@ a.row:hover:active {
   top: 0;
   bottom: 0;
   width: 88px;
-  color: var(--white);
+  color: var(--on-danger);
   background: var(--danger);
   font-weight: 600;
   font-size: var(--t-sub);
@@ -2618,6 +2658,15 @@ body.land #app .cashbox {
 .till-art .pile .cn + .cn {
   margin-left: -3px;
 }
+/* Increase Contrast (Q40): a worn coin's own number is grey on grey, so the change row goes back to the plain coins with
+   the number written on them (8.3:1) */
+@media (prefers-contrast: more) {
+  .till-art .cashrow .cn {
+    background: radial-gradient(ellipse at 34% 28%, var(--coin-hi) 0, var(--coin) 50%, var(--coin) 100%);
+    box-shadow: inset 0 0 0 1px var(--coin-ink);
+    color: var(--coin-ink);
+  }
+}
 /* a note or the ₱20 on its way into the cash box: drawn over everything, never in the way of a tap */
 .nfly {
   position: fixed;
@@ -3124,7 +3173,7 @@ main {
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
   border-radius: 34px 34px 0 0;
-  touch-action: none;
+  touch-action: pinch-zoom;
 }
 /* Q27 Suki's head inside the kit's sheet: it takes the kit's head's place at the kit's 60 pt, so the kit measures it
    right; the kit's grabber is the one shown (none on a locked sheet) */
@@ -3149,6 +3198,15 @@ main {
    on its side the welcome card's Continue is further down */
 .sk-sheet.locked > .pk-sheet-body {
   touch-action: pan-y;
+}
+/* two fingers zoom a sheet too (Q40); one still scrolls or drags it, the kit's way */
+.sk-sheet,
+.sk-sheet > .pk-sheet-body.pk-at-top {
+  touch-action: pinch-zoom;
+}
+.sk-sheet > .pk-sheet-body,
+.sk-sheet.locked > .pk-sheet-body.pk-at-top {
+  touch-action: pan-y pinch-zoom;
 }
 .sk-sheet.sk-nohead > .pk-sheet-head {
   min-height: 22px;
@@ -3527,6 +3585,27 @@ body.reg .note {
   .widget.deep {
     --hi: color-mix(in srgb, var(--w) 84%, #000);
     --lo: color-mix(in srgb, var(--w) 68%, #000);
+  }
+}
+/* Increase Contrast (Q40): every widget deep enough for white at 4.5 to 1 */
+@media (prefers-contrast: more) {
+  .widget {
+    --hi: color-mix(in srgb, var(--w) 78%, #000);
+    --lo: color-mix(in srgb, var(--w) 68%, #000);
+  }
+  .widget.deep {
+    --hi: color-mix(in srgb, var(--w) 62%, #000);
+    --lo: color-mix(in srgb, var(--w) 52%, #000);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  .widget {
+    --hi: color-mix(in srgb, var(--w) 70%, #000);
+    --lo: color-mix(in srgb, var(--w) 60%, #000);
+  }
+  .widget.deep {
+    --hi: color-mix(in srgb, var(--w) 58%, #000);
+    --lo: color-mix(in srgb, var(--w) 48%, #000);
   }
 }
 /* cards side by side share their height */
@@ -4338,7 +4417,7 @@ html.motion-reduced #tip {
   grid-template-rows: 132px auto;
   column-gap: 8px;
   margin-top: 12px;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -4698,7 +4777,7 @@ html.motion-reduced #ptr.go .spin {
 }
 /* the page follows the finger sideways for swipe back, and scrolls up and down as usual */
 main.tab-history {
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -4796,7 +4875,7 @@ main.tab-history {
 .hchart {
   position: relative;
   margin: 0 -4px;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -5047,4 +5126,15 @@ body.swiping > .wrap {
   background: var(--glass-strong);
   border-radius: 999px;
   padding: 3px 7px;
+}
+
+/* the kit's red alert button writes in white; under Increase Contrast in dark mode it's black, as .cta.red (Q40) */
+.pk-alert-btn.pk-red {
+  color: var(--on-danger);
+}
+
+/* ===== Zoomed in (Q40) =====
+   One finger moves around the page in every direction (events.js, zoomed()). */
+html.zoomed :is(main.tab-history, .chart, .hchart, .shead, .sk-sheet, .sk-sheet > .pk-sheet-body) {
+  touch-action: manipulation !important;
 }

@@ -7,9 +7,9 @@ import harness as H
 MARK = "document.querySelector('#app').firstElementChild._kept=1"
 KEPT = "document.querySelector('#app').firstElementChild._kept===1"
 # the page as it is, and as a full redraw would make it: they must be the same, part names and all (the kit marks a
-# switch's drawing aria-checked a moment after it's drawn; it's hidden from VoiceOver, so that's left out, like the
+# switch's drawing aria-checked a moment after it's drawn; it's hidden from VoiceOver, so that's left out, like its mark on a button that has just got the cursor back (Q40) and the
 # till drawer's canvases, which are drawn a moment after the page)
-SAME = """(()=>{const h=()=>['app','bar','dock','side'].map(k=>document.getElementById(k).innerHTML.replace(/ class=""| aria-checked="[a-z]+"|<canvas[^>]*><\/canvas>/g,'')).join('\\n');
+SAME = """(()=>{const h=()=>['app','bar','dock','side'].map(k=>document.getElementById(k).innerHTML.replace(/ class=""| aria-checked="[a-z]+"| data-pk-quiet=""|<canvas[^>]*><\/canvas>/g,'')).join('\\n');
  const a=h();rerender();const b=h();if(a===b)return '';let i=0;while(a[i]===b[i])i++;return a.slice(Math.max(0,i-60),i+60)+' ⇒ '+b.slice(Math.max(0,i-60),i+60)})()"""
 ROW = "document.querySelector('#app .row[data-a=openPurchase]').click()"
 

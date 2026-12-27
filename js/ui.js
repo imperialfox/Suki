@@ -568,13 +568,47 @@ document.addEventListener('scroll', (e) => e.target.classList && e.target.classL
 let shownSheet = null,
   shownDepth = 0, // how many sheets deep the one on screen is (0 = none), so a close can be told from an open
   backTop = 0; // where the sheet underneath was scrolled to, for going back to it
+/* What opened each sheet or alert (Q40): closing it gives the keyboard's and VoiceOver's place back there (the kit's
+   Parts.focus). openSheet() notes it as U.from, before drawSheet() lets go of the page's cursor, and U.stack keeps the
+   ones underneath. It's a function, so it finds the button again by its action after a redraw. The button being tapped
+   comes first (Safari doesn't focus a tapped one), then what has the cursor. */
+let openerNext = null; // the opener to use instead, once: a sheet opened from an alert's button, which goes with it
+const onShow = (e) => !!e && e !== document.body && e.isConnected && e.getClientRects().length > 0;
+function openerNow() {
+  const next = openerNext,
+    ev = window.event;
+  openerNext = null;
+  if (next) return next;
+  const hit = ev && ev.type === 'click' && ev.target.closest ? ev.target.closest('button, a[href], [data-a]:not(.scrim)') : null;
+  return finder([hit, document.activeElement, Parts.focus.tapped].find(onShow));
+}
+// a function that finds el, or the one drawn in its place, in the same part of the app
+function finder(el) {
+  if (!el) return null;
+  const root = el.closest('#app, #bar, #dock, #side, #layer'),
+    has = ['a', 'k', 'v', 'f'].filter((k) => el.dataset[k] !== undefined),
+    sel = el.id ? '#' + CSS.escape(el.id) : has.map((k) => '[data-' + k + '="' + CSS.escape(el.dataset[k]) + '"]').join('');
+  return () => (onShow(el) ? el : (root && sel && [...$(root.id).querySelectorAll(sel)].find((x) => onShow(x) && !x.closest('[inert]'))) || null);
+}
+// draw a sheet's content afresh, and leave the keyboard on the button or switch it was on (not a text box: the keyboard
+// on the screen would come back up)
+function keepPlace(root, draw) {
+  const a = document.activeElement,
+    was = a && a !== root && root.contains(a) && !a.matches('textarea, input:not([type=checkbox])') ? finder(a) : null,
+    ring = was && a.matches(':focus-visible');
+  draw();
+  const now = was && was();
+  if (now && now !== document.activeElement && root.contains(now)) now.focus({ preventScroll: true, focusVisible: ring });
+}
 function openSheet(name, sd, push) {
+  const from = openerNow();
   if (push && U.sheet) {
     const s = document.querySelector('#own .scrim .sheet');
-    U.stack.push({ sheet: U.sheet, sd: U.sd, top: s ? s.scrollTop : 0 });
+    U.stack.push({ sheet: U.sheet, sd: U.sd, from: U.from, top: s ? s.scrollTop : 0 });
   } else if (!push) U.stack = [];
   U.sheet = name;
   U.sd = sd || {};
+  U.from = from;
   drawSheet();
 }
 // page: what closed it also changed something the page shows (a save, a delete), so the page is redrawn too (Q45)
@@ -583,6 +617,7 @@ function closeSheet(page) {
   if (prev) {
     U.sheet = prev.sheet;
     U.sd = prev.sd;
+    U.from = prev.from;
     backTop = prev.top || 0;
   } else {
     U.sheet = null;
@@ -655,7 +690,7 @@ function sheetHTML() {
           'Erase everything',
           'eraseYes',
           '',
-          '<button class="btn glass pk-press wide" data-a="exportBackup" data-v="push">' + ICON.upload + 'Export a backup first</button>'
+          '<button class="also" data-a="exportBackup">Export a backup first</button>'
         )
       );
     case 'rescue':
@@ -785,8 +820,8 @@ function sheetHTML() {
 /* ===== Which sheets are on screen (Q27) =====
    U.stack and U.sheet are the sheets open, bottom first. A yes or no question (ALERTS) is the kit's alert, over the
    sheet underneath it if there is one (D08). The sheets go to the parts kit's sheet on iPhone (HOST, below) and stay
-   Suki's own centred sheet on iPad and Mac (ownSheets(), S01). Erase all data stays a sheet on kit 1.2.0 (S03). */
-const ALERTS = { confirm: 1, putback: 1, restore: 1 };
+   Suki's own centred sheet on iPad and Mac (ownSheets(), S01). Erase all data is the alert with three buttons (D23). */
+const ALERTS = { confirm: 1, putback: 1, restore: 1, erase: 1 };
 const levelKey = (e) => e.sheet + ':' + (e.sd.id || e.sd.action || '') + ':' + (e.sd.k || '');
 // the markup for a sheet that isn't the top one (the sheet under an alert)
 function htmlAt(e) {
@@ -808,15 +843,16 @@ function renderSheet() {
     const prev = U.stack.pop();
     U.sheet = prev ? prev.sheet : null;
     U.sd = prev ? prev.sd : {};
+    U.from = prev ? prev.from : null;
     html = U.sheet ? sheetHTML() : null;
     if (!html) U.sheet = null;
     renderDock();
   }
-  const lv = U.stack.map((e) => ({ sheet: e.sheet, sd: e.sd })).concat(html ? [{ sheet: U.sheet, sd: U.sd }] : []),
+  const lv = U.stack.map((e) => ({ sheet: e.sheet, sd: e.sd, from: e.from })).concat(html ? [{ sheet: U.sheet, sd: U.sd, from: U.from }] : []),
     alertTop = !!(html && ALERTS[U.sheet]),
     sheets = alertTop ? lv.slice(0, -1) : lv,
     sheetHtml = !sheets.length ? null : alertTop ? htmlAt(sheets[sheets.length - 1]) : html;
-  HOST.alert(alertTop ? html : null, alertTop ? levelKey(lv[lv.length - 1]) : null);
+  HOST.alert(alertTop ? html : null, alertTop ? levelKey(lv[lv.length - 1]) : null, U.from);
   let fresh;
   if (MQ.reg.matches) {
     HOST.sheets([], null);
@@ -836,7 +872,17 @@ function renderSheet() {
 
 /* ===== iPad and Mac: Suki's own centred sheet (S01) =====
    It opens in the middle of the screen in #own, inside #layer. One opened from another goes back to the first when it
-   closes. Returns the sheet when it has just appeared (not redrawn in place), for focusing its first field. */
+   closes. Returns the sheet when it has just appeared (not redrawn in place), for focusing its first field.
+   It holds the keyboard and VoiceOver as the kit's sheets do (Q40). The next sheet is held before the last one lets go,
+   so the cursor never goes back to the page in between; one that closes lets go first, giving it to what opened it. */
+let ownLetGo = null;
+function ownHold(sh, from, closing) {
+  const was = ownLetGo;
+  ownLetGo = null;
+  if (was && closing) was();
+  if (sh) ownLetGo = Parts.focus.hold(sh, { opener: from });
+  if (was && !closing) was();
+}
 function ownSheets(list, html) {
   const layer = $('own'),
     e = list[list.length - 1];
@@ -851,16 +897,19 @@ function ownSheets(list, html) {
     // a different sheet over one already open (Edit from a purchase, Log from a calendar day…): it arrives over the
     // old one, which waits behind it under the same dim until it's covered (Q24)
     over = !!(html && was && shownSheet && key !== shownSheet && !closing);
+  // under an alert it stays as it is: drawn again, it would take the keyboard from the alert (closing that redraws it)
+  if (was && key && key === shownSheet && HOST.alertOpen()) return null;
   if (closing) sheetAway(was, depth > 0);
   if (key !== shownSheet) sheetUnderGo();
   shownDepth = depth;
   if (!html) {
     layer.innerHTML = '';
     shownSheet = null;
+    ownHold(null, null, true);
     return null;
   }
   if (over) sheetUnderKeep(was);
-  keepBars(layer, () => (layer.innerHTML = html));
+  keepPlace(layer, () => keepBars(layer, () => (layer.innerHTML = html)));
   const sh = layer.querySelector('.sheet');
   // the dim is already there, so the new one doesn't fade in from nothing; while the old sheet waits behind, the
   // old dim is the one showing, so it's never doubled
@@ -878,6 +927,8 @@ function ownSheets(list, html) {
     sh.scrollTop = key === shownSheet ? top : backTop;
   }
   shownSheet = key;
+  // turned from iPhone to iPad size with an alert up, it waits for the alert to close
+  ownHold(HOST.alertOpen() ? null : sh, e.from, closing);
   return same ? null : sh;
 }
 
@@ -1030,30 +1081,18 @@ const HOST = (() => {
       })
     );
   }
-  function open(sh, key, level, now) {
+  function open(sh, key, level, now, from) {
     const id = ++seq;
     const ctl = Parts.sheet({
       key: key.split(':')[0],
       name: sh.getAttribute('aria-label') || titleOf(sh) || 'Sheet',
       html: inner(sh),
+      opener: from,
       onClose: (why) => gone(id, why),
     });
     dress(ctl, sh);
     if (now) still(ctl);
-    else rise(ctl.el);
-    return { key, level, ctl, id };
-  }
-  // Kit 1.2.0 measures a sheet that fits its content by styling it in place first, so its rise from below the screen
-  // starts from where it ends and it simply appears (sheets with stops rise). Until a kit version fixes it, the host
-  // starts it again from below the screen, on the kit's own transition; this goes when the kit's fix is pinned.
-  function rise(el) {
-    if (!Parts.motion.on()) return;
-    const y = el.style.getPropertyValue('--pk-y');
-    el.style.transition = 'none';
-    el.style.setProperty('--pk-y', el.offsetHeight + 8 + 'px');
-    void el.offsetWidth;
-    el.style.transition = '';
-    el.style.setProperty('--pk-y', y);
+    return { key, level, ctl, id, from };
   }
   // take a sheet away at once (no movement), without telling Suki
   function drop(ctl) {
@@ -1088,14 +1127,22 @@ const HOST = (() => {
     const c = e.ctl,
       top = c.body.scrollTop,
       oldH = c.el.offsetHeight;
-    head(c, sh.cloneNode(true)); // the head moves into the kit's sheet; sh stays whole in case it opens again
-    keepBars(c.body, () => (c.body.innerHTML = inner(sh)));
+    keepPlace(c.el, () => {
+      head(c, sh.cloneNode(true)); // the head moves into the kit's sheet; sh stays whole in case it opens again
+      keepBars(c.body, () => (c.body.innerHTML = inner(sh)));
+    });
     c.body.scrollTop = top;
     // only the top sheet is opened again (it's the last thing in the kit's layer, so nothing is covered)
     if (i !== st.length - 1 || al || Math.abs(natural(c) - oldH) <= 2) return;
+    // the new one opens before the old one goes, so the keyboard's place stays in the sheet (Q40)
+    const a = document.activeElement,
+      at = a !== c.el && c.el.contains(a) ? finder(a) : null,
+      ring = at && a.matches(':focus-visible');
+    st[i] = open(sh, e.key, e.level, true, e.from);
     drop(c);
-    st[i] = open(sh, e.key, e.level, true);
     st[i].ctl.body.scrollTop = top;
+    const now = at && at();
+    if (now && st[i].ctl.el.contains(now)) now.focus({ preventScroll: true, focusVisible: ring });
   }
   // list: the sheets that should be on screen, bottom first; h: the top one's markup. Returns the top sheet's element
   // when it has just opened
@@ -1113,7 +1160,7 @@ const HOST = (() => {
         sh = t && t.level === L ? null : parse(h);
       if (t && t.level === L) refill(st.length - 1, h);
       else if (sh) {
-        st.push(open(sh, levelKey(list[L]), L, false));
+        st.push(open(sh, levelKey(list[L]), L, false, list[L].from));
         fresh = st[st.length - 1].ctl.el;
       }
     }
@@ -1132,8 +1179,8 @@ const HOST = (() => {
       document.querySelectorAll('#layer .pk-dim:not(.pk-on)').forEach((d) => d.remove());
     }
   }
-  // h: the alert's markup (a sheetWrap with confirmBody), or null for none; key: which one
-  function alert(h, key) {
+  // h: the alert's markup (a sheetWrap with confirmBody), or null for none; key: which one; from: finds what opened it
+  function alert(h, key, from) {
     if (!h) {
       if (al && !al.done) cancelAlert();
       al = null;
@@ -1144,19 +1191,27 @@ const HOST = (() => {
     const sh = parse(h),
       id = ++seq,
       act = sh.querySelector('.cta.red'),
+      also = sh.querySelector('.also'), // Erase all data's Export a backup first (D23): a third button, on top
       no = sh.querySelector('button.ghost[data-a=close]');
     al = { key, id, k: U.sheet, done: false };
     Parts.confirm({
       title: titleOf(sh),
       message: text(sh.querySelector('.note')),
       action: text(act),
+      actions: also ? [{ label: text(also), value: 'also' }, { label: text(act), red: true, value: true }] : undefined,
       cancel: no ? text(no) : 'Cancel',
       red: true,
       name: sh.getAttribute('aria-label') || titleOf(sh),
+      opener: from,
     }).then((yes) => {
       if (!al || al.id !== id || al.done) return;
       al.done = true;
-      if (yes && act) fire(act);
+      if (yes === 'also') {
+        // the alert goes, and what its button opens closes back to where the alert was opened from
+        closeSheet();
+        openerNext = from;
+        fire(also);
+      } else if (yes && act) fire(act);
       else if (U.sheet === al.k) closeSheet();
     });
   }
@@ -1168,7 +1223,8 @@ const HOST = (() => {
   document.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.target.closest && e.target.closest('.pk-sheet.locked') && !e.target.closest('button, a, input, textarea, select, label')) e.stopPropagation();
+      // zoomed in, one finger moves around the page, so it doesn't drag the sheet (Q40)
+      if (e.target.closest && e.target.closest(zoomed() ? '.pk-sheet' : '.pk-sheet.locked') && !e.target.closest('button, a, input, textarea, select, label')) e.stopPropagation();
     },
     true
   );

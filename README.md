@@ -1,8 +1,8 @@
 # Suki
 
-![Version 2.50.2](https://img.shields.io/badge/version-2.50.2-blue)
+![Version 2.51](https://img.shields.io/badge/version-2.51-blue)
 
-**Current version: 2.50.2 · 27 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
+**Current version: 2.51 · 27 Dec 2026.** See the [changelog](CHANGELOG.md) for what's new.
 
 Suki is a personal travel companion for the Philippines. It checks your change, converts pounds and pesos, looks up prices and keeps track of what you spend. It's a Home Screen web app for iPhone, iPad and Mac, and works offline.
 
@@ -32,7 +32,8 @@ The official prices are a snapshot for 26 October – 1 November 2026, bundled w
 - **iPad upright, or a narrower Mac window**: tabs at the top.
 - **Mac, or iPad on its side**: a plain sidebar with every section and Settings. Under Search it lists the last five items you looked up (this device only), and under Convert it has Rate history.
 - On a keyboard, Cmd (or Ctrl) + 1–5 switches sections and Esc closes a sheet.
-- Light and dark appearance follow your device. Reduce Motion is respected: things fade instead of moving.
+- Light and dark appearance follow your device. Reduce Motion is respected: things fade instead of moving. With Increase Contrast on, colours are deeper so every word is easier to read.
+- Pinch to zoom in on any page. Sheets and alerts work with a keyboard and VoiceOver.
 
 ## Offline
 

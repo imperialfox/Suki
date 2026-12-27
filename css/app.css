@@ -3483,8 +3483,10 @@ body.reg .note {
   width: 28px;
   height: 28px;
 }
+/* a name too long for its widget takes a second line, not the widget's edge */
 .widget .tn {
-  white-space: nowrap;
+  text-align: left;
+  line-height: 1.15;
 }
 .widget small {
   color: var(--white);
@@ -3507,14 +3509,6 @@ body.reg .note {
   .widget {
     padding: var(--sp-tile) var(--sp-foot);
     font-size: var(--t-sub);
-  }
-}
-/* a name too long for a narrow widget takes a second line, not its edge */
-@media (max-width: 899px) {
-  .widget .tn {
-    white-space: normal;
-    text-align: left;
-    line-height: 1.15;
   }
 }
 @media (max-height: 850px) {

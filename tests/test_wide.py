@@ -133,8 +133,8 @@ def run(b, t):
     pg.context.close()
 
     # ── 6 · Narrow and short windows, nothing logged, no rate ─────────────
-    for w in (700, 744, 820, 1100):
-        for css, font in (('', 'the usual font'), ('.widget{letter-spacing:.07em}', 'a wider font')):
+    for w in (700, 744, 820, 1100, 1180, 1320, 1440):
+        for css, font in (('', 'the usual font'), ('.widget{letter-spacing:.14em}', 'a wider font')):
             pg = t.page(b, w, 1000, ua=None)
             pg.add_style_tag(content=css or 'x{}')
             bad = pg.evaluate("[...document.querySelectorAll('.widget .tn')].filter(e=>{const a=e.getBoundingClientRect(),r=e.parentElement.getBoundingClientRect();return e.scrollWidth>e.clientWidth||a.right>r.right-4||a.bottom>r.bottom}).map(e=>e.textContent)")

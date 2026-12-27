@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.50.2 · 27 Dec 2026
+*Tool names fit beside the sidebar too (Q50)*
+
+**Put right**
+- The fix in 2.50.1 now covers every width, including an iPad on its side and a Mac window.
+
+Screens: SK-001
+
 ## 2.50.1 · 27 Dec 2026
 *Tool names always fit on iPad (Q50)*
 

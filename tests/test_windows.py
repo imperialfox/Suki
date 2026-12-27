@@ -7,6 +7,13 @@ from harness import READ, url, ready
 TOAST = "[...document.querySelectorAll('.toast:not(.pk-leaving)')].map(e=>e.innerText).join('|')"
 
 
+def told(pg):
+    """The toast comes just after the other window's records land, so wait for it rather than look once."""
+    try: pg.wait_for_function(f"({TOAST}).includes('Updated from another window')", timeout=2500)
+    except Exception: return False
+    return True
+
+
 def log(pg, item, price):
     pg.evaluate("go('home')")
     pg.fill('#home-item', item); pg.fill('#home-price', price); pg.click('form[data-form=home] .cta')
@@ -34,7 +41,7 @@ def windows(b, t):
     # 1. each logs one: both are kept, and each window shows the other's
     log(a, 'Halo-halo', '95')
     bb.wait_for_function("D.purchases.some(p=>p.item==='Halo-halo')", timeout=5000)
-    ok('Updated from another window' in bb.evaluate(TOAST), 'the other window reloads straight away, with "Updated from another window"')
+    ok(told(bb), 'the other window reloads straight away, with "Updated from another window"')
     ok('Halo-halo' in bb.inner_text('#app'), 'and its Home shows the new purchase')
     ok('Updated from another window' not in a.evaluate(TOAST), 'the window that saved gets no such toast')
     log(bb, 'Taho', '20')
@@ -54,7 +61,7 @@ def windows(b, t):
     names = stored(a)
     ok('Balut' in names and 'Buko juice' in names and len(names) == 8,
        f'its save finds the other window saved first, reloads and keeps both (8 saved: {names})')
-    ok('Updated from another window' in bb.evaluate(TOAST), 'and says it was updated from another window')
+    ok(told(bb), 'and says it was updated from another window')
     ok(bb.evaluate("D.purchases[0].item") == 'Buko juice' and bb.evaluate("D.purchases.length") == 8,
        'its own purchase stays first, newest first, with nothing doubled')
     bb.reload(); ready(bb)

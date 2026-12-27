@@ -701,6 +701,7 @@ A test or file that can't run in WebKit says why with `t.skip(reason)` (or `WEBK
 - Don't name a class `gap`: it's the 16px spacer in the restore sheet, so `.grp.gap` collapses to 16px. Use `.grp.spaced` for a group with space above it.
 - A service worker serves versioned files from its own copy, so `ctx.route` can't swap one (like `js/ratesnap.js`) after the first load. To test without the snapshot, `test_history.py` makes `window.sukiRateSnap` read-only `null` before the page loads.
 - Don't name a class `note` or reuse it on a new element: `.note` is a paragraph style with a bottom margin (it shifted the strip's rings up 16 px until they became `.s-note`).
+- On 27 Dec 2026 (Q40, 2.51.1) GitHub's WebKit run failed "the other window reloads straight away" in `test_windows.py`, which had passed on the push before: it looked for the toast in the moment between the records landing and the toast coming in. The test now waits for it (`told()`).
 
 ## Style
 

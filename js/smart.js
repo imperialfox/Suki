@@ -176,7 +176,7 @@ function smartOut() {
   if (!list.length) {
     // just saved: the button stays where he tapped, saying so (Q11's Saved)
     if (Date.now() < savedUntil) return '<button type="button" class="cta pk-press-solid ink saved" id="homeSave" data-side="smart"><span class="tk">' + ICON.tick + '</span>Saved</button>' + learnedLink();
-    return '<p class="small sh">Suki picks out the amount, item, category, day, place and how you paid, and shows you before anything is saved.</p>' + learnedLink();
+    return '<p class="small sh">Suki finds the amount, item, category, day, place and how you paid. You check it before it’s saved.</p>' + learnedLink();
   }
   // Q15: lines already saved (from the Siri inbox, pasted again) are shown greyed and left out of Save
   const fresh = list.filter((p) => !p.already),
@@ -194,9 +194,9 @@ function smartOut() {
     (fresh.length
       ? '<p class="err" id="smartErr" role="alert"></p>' +
         '<button type="button" class="cta pk-press-solid ink' + (ready ? '' : ' dim') + '" id="smartSave" data-a="smartSave">' + (fresh.length > 1 ? 'Save ' + fresh.length + ' purchases' : 'Save purchase') + '</button>'
-      : '<p class="small sh" id="smartNone">' + (list.length > 1 ? 'These are' : 'This is') + ' already in your purchases, so there’s nothing new to save. <button class="tlink" data-a="smartClear">Clear the box</button></p>') +
+      : '<p class="small sh" id="smartNone">You’ve already saved ' + (list.length > 1 ? 'these' : 'this') + '. <button class="tlink" data-a="smartClear">Clear the box</button></p>') +
     (many ? '' : '<button class="textlink" data-a="smartToForm">Edit in the form</button>') +
-    '<p class="said">Your words are kept with each purchase.</p>' + learnedLink()
+    '<p class="said">Suki keeps what you typed with each purchase.</p>' + learnedLink()
   );
 }
 const kv = (k, v, cls) => '<div class="row kv' + (cls ? ' ' + cls : '') + '"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
@@ -218,8 +218,8 @@ function previewOne(p) {
   h += kv('Paid with', esc(p.payment || 'Cash'));
   if (p.notes) h += kv('Note', esc(p.notes), p.flags.includes('pounds') ? 'warn' : '');
   h += '</div>';
-  if (p.catFrom === 'guess') h += '<p class="small sh">Suki had no clue for the category, so it’s tinted. Pick one and it remembers the word.</p>';
-  if (p.catFrom === 'learned') h += '<p class="small sh">Category from a word Suki has learned.</p>';
+  if (p.catFrom === 'guess') h += '<p class="small sh">Suki couldn’t tell the category. Pick one and it’ll remember the word.</p>';
+  if (p.catFrom === 'learned') h += '<p class="small sh">Suki chose this category from a word it learned.</p>';
   if (p.match) h += priceLink(p.match, versus(p));
   return h;
 }

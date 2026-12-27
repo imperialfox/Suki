@@ -439,7 +439,7 @@ function histBody() {
     (none
       ? H.busy
         ? '<div class="grp"><div class="empty">Loading the history…</div></div>'
-        : '<div class="card hempty"><b>Connect once to load the history</b><span>Your saved rate still works on Convert. The news notes below come with the app.</span></div>'
+        : '<div class="card hempty"><b>Go online once to load the history</b><span>Your saved rate still works on Convert, and you can read the news notes below.</span></div>'
       : stripHTML(pts) +
         '<p class="hdir">' + (gbpTop() ? 'Higher means your pound buys more pesos.' : 'Higher means your pesos buy more pounds.') + '</p>' +
         '<div class="hchart' + (HV.range === 'All' && H.olderBusy ? ' fade' : '') + '" id="hchart">' +
@@ -502,7 +502,7 @@ function statusHTML(pts) {
   else if (H.fail && last && last < hWorkday(today) && hAdd(last, 3) < today) L.push(['!', 'History up to ' + hDate(last) + '. Couldn’t reach Frankfurter.']);
   if (last) {
     if (wd === 0 || wd === 6) L.push(['◷', 'No new rate at weekends. Last: ' + hDate(last, 'day') + '.']);
-    else if (last < today) L.push(['◷', (last === hAdd(today, -1) || (wd === 1 && last === hAdd(today, -3)) ? H_WDAY[wd] + '’s rate comes' : 'Rates come') + ' at about 4 pm UK time, 11 pm in Manila.']);
+    else if (last < today) L.push(['◷', (last === hAdd(today, -1) || (wd === 1 && last === hAdd(today, -3)) ? H_WDAY[wd] + '’s rate comes' : 'Rates come') + ' at about 3 pm UK time, 10 or 11 pm in Manila.']);
   }
   const own = ownPoints().filter((o) => !isECB(o.src) && pts.length && o.d > pts[0].d),
     o = own[own.length - 1];
@@ -565,10 +565,10 @@ function whyHTML(pts) {
   return (
     hdr('Why it moved · ' + per) +
     '<div class="card hwhy"><b>' + title + '</b>' +
-    '<p>Against the US dollar, the peso ' + (peso < 0 ? 'weakened' : 'strengthened') + ' ' + Math.abs(peso).toFixed(1) + '% and the pound ' + (pound >= 0 ? 'gained' : 'lost') + ' ' + Math.abs(pound).toFixed(1) + '%.' + (opp ? ' They pulled in opposite directions.' : '') + '</p>' +
+    '<p>Against the US dollar, the peso ' + (peso < 0 ? 'weakened' : 'strengthened') + ' ' + Math.abs(peso).toFixed(1) + '% and the pound ' + (pound >= 0 ? 'gained' : 'lost') + ' ' + Math.abs(pound).toFixed(1) + '%.' + (opp ? ' Those two changes partly cancelled out.' : '') + '</p>' +
     '<div class="hsplit" aria-hidden="true"><span class="hs-peso" style="width:' + sp + '%"></span><span class="hs-pound" style="width:' + (100 - sp) + '%"></span></div>' +
     '<div class="hsplitk"><span>Peso · ' + sp + '%</span><span>Pound · ' + (100 - sp) + '%</span></div></div>' +
-    '<p class="foot">Worked out on your phone from ECB rates. The dollar is the yardstick because both are measured against it.</p>'
+    '<p class="foot">Suki works this out from ECB rates, by comparing each currency with the US dollar.</p>'
   );
 }
 function newsListHTML(pts) {
@@ -593,9 +593,9 @@ function newsListHTML(pts) {
 function footHTML() {
   const s = window.sukiRateSnap;
   return (
-    '<p class="foot hfoot">Rates: European Central Bank reference rates, through Frankfurter. They come on weekdays at about 4 pm UK time, 11 pm in Manila. Pesos from April 2005, when the ECB started publishing them.' +
-    (s && hReal(s.to) ? ' Rates from 2016 to ' + hDate(s.to, 'year') + ' come with Suki, so the history works even without Frankfurter.' : '') +
-    ' A rate from another source shows as a hollow dot, with its name. No forecasts.</p>'
+    '<p class="foot hfoot">These are the European Central Bank’s reference rates, through Frankfurter. New ones come on weekdays at about 3 pm UK time, 10 or 11 pm in Manila. Peso rates start in April 2005, when the ECB first published them.' +
+    (s && hReal(s.to) ? ' Suki has the rates from 2016 to ' + hDate(s.to, 'year') + ' built in, so the history works without Frankfurter.' : '') +
+    ' A hollow dot is a rate from another source, shown with its name. Suki doesn’t forecast rates.</p>'
   );
 }
 
@@ -888,7 +888,7 @@ function newsSheet(sd) {
 }
 const cbBody = () =>
   '<p class="nbody">Each country’s central bank sets the interest rate its banks pay to borrow. In the Philippines that’s the Bangko Sentral ng Pilipinas (BSP), and in the UK the Bank of England.</p>' +
-  '<p class="nbody">When a central bank raises its rate, saving in that currency pays more, so people tend to want more of it, which can make it stronger. It’s one push among many: in 2026 the BSP raised its rate four times, but expensive oil pulled the peso down harder.</p>' +
+  '<p class="nbody">When a central bank raises its rate, saving in that currency pays more, so people tend to want more of it, which can make it stronger. Other things move it too. In 2026 the BSP raised its rate four times, but the peso still fell because oil was expensive.</p>' +
   '<p class="foot">Suki’s news notes link to each bank’s own statement. Nothing here is a forecast.</p>';
 const cbSheet = () => sheetWrap('What’s a central bank rate?', cbBody(), '', 'What’s a central bank rate?', { cls: 'cbsheet' });
 

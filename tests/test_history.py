@@ -80,7 +80,7 @@ def run(b, t):
     pg.click('[data-a=hShowAll]'); pg.wait_for_timeout(60)
     ok(pg.locator('#hNews .evrow').count() > 4, 'Show all shows the rest of the year')
     # (after NEWS_STALE days from the news check it says "News last checked …, over a month ago", so either wording)
-    ok(re.search(r'News (last )?checked', pg.inner_text('#hAge')) and 'European Central Bank' in pg.inner_text('.hfoot') and 'No forecasts' in pg.inner_text('.hfoot'),
+    ok(re.search(r'News (last )?checked', pg.inner_text('#hAge')) and 'European Central Bank' in pg.inner_text('.hfoot') and 'Suki doesn’t forecast rates' in pg.inner_text('.hfoot'),
        'the news age and the sources footer')
     t.shot(pg, 'year-390-light', full_page=True)
     # the pill: the knob slides in place, then the page below changes
@@ -155,7 +155,7 @@ def run(b, t):
     # all at once: no snapshot, nothing saved, Frankfurter down
     pg = page(t, b, down=('v2', 'v1'), init="Object.defineProperty(window,'sukiRateSnap',{value:null,writable:false})")
     open_hist(pg)
-    ok('Connect once to load the history' in pg.inner_text('#hbody') and pg.locator('#hsvg').count() == 0, 'every layer down: "Connect once to load the history", never an empty chart')
+    ok('Go online once to load the history' in pg.inner_text('#hbody') and pg.locator('#hsvg').count() == 0, 'every layer down: "Go online once to load the history", never an empty chart')
     ok(pg.locator('#hNews .evrow').count() >= 1, 'and the news notes, which come with the app, still show')
     pg.context.close()
 
@@ -214,10 +214,10 @@ def run(b, t):
     rd(pg); open_hist(pg)
     ok('No new rate at weekends. Last: Friday 30 Oct.' in status(pg), 'at the weekend: no new rate, and the last one was Friday')
     pg.context.close()
-    # Monday morning in Manila: Monday's rate comes at 11 pm there
+    # Monday morning in Manila: Monday's rate comes at 10 or 11 pm there
     pg = page(t, b, days={}, ctx_args={'timezone_id': 'Asia/Manila'}, before=lambda p: (p.clock.set_fixed_time(dt.datetime(2026, 11, 2, 1, 0)), p.reload()))
     rd(pg); open_hist(pg)
-    ok('Monday’s rate comes at about 4 pm UK time, 11 pm in Manila.' in status(pg), "Monday morning: Monday's rate comes at 4 pm UK time, 11 pm in Manila")
+    ok('Monday’s rate comes at about 3 pm UK time, 10 or 11 pm in Manila.' in status(pg), "Monday morning: Monday's rate comes at 3 pm UK time, 10 or 11 pm in Manila")
     pg.context.close()
     # offline after a load, and offline on the first open
     pg = page(t, b)

@@ -15,7 +15,7 @@ SEARCHES = [
 # How many show a price (the top result has one). 50 on 2.38; Q37 (2.39) made it 59; Q38 (2.40) 67. Raise it when more
 # are priced; never lower it. The other 18 are below (UNPRICED): each says something true.
 PRICED_FLOOR = 67
-# Q38: the 18 searches with no price, and what the top result is (None: No clear match, or Suki doesn't keep this).
+# Q38: the 18 searches with no price, and what the top result is (None: No clear match, or Suki doesn't save these prices).
 # Sisig finds its own item, which has no price yet. The rest aren't in the price list (out of Q38's scope).
 UNPRICED = {'ferry': None, 'bangka': None, 'boat': None, 'plane ticket': None, 'hotel': None, 'room': None, 'airbnb': None,
             'toll': None, 'coconut': None, 'buko': None, 'lechon': None, 'sisig': 'sisig', 'balut': None, 'island hopping': None,
@@ -140,7 +140,7 @@ def run(b, t):
         pg.emulate_media(color_scheme=sc)
         search(pg, 'hotel')
         box = pg.locator('#results #notKept')
-        ok(box.count() == 1 and 'Suki doesn’t keep this' in box.inner_text() and 'change daily' in box.inner_text(), f'“hotel” says Suki doesn’t keep it, and why ({sc})')
+        ok(box.count() == 1 and 'Suki doesn’t save these prices' in box.inner_text() and 'change daily' in box.inner_text(), f'“hotel” says Suki doesn’t save it, and why ({sc})')
         ok(pg.locator('#results [data-a=newPurchase][data-item="hotel"]').count() == 1, f'and still offers Log “hotel” as a purchase ({sc})')
         ok('No clear match' not in pg.inner_text('#results'), f'instead of No clear match ({sc})')
         t.shot(pg, f'hotel-{sc}')

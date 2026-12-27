@@ -636,7 +636,7 @@ h1 {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* a few lines that must be read in full (Settings › Last rate check) */
+/* a few lines that must be read in full (Settings: Last rate check, and since Q48 Export a backup, Erase all data and Towns for Location) */
 .lbl small.wrap {
   white-space: normal;
   overflow-wrap: anywhere;

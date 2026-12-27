@@ -39,23 +39,6 @@ Findings: M09 (UX-01), M10 (UX-02), M11 (UX-03), the Erase gap in M19 (UX-06), i
 **Checks:** the new tests, the full suite once.
 **For your iPhone:** VoiceOver on with a sheet open, swipe right: it stays in the sheet. Pinch on Home: it zooms. Turn on Increase Contrast: blue text is darker. Settings › Erase all data: the alert shows (tap Cancel).
 
-## Q48 · Interface: Plain Wording
-**Render:** 27 Dec 2026, 13:25, Ivan: "im happy with the suggested on all of them, render it" · scope as below · **Build:** awaiting
-For: Ivan · Builder: Claude · Repo: imperialfox/Suki, from 2.47.1 · Needs: nothing; can go before Q40. · Effort: Light to medium.
-Detailed findings: the Suki project note `q48_interface_plain-wording_spec.md`, which holds every line word for word, and the doc Ivan read, [Suki wording, before and after](https://claude.ai/artifact/2vATzaGMeW3DApbNLaGk18).
-
-**Goal:** the lines that sounded like AI, or were wrong, read plainly.
-**Agreed:**
-1. All 41 lines change to the list's "Suggested" wording, with the app's curly quotes and its own counts and plurals.
-2. Rows 1 to 4 are mistakes. Rate history's time becomes 3 pm UK, 10 or 11 pm in Manila (the ECB publishes at about 16:00 CET), in the status line and in row 21's footer. "They pulled in opposite directions" goes, as it also shows when both currencies rose or both fell. Export and Erase in Settings name the learned words.
-3. *Default if unanswered:* row 16 says "You've already saved this." for one purchase and "You've already saved these." for several.
-**Out of scope:** page names, tabs, buttons, field labels, error messages, item names, prices, sources and their notes; "Till overloaded"; any layout change. The ready message in the Export sheet also leaves out the learned words, but wasn't on the list: raise it with Ivan at Build.
-**Where to look:** `js/screens.js`, `js/ui.js`, `js/smart.js`, `js/history.js`, `js/onboard.js`, `js/news.js`, `js/backup.js`. Screens: SK-001 to SK-006 (the tabs and Settings), SK-009 (Item), SK-015 (Restore), SK-018 to SK-025 (Calendar to Help) and SK-027 to SK-031 (Words learned to Central bank rate), less any the Build finds unchanged.
-**Risks:** tests check some of these lines word for word (`test_data`, `test_smart`, `test_history`, `test_till`, `test_inbox`, `test_location`, `test_compare`, `test_coverage`). Rows 7, 19, 21, 28 and 34 grow, so look at them at 375 px. The till drawer and the Mac and iPad layouts, neither rendered yet, may touch the same files.
-**Done when:** every "Suggested" line is in the app and no "Now" line is left; nothing is cut off at 375 px in light and dark; the full suite passes.
-**Checks:** the changed test files while building, the full suite once.
-**For your iPhone:** Settings, Rate history and Calendar: the new lines read well and none looks cramped.
-
 ## Q49 · Quick Till: Moving Paper and Real Coins
 **Render:** 27 Dec 2026, 13:35, Ivan: "feels good, im happy with that, render it" · scope as below · **Build:** awaiting
 For: Ivan · Builder: Claude · Repo: imperialfox/Suki, from 2.47.1 · Needs: nothing. · Effort: Medium to heavy.

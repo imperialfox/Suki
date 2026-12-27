@@ -58,7 +58,7 @@ def run(b, t):
     ok(pg.evaluate("localStorage.getItem('suki:logSide')") == 'smart', 'the side is remembered on this device')
     pg.reload(); pg.wait_for_function("!document.getElementById('splash')&&!!document.getElementById('smartText')")
     ok(True, 'and is there after reopening')
-    ok('Words Suki has learned' in pg.inner_text('#smartOut') and 'picks out the amount' in pg.inner_text('#smartOut'), 'empty, it says what it does and offers the learned words')
+    ok('Words Suki has learned' in pg.inner_text('#smartOut') and 'finds the amount' in pg.inner_text('#smartOut'), 'empty, it says what it does and offers the learned words')
 
     # typing never redraws the page: the same box keeps the cursor
     pg.evaluate("window.__box=document.getElementById('smartText')")
@@ -91,7 +91,7 @@ def run(b, t):
     typed(pg, '150')
     ok(pg.locator('#smartItem').count() == 1 and 'What was it?' in pg.inner_text('#smartOut'), 'no name: it asks What was it?')
     typed(pg, 'mystery thing 99')
-    ok(pg.locator('#smartOut .row.kv.guess').count() == 1 and 'no clue for the category' in pg.inner_text('#smartOut'), 'no clue: the category is tinted, with a line saying so')
+    ok(pg.locator('#smartOut .row.kv.guess').count() == 1 and 'couldn’t tell the category' in pg.inner_text('#smartOut'), 'no clue: the category is tinted, with a line saying so')
     typed(pg, 'taho 20 on the 30th of december')
     ok('In the future' in pg.inner_text('#smartOut') and pg.locator('#smartOut .row.kv.warn').count() >= 1, 'a date in the future is flagged')
     typed(pg, 'hotel 45 pounds')
@@ -110,7 +110,7 @@ def run(b, t):
     typed(pg, 'mystery thing 99')
     pg.select_option('#smartOut [data-smart-cat]', 'Shopping'); pg.wait_for_timeout(50)
     typed(pg, 'mystery thing 120')
-    ok(pg.evaluate("document.querySelector('#smartOut [data-smart-cat]').value") == 'Shopping' and 'from a word Suki has learned' in pg.inner_text('#smartOut'), 'changing a category teaches the word for next time')
+    ok(pg.evaluate("document.querySelector('#smartOut [data-smart-cat]').value") == 'Shopping' and 'from a word it learned' in pg.inner_text('#smartOut'), 'changing a category teaches the word for next time')
 
     # ── saving one ────────────────────────────────────────────────
     typed(pg, '')
@@ -125,7 +125,7 @@ def run(b, t):
     ok(pg.locator('#homeSave.saved').count() == 1 and 'Saved' in pg.inner_text('#homeSave'), 'the button says Saved where he tapped')
     ok('Purchase saved' in pg.inner_text('.toast') and pg.locator('.toast button').inner_text() == 'Undo', '“Purchase saved” offers Undo')
     pg.wait_for_function("!document.querySelector('#homeSave.saved')", timeout=4000)
-    ok('picks out the amount' in pg.inner_text('#smartOut'), 'then the empty line’s hint comes back')
+    ok('finds the amount' in pg.inner_text('#smartOut'), 'then the empty line’s hint comes back')
     pg.wait_for_timeout(150)
     ok(pg.evaluate(READ, 'purchases')[0]['said'] == p['said'], 'his words are saved with it')
 
@@ -233,7 +233,7 @@ def run(b, t):
     tmp = tempfile.mkdtemp()
     f = os.path.join(tmp, 'b.json'); json.dump(data, open(f, 'w'))
     pg.set_input_files('#importIn', f); pg.wait_for_timeout(300)
-    ok('the backup has 1 purchase, 0 price notes and 2 learned words' in pg.inner_text('#layer .pk-alert') or '2 learned words' in pg.inner_text('#layer .pk-alert'), 'the restore alert says the backup’s learned words')
+    ok('The backup has 1 purchase, 0 price notes and 2 learned words' in pg.inner_text('#layer .pk-alert') or '2 learned words' in pg.inner_text('#layer .pk-alert'), 'the restore alert says the backup’s learned words')
     pg.click('#layer .pk-alert [data-a=yes]'); pg.wait_for_timeout(200)
     ok(pg.evaluate("D.learned.length") == 2 and pg.evaluate("D.purchases.some(p=>p.said==='carinderia ulam 70 yesterday with revolut')"), 'restoring brings the words and his words back')
     pg.wait_for_timeout(100)

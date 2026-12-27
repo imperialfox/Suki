@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.48 · 27 Dec 2026
+*Plainer wording (Q48)*
+
+**Put right**
+- Rate history now gives the right time for new rates: about 3 pm in the UK, 10 or 11 pm in Manila. It said 4 pm and 11 pm.
+- Why it moved no longer says the peso and the pound "pulled in opposite directions" when both rose or both fell.
+- Export a backup and Erase all data in Settings now mention the words Suki has learned, which were always included.
+
+**Easier to read**
+- 37 other lines across the app say what they mean in plainer words: Tools, Quick Till, Search, Smart add, the calendar, Convert, Rate history and its news, Settings, the backup messages, Accessibility, Help and Welcome.
+- Three lines in Settings that would have been cut short on a small iPhone now run onto a second line.
+
+Screens: SK-001, SK-002, SK-003, SK-004, SK-005, SK-006, SK-009, SK-015, SK-018, SK-019, SK-020, SK-021, SK-022, SK-023, SK-024, SK-025, SK-028, SK-029, SK-030, SK-031
+
 ## 2.47.1 · 25 Dec 2026
 *Leaves your other apps' offline copies alone (Q47)*
 

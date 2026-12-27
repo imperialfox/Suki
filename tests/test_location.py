@@ -148,7 +148,7 @@ def run(b, t):
     # ── 7 · Settings credits the outlines ────────────────────────
     pg.evaluate("go('settings')"); pg.wait_for_timeout(120)
     s = pg.inner_text('#app')
-    ok('Towns for Location' in s and 'NAMRIA and PSA' in s and 'CC BY-IGO' in s and 'never sent anywhere' in s, 'Settings › About credits the town outlines and says they never leave the phone')
+    ok('Towns for Location' in s and 'NAMRIA and PSA' in s and 'CC BY-IGO' in s and 'isn’t sent anywhere' in s, 'Settings › About credits the town outlines and says they never leave the phone')
     ok(pg.evaluate(BAD_TEXT) == '', 'no undefined, NaN or null anywhere')
 
     # ── 8 · How it looks ─────────────────────────────────────────

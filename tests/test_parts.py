@@ -197,7 +197,7 @@ def alerts(b, t):
     # Restore: the alert says what's here and what's in the backup
     pg.evaluate("openSheet('restore',{data:{purchases:[{id:'r1',item:'x',price:5,date:'2026-11-01'}],observations:[],rate:null,learned:[]},when:'on 4 Nov 2026'})"); pg.wait_for_timeout(60)
     a = q()
-    ok(a and a[0] == 'Restore this backup?' and a[4] == 'SK-015' and 'This device has 4 purchases' in a[1] and 'the backup has 1 purchase and 0 price notes' in a[1] and a[2] == 'Replace with this backup',
+    ok(a and a[0] == 'Restore this backup?' and a[4] == 'SK-015' and 'This device has 4 purchases' in a[1] and 'The backup has 1 purchase and 0 price notes' in a[1] and a[2] == 'Replace with this backup',
        f'Restore is an alert that says what’s here and what’s in the backup, SK-015 ({a})')
     pg.click(f'{ALERT} [data-a=no]'); pg.wait_for_timeout(60)
     ok(pg.evaluate("D.purchases.length") == 4 and pg.evaluate("U.sheet") is None, 'Cancel changes nothing')

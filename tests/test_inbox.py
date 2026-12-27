@@ -60,7 +60,7 @@ def run(b, t):
     ok('all 3 already saved' in out.lower(), 'pasting it again says all three are already saved')
     ok(pg.locator('#smartOut .row.done').count() == 3 and pg.locator('#smartOut [data-a=smartCheck]').count() == 0, 'each line is greyed and isn’t a button')
     ok(out.count('Already saved') >= 3 and pg.locator('#smartSave').count() == 0, 'each says Already saved, and there’s no Save button')
-    ok('nothing new to save' in out and pg.locator('#smartOut [data-a=smartClear]').count() == 1, 'it says there’s nothing new, with Clear the box')
+    ok('You’ve already saved ' in out and pg.locator('#smartOut [data-a=smartClear]').count() == 1, 'it says there’s nothing new, with Clear the box')
     lbl = pg.get_attribute('#smartOut .row.done >> nth=0', 'aria-label')
     ok(lbl and 'already saved' in lbl, f'VoiceOver hears that it’s already saved ({lbl})')
     ok(pg.evaluate("D.purchases.length") == n0 + 3, 'nothing was added')
@@ -107,7 +107,7 @@ def run(b, t):
     # ── one stamped line already saved ───────────────────────────
     typed(pg, f'[{y} 08:10] jeepney 14')
     out = pg.inner_text('#smartOut')
-    ok(pg.inner_text('#smartHead').lower() == 'already saved' and pg.locator('#smartSave').count() == 0 and 'Edit in the form' not in out and 'This is already in your purchases' in out, 'one line already saved says so, with nothing to save')
+    ok(pg.inner_text('#smartHead').lower() == 'already saved' and pg.locator('#smartSave').count() == 0 and 'Edit in the form' not in out and 'You’ve already saved this.' in out, 'one line already saved says so, with nothing to save')
     ok(pg.evaluate(BAD_TEXT) == '', 'no undefined, NaN or null on screen')
     pg.click('#smartOut [data-a=smartClear]'); pg.wait_for_timeout(60)
 

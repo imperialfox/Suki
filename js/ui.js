@@ -618,7 +618,7 @@ function sheetHTML() {
     case 'rescue':
       return sheetWrap(
         'Recovered data',
-        '<p class="note">' + plural(rescueCount(), 'record') + ' saved on this device couldn’t be read, so ' + (rescueCount() === 1 ? 'it was' : 'they were') + ' kept here instead of being lost. Your other purchases and notes are fine.</p>' +
+        '<p class="note">Suki couldn’t read ' + plural(rescueCount(), 'record') + ' saved on this device, so it kept ' + (rescueCount() === 1 ? 'it' : 'them') + ' here. Your other purchases and notes are fine.</p>' +
           '<button class="cta pk-press-solid" data-a="saveRescue">Save a copy</button>' +
           (RESCUE.some((r) => r && r.saved) ? '<button class="ghost red" data-a="clearRescue">Clear it</button>' : '<p class="foot">Once you’ve saved a copy, you can clear it from here.</p>')
       );
@@ -630,7 +630,7 @@ function sheetHTML() {
       return sheetWrap(
         'Put back what was here?',
         confirmBody(
-          'Before your last ' + (SAFETY.why === 'erase' ? 'erase' : 'restore') + ' (' + whenAgo(new Date(SAFETY.at)).replace(/^./, (c) => c.toLowerCase()) + ') this device had ' + plural(n, 'purchase') + ' and ' + plural(o, 'price note') + '. Putting them back replaces what’s here now, which is kept so you can swap back.',
+          'Before your last ' + (SAFETY.why === 'erase' ? 'erase' : 'restore') + ' (' + whenAgo(new Date(SAFETY.at)).replace(/^./, (c) => c.toLowerCase()) + ') this device had ' + plural(n, 'purchase') + ' and ' + plural(o, 'price note') + '. Putting them back replaces what’s here now. Suki keeps that too, so you can swap back.',
           'Put them back',
           'putBackYes'
         )
@@ -650,7 +650,7 @@ function sheetHTML() {
       return sheetWrap(
         'Restore this backup?',
         confirmBody(
-          'Made ' + (sd.when ? esc(sd.when) : 'on an unknown date') + (sd.skipped ? ', with ' + plural(sd.skipped, 'damaged record') + ' left out' : '') + '. This device has ' + has(D) + '; the backup has ' + has(n) + '. Restoring replaces what’s on this device.',
+          'Made ' + (sd.when ? esc(sd.when) : 'on an unknown date') + (sd.skipped ? ', with ' + plural(sd.skipped, 'damaged record') + ' left out' : '') + '. This device has ' + has(D) + '. The backup has ' + has(n) + '. Restoring replaces what’s on this device.',
           'Replace with this backup',
           'restoreYes'
         )
@@ -684,7 +684,7 @@ function sheetHTML() {
           (U.calD
             ? hdr(dayHeading(U.calD), day.length ? '<span class="hint">' + cash(sum(day)) + '</span>' : '') +
               (day.length ? '<div class="grp tiled">' + day.map((p) => purchaseRow(p, { push: true, meta: p.location || p.venue || p.category })).join('') + '</div>' : '<div class="grp"><div class="empty">Nothing logged on this day.</div></div>')
-            : '<p class="foot">' + (mTotal ? 'Stronger days are the ones you spent more on, compared with the rest of this month. ' : '') + 'Tap a day to see what you bought.</p>') +
+            : '<p class="foot">' + (mTotal ? 'The stronger a day’s colour, the more you spent compared with the rest of this month. ' : '') + 'Tap a day to see what you bought.</p>') +
           // a picked day (today or earlier) can be logged on, with its date filled in; saving comes back here (Q08)
           (U.calD && U.calD <= t
             ? '<div class="grp tiled spaced"><button class="row more" data-a="newPurchase" data-v="' + U.calD + '"><span class="lbl">Log a purchase on ' + (U.calD === t ? 'today' : esc(shortDate(U.calD))) + '</span>' + ICON.chev + '</button></div>'
@@ -702,13 +702,13 @@ function sheetHTML() {
           '<p class="foot">Things fade instead of sliding, zooming or springing. Match iPhone follows Settings › Accessibility › Motion on your iPhone.</p>' +
           hdr('Note animation') +
           segHTML('noteSeg', 'Note animation', [['fly', 'Fly'], ['slot', 'Slot']], noteAnim(), 'setNoteAnim') +
-          '<p class="foot">How a note you tap on Quick Till goes into the cash box: Fly arcs it in, Slot slides it into a slot under the box. With Reduce motion on, the amount just changes.</p>' +
+          '<p class="foot">This is how a note you tap on Quick Till goes into the cash box. With Fly it curves through the air, and with Slot it slides in underneath. With Reduce motion on, the amount just changes.</p>' +
           hdr('Slow motion') +
           '<div class="grp"><label class="row toggle"><span class="lbl"><b>Slow motion</b></span><input type="checkbox" role="switch" data-a="slowMotion"' + (MOTION.speed() > 1 ? ' checked' : '') + '>' + switchUI(MOTION.speed() > 1) + '</label></div>' +
-          '<p class="foot">Plays every movement four times slower, for checking how things move.</p>' +
+          '<p class="foot">Plays every animation four times slower, so you can check it.</p>' +
           hdr('Screen IDs') +
           '<div class="grp"><label class="row toggle"><span class="lbl"><b>Show screen IDs</b></span><input type="checkbox" role="switch" data-a="screenIds"' + (SCR.idsOn() ? ' checked' : '') + '>' + switchUI(SCR.idsOn()) + '</label></div>' +
-          '<p class="foot">Shows each screen’s ID in the top corner, such as SK-001, for pointing at a screen in a note. These settings stay on this device and aren’t saved in backups.</p>'
+          '<p class="foot">Shows each screen’s ID, such as SK-001, in the top corner, so you can name the screen in a note. These settings stay on this device and aren’t saved in backups.</p>'
       );
     }
     case 'welcome':

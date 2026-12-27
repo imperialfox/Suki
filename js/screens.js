@@ -269,7 +269,7 @@ function itemDetail(id, inPane) {
       : open
         ? ''
         : '<div class="grp"><div class="empty">No notes yet. Tap Add when you see a price.</div></div>') +
-    '<p class="foot">Your notes are your own, not verified market averages.</p>'
+    '<p class="foot">These are prices you saw yourself. Suki hasn’t checked them.</p>'
   );
 }
 
@@ -429,13 +429,13 @@ function scrHome() {
   // data safety first, above the tools: storage that wouldn't open, or records that couldn't be read (Q05)
   const nudges =
     (STORE_WARN
-      ? '<button class="nudge warn" data-a="exportBackup">' + ICON.upload + '<span>Suki couldn’t open its main storage on this device, so it’s saving to a smaller spot. Back up soon.</span></button>'
+      ? '<button class="nudge warn" data-a="exportBackup">' + ICON.upload + '<span>Suki’s main storage won’t open, so it’s using a smaller one. Back up soon.</span></button>'
       : '') +
     (rescueDue()
-      ? '<button class="nudge warn" data-a="openRescue">' + ICON.tag + '<span>Some saved data couldn’t be read. A copy is kept safe; tap to save it.</span></button>'
+      ? '<button class="nudge warn" data-a="openRescue">' + ICON.tag + '<span>Suki couldn’t read some saved data, so it kept a copy. Tap to save it.</span></button>'
       : '') +
     (backupDue()
-      ? '<button class="nudge" data-a="exportBackup">' + ICON.upload + '<span>' + (lastBackup() ? 'Your last backup was ' + relDay(localISO(lastBackup())).toLowerCase() + '. Save a fresh copy.' : 'Back up your records so they’re safe if your browser data is cleared.') + '</span></button>'
+      ? '<button class="nudge" data-a="exportBackup">' + ICON.upload + '<span>' + (lastBackup() ? 'Your last backup was ' + relDay(localISO(lastBackup())).toLowerCase() + '. Save a new one.' : 'You haven’t backed up yet. If your browser data is cleared, you’ll need a backup to get it back.') + '</span></button>'
       : '');
   const tools = '<div class="tools">' + nudges + topCard(top) + mostUsed(top) + hdr('All tools') + '<div class="tgrid all">' + TOOLS.map((t) => toolTile(t)).join('') + '</div></div>';
   // two sides: the form, and Smart add (Q14, smart.js), switched by the pill on the heading
@@ -572,7 +572,7 @@ function scrTill() {
     '</div>' +
     '<div class="tillout" id="tillOut" aria-live="polite">' + tillOut() + '</div>' +
     '<button class="cta pk-press-solid ink" id="tillLog" data-a="tillLog"' + (tillState().bill > 0 ? '' : ' disabled') + '>Log this bill</button></div>' +
-    '<p class="foot">Tap each note or ₱20 coin you hand over: 20 + 20 makes ₱40.</p>'
+    '<p class="foot">Tap each note or ₱20 coin you hand over. Tapping 20 twice makes ₱40.</p>'
   );
 }
 /* The till drawer (Q19): hidden under the cash box. Four note slots at the back (₱1,000, ₱500, ₱100, ₱50) and five coin
@@ -904,7 +904,7 @@ function searchResults() {
         : // nothing in the price list: say so only if nothing of his matched either, and offer to log it (Q08)
           // hotels, flights and boats: Suki keeps no price for them, and says why (Q37)
           (notKept(q)
-            ? hdr('Prices') + '<div class="grp"><div class="empty" id="notKept"><b>Suki doesn’t keep this</b><br>Hotel, flight and boat prices change daily, so a saved price would mislead. Check with the seller, then log what you paid.</div></div>'
+            ? hdr('Prices') + '<div class="grp"><div class="empty" id="notKept"><b>Suki doesn’t save these prices</b><br>Hotel, flight and boat prices change daily, so a saved one would soon be wrong. Check with the seller, then log what you paid.</div></div>'
             : mine.found ? '' : hdr('Matches', '<span class="hint">0 results</span>') + '<div class="grp"><div class="empty"><b>No clear match</b><br>Try fewer words, another spelling or the English name' + (U.scat !== 'all' ? ', or search All' : '') + '.</div></div>') +
           '<div class="grp tiled spaced"><button class="row more" data-a="newPurchase" data-item="' + esc(q) + '"><span class="lbl">Log “' + esc(q) + '” as a purchase</span>' + ICON.chev + '</button></div>')
     );
@@ -1229,7 +1229,7 @@ function scrConvert() {
     bottom = top === 'gbp' ? 'php' : 'gbp',
     money = (c, n) => (c === 'gbp' ? gbp(n) : cash(n)).replace(/\.00$/, '');
   return (
-    '<h1>Convert</h1><p class="note">A reference rate only. Your card or Revolut may use a different rate or add fees.</p>' +
+    '<h1>Convert</h1><p class="note">This is a reference rate. Your card or Revolut may use a different one or add fees.</p>' +
     '<div class="card form conv" id="convCard">' + '<div class="cbox" data-c="' + top + '">' + convBox(top, r) + '</div>' +
     '<div class="swapline"><button type="button" class="circ swap pk-press" data-a="swapConv" aria-label="Swap currencies"' + (r ? '' : ' disabled') + '>' + ICON.swap + '</button></div>' +
     '<div class="cbox" data-c="' + bottom + '">' + convBox(bottom, r) + '</div>' +
@@ -1272,10 +1272,10 @@ function scrSettings() {
     '<span class="lbl"><b>' + title + '</b>' + (value ? '<small' + (value.cls ? ' class="' + value.cls + '"' : '') + '>' + (value.t || value) + '</small>' : '') + '</span>' +
     (a ? ICON.chev + '</button>' : '</div>');
   return (
-    '<h1>Settings</h1><p class="note">Your records stay on this device. No account, no cloud.</p>' +
+    '<h1>Settings</h1><p class="note">Everything you save stays on this device. You don’t need an account.</p>' +
     hdr('Backup') +
     '<div class="grp tiled set">' +
-    row('upload', 'blue', 'Export a backup', 'Purchases, price notes and the saved rate', 'exportBackup') +
+    row('upload', 'blue', 'Export a backup', { t: 'Purchases, price notes, learned words and the saved rate', cls: 'wrap' }, 'exportBackup') +
     row('download', 'green', 'Restore a backup', 'You’ll see what’s in it before anything changes', 'importPick') +
     row('clock', overdue || !lb ? 'orange' : 'gray', 'Last backed up', { t: lb ? whenAgo(lb) + (overdue ? ' · over two weeks ago' : '') : 'Not backed up yet', cls: overdue ? 'red' : '' }, 'exportBackup', ' id="lastBackupRow"') +
     '</div><p class="foot">iOS can clear a website’s data if it isn’t opened for a few weeks, so keep a recent backup in Files.</p>' +
@@ -1284,9 +1284,9 @@ function scrSettings() {
     row('tag', 'orange', 'Price notes', plural(D.observations.length, 'note'), 'openNotes') +
     row('bulb', 'indigo', 'Words Suki has learned', D.learned.length ? plural(D.learned.length, 'word') : 'Change a category in Smart add and Suki remembers the word', 'openLearned') +
     (SAFETY ? row('refresh', 'indigo', 'Before your last ' + (SAFETY.why === 'erase' ? 'erase' : 'restore'), plural((SAFETY.data.purchases || []).length, 'purchase') + ' · ' + whenAgo(new Date(SAFETY.at)), 'putBack') : '') +
-    (RESCUE.length ? row('download', 'orange', 'Recovered data', plural(rescueCount(), 'record') + ' Suki couldn’t read, kept safe', 'openRescue') : '') +
+    (RESCUE.length ? row('download', 'orange', 'Recovered data', plural(rescueCount(), 'record') + ' Suki couldn’t read', 'openRescue') : '') +
     row('disk', 'gray', 'Storage used', '<span id="storageUsed">' + esc(STORAGE_USED) + '</span>') +
-    '<button class="row danger" data-a="erase">' + stile('erase', 'red') + '<span class="lbl"><b>Erase all data</b><small>Purchases, price notes and the saved rate</small></span></button>' +
+    '<button class="row danger" data-a="erase">' + stile('erase', 'red') + '<span class="lbl"><b>Erase all data</b><small class="wrap">Purchases, price notes, learned words and the saved rate</small></span></button>' +
     '</div>' +
     hdr('This device') +
     '<div class="grp tiled set">' +
@@ -1299,7 +1299,7 @@ function scrSettings() {
     row('peso', 'indigo', 'Saved exchange rate', D.rate ? '£1 = ' + cash(D.rate.value) + ' · ' + shortDate(D.rate.date) + '<br>From ' + esc(D.rate.source) : 'Not loaded yet', 'goConvert') +
     (RATE_CHECK || (HIST_CHECK && !HIST_CHECK.ok) ? row('refresh', (RATE_CHECK ? RATE_CHECK.ok : true) && (!HIST_CHECK || HIST_CHECK.ok) ? 'green' : 'orange', 'Last rate check', rateCheckText()) : '') +
     row('book', 'green', 'Official prices', esc((R.source || '') + ' · ' + (R.area || '') + ' · ' + (R.period || ''))) +
-    row('locate', 'blue', 'Towns for Location', 'Outlines from NAMRIA and PSA, through OCHA (CC BY-IGO)' + (window.sukiTowns && window.sukiTowns.psgc ? ' · PSGC ' + esc(window.sukiTowns.psgc.replace(/^(\d{4})-(\d)q$/i, 'Q$2 $1')) : '') + '<br>Found on your phone, never sent anywhere') +
+    row('locate', 'blue', 'Towns for Location', { t: 'Outlines from NAMRIA and PSA, through OCHA (CC BY-IGO)' + (window.sukiTowns && window.sukiTowns.psgc ? ' · PSGC ' + esc(window.sukiTowns.psgc.replace(/^(\d{4})-(\d)q$/i, 'Q$2 $1')) : '') + '<br>Your phone finds the town. Your location isn’t sent anywhere.', cls: 'wrap' }) +
     row('phone', 'blue', 'Add to your Home Screen', 'The steps, for a new phone', 'openAhs') +
     '<a class="row" href="https://github.com/imperialfox/Suki" target="_blank" rel="noopener">' + stile('code', 'ink') + '<span class="lbl"><b>View on GitHub</b></span>' + ICON.out + '</a>' +
     '</div>' +

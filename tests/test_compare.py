@@ -85,7 +85,7 @@ def run(b, t):
     ok(pg.locator('.sheet .tkey').count() == 1 and pg.inner_text('.sheet .tkey').replace('\n', ' ').split() == ['Less', 'More']
        and pg.locator('.sheet .tkey i').count() == 3, 'a “Less ● ● ● More” key sits under the grid')
     ok(pg.get_attribute('.sheet .tkey', 'aria-hidden') == 'true', 'the key is hidden from VoiceOver (the days read their amounts)')
-    ok('Stronger days are the ones you spent more on' in pg.inner_text('.sheet .foot'), 'the footnote says what the tints mean')
+    ok('The stronger a day’s colour, the more you spent' in pg.inner_text('.sheet .foot'), 'the footnote says what the tints mean')
 
     # a picked day is solid ink, never a tint
     big = A.replace(day=20).isoformat()
@@ -106,7 +106,7 @@ def run(b, t):
     close(pg)
     empty = month_back(6)
     cal(pg, empty)
-    ok(pg.locator('.sheet .tkey').count() == 0 and 'Stronger days' not in pg.inner_text('.sheet'), 'a month with nothing logged has no key')
+    ok(pg.locator('.sheet .tkey').count() == 0 and 'The stronger a day' not in pg.inner_text('.sheet'), 'a month with nothing logged has no key')
     close(pg)
     # today keeps its outline
     cal(pg, today.replace(day=1))

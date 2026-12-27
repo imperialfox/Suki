@@ -1056,3 +1056,22 @@ For: Ivan · Builder: Claude · Repo: imperialfox/Suki · Needs: nothing. · Eff
 **Done when:** a test fails on 2.47 and passes on this version; the full suite passes.
 
 **Debrief (2.47.1):** One line in `sw.js`. All Suki's cache names, old ones too, start `suki-`, so they're still cleared. `test_offline.py` puts another app's cache beside an old Suki one and updates the helper: on 2.47 both went, now only Suki's does. Lastlayer had the same fault and fixed its half in 0.10.1. **For your iPhone:** nothing to see; open Suki once online to get it.
+
+## Q48 · Interface: Plain Wording
+**Render:** 27 Dec 2026, 13:25, Ivan: "im happy with the suggested on all of them, render it" · scope as below · **Build:** 27 Dec 2026, 13:38, Ivan: "build all thats rendered, dont wait for me" · shipped as 2.48 (the version before is 76a8843)
+For: Ivan · Builder: Claude · Repo: imperialfox/Suki, from 2.47.1 · Needs: nothing; can go before Q40. · Effort: Light to medium.
+Detailed findings: the Suki project note `q48_interface_plain-wording_spec.md`, which holds every line word for word, and the doc Ivan read, [Suki wording, before and after](https://claude.ai/artifact/2vATzaGMeW3DApbNLaGk18).
+
+**Goal:** the lines that sounded like AI, or were wrong, read plainly.
+**Agreed:**
+1. All 41 lines change to the list's "Suggested" wording, with the app's curly quotes and its own counts and plurals.
+2. Rows 1 to 4 are mistakes. Rate history's time becomes 3 pm UK, 10 or 11 pm in Manila (the ECB publishes at about 16:00 CET), in the status line and in row 21's footer. "They pulled in opposite directions" goes, as it also shows when both currencies rose or both fell. Export and Erase in Settings name the learned words.
+3. *Default if unanswered:* row 16 says "You've already saved this." for one purchase and "You've already saved these." for several.
+**Out of scope:** page names, tabs, buttons, field labels, error messages, item names, prices, sources and their notes; "Till overloaded"; any layout change. The ready message in the Export sheet also leaves out the learned words, but wasn't on the list: raise it with Ivan at Build.
+**Where to look:** `js/screens.js`, `js/ui.js`, `js/smart.js`, `js/history.js`, `js/onboard.js`, `js/news.js`, `js/backup.js`. Screens: SK-001 to SK-006 (the tabs and Settings), SK-009 (Item), SK-015 (Restore), SK-018 to SK-025 (Calendar to Help) and SK-027 to SK-031 (Words learned to Central bank rate), less any the Build finds unchanged.
+**Risks:** tests check some of these lines word for word (`test_data`, `test_smart`, `test_history`, `test_till`, `test_inbox`, `test_location`, `test_compare`, `test_coverage`). Rows 7, 19, 21, 28 and 34 grow, so look at them at 375 px. The till drawer and the Mac and iPad layouts, neither rendered yet, may touch the same files.
+**Done when:** every "Suggested" line is in the app and no "Now" line is left; nothing is cut off at 375 px in light and dark; the full suite passes.
+**Checks:** the changed test files while building, the full suite once.
+**For your iPhone:** Settings, Rate history and Calendar: the new lines read well and none looks cramped.
+
+**Debrief (2.48):** All 41 lines are in as suggested, with the app's own counts, plurals and curly quotes. Row 16 uses its default: "this" for one purchase, "these" for several. **Decided within scope:** three of the longer lines were cut short in Settings at 375 px (Export a backup, Erase all data, Towns for Location), so those rows now wrap onto a second line with the `.wrap` style Last rate check already used. "Suki doesn't save these prices" stays a heading, so it has no full stop. **Tests:** the word-for-word checks now look for the new lines. The full suite passed, 2,069 of 2,069 in Chromium, and the changed screens were looked at at 375 px in light and dark. **Left for later, to ask Ivan:** the Export sheet's ready message still leaves out the learned words, and Rate history's no-signal line still says "Connect once to load the history since…" while the empty page now says "Go online once"; neither was on the list. **For your iPhone:** Settings, Rate history and Calendar: the new lines read well and none looks cramped.

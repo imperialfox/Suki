@@ -46,18 +46,18 @@ function onboardStart() {
 const WELCOME_ROWS = [
   ['blue', 'convert', 'Convert and count change', 'Pesos to pounds, and the change you’re owed at the till.'],
   ['orange', 'search', 'Look up fair prices', 'What dishes, groceries and fares usually cost, with sources.'],
-  ['green', 'spending', 'Track your spending', 'Log what you buy and see where your money goes.'],
+  ['green', 'spending', 'Track your spending', 'Log what you buy and see totals by day and category.'],
 ];
 function welcomeBody() {
   return (
     '<div class="wel"><img class="wico" src="apple-touch-icon.png" alt="" width="84" height="84"><h1>Welcome to Suki</h1>' +
     WELCOME_ROWS.map((r) => '<div class="wrow">' + stile(r[1], r[0]) + '<div><b>' + r[2] + '</b><span>' + r[3] + '</span></div></div>').join('') +
-    '<div class="wsp"></div><p class="wnote">Works with no signal once it’s been opened.</p><button class="cta pk-press-solid" data-a="welcomeGo">Continue</button></div>'
+    '<div class="wsp"></div><p class="wnote">Once you’ve opened it, Suki works with no signal.</p><button class="cta pk-press-solid" data-a="welcomeGo">Continue</button></div>'
   );
 }
 function ahsBody(safari) {
   return (
-    '<p class="note center">Opened from your Home Screen, Suki works with no signal and keeps your purchases saved on this phone.</p>' +
+    '<p class="note center">Open Suki from your Home Screen and it works with no signal and keeps your purchases on this phone.</p>' +
     '<div class="grp tiled steps">' +
     '<div class="row">' + stile('upload', 'blue') + '<span class="lbl"><b>1. Tap ⋯, then Share</b></span></div>' +
     '<div class="row">' + stile('plus', 'blue') + '<span class="lbl"><b>2. Choose Add to Home Screen</b><small>Keep Open as Web App on, then tap Add</small></span></div>' +
@@ -95,7 +95,7 @@ function siriBody() {
     '<div class="row">' + stile('download', 'green') + '<span class="lbl"><b>Open <button class="tlink" data-a="goSmart">Smart add</button> on Tools and paste</b><small>Suki shows each purchase before anything is saved</small></span></div>' +
     '<div class="row">' + stile('tick', 'gray') + '<span class="lbl"><b>Paste the whole note every time</b><small>Lines you’ve saved show as Already saved and aren’t saved again</small></span></div>' +
     '</div>' +
-    '<p class="foot">Clearing the note is optional. Keep the time at the start of each line: without it Suki still reads the line, but can’t tell it’s already saved.</p>'
+    '<p class="foot">Clearing the note is optional. Keep the time at the start of each line. Without it, Suki can still read the line but can’t tell if you’ve already saved it.</p>'
   );
 }
 // the welcome's rows arrive 45 ms apart after the sheet rises; Reduce Motion gives fades only
@@ -237,7 +237,7 @@ function scrHelp() {
   const gest = [
     ['download', 'Pull down', 'On Tools or Spending, to refresh'],
     ['back', 'Swipe a purchase left', 'To delete it'],
-    ['chevdown', 'Drag a sheet down by its top', 'To close it'],
+    ['chevdown', 'Drag a card down by its top', 'To close it'],
     ['cal', 'Tap the Tools title', 'To open the calendar (Spending’s date does too)'],
   ];
   return (

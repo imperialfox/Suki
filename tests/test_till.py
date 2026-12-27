@@ -45,7 +45,7 @@ def run(b, t):
             ok(pg.locator('#app .denoms [data-v="200"]').count() == 0, 'no ₱200 button (the BSP stopped making them)')
             ring = pg.evaluate("getComputedStyle(document.querySelector('.dn.c20b')).boxShadow")
             ok('inset' in ring and '3px' in ring, 'the ₱20 button looks like the coin, with its bronze ring')
-            ok('Tap each note or ₱20 coin you hand over: 20 + 20 makes ₱40.' in pg.inner_text('#app .foot'), 'the foot line explains the buttons')
+            ok('Tap each note or ₱20 coin you hand over. Tapping 20 twice makes ₱40.' in pg.inner_text('#app .foot'), 'the foot line explains the buttons')
             # the ✕ inside the cash box replaces Clear
             ok(pg.locator('#app .denoms .chip').count() == 0 and 'Clear' not in pg.inner_text('#app .denoms'), 'there’s no Clear chip any more')
             ok(pg.locator('#cashClear').is_hidden(), 'the ✕ is hidden while the cash box is empty')
